@@ -1,12 +1,24 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CountdownTimer } from './CountdownTimer';
 import { Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useSiteData } from '../context/SiteDataContext';
 
 const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const Hero: React.FC = () => {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { siteData } = useSiteData();
+
+  const eventDateShort = useMemo(() => {
+    try {
+      const d = new Date(siteData.countdown.targetDate);
+      if (isNaN(d.getTime())) return 'Jan 21, 2027';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch {
+      return 'Jan 21, 2027';
+    }
+  }, [siteData.countdown.targetDate]);
 
   return (
     <section id="home" className="relative min-h-[85vh] flex flex-col items-center justify-center pt-24 sm:pt-32 pb-10 sm:pb-14 px-3 sm:px-6 text-center z-10 overflow-hidden">
@@ -18,7 +30,7 @@ export const Hero: React.FC = () => {
         className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/10 via-sky-400/20 to-blue-500/10 border border-cyan-400/30 text-cyan-300 text-[10px] sm:text-xs font-semibold tracking-widest uppercase backdrop-blur-md mb-4 sm:mb-6 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:border-cyan-400/60 transition-colors"
       >
         <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-spin" style={{ animationDuration: '10s' }} />
-        <span>National Level 24-Hour Hackathon</span>
+        <span>National Level 24-Hour Hackathon • {eventDateShort}</span>
         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00D2FF]" />
       </motion.div>
 

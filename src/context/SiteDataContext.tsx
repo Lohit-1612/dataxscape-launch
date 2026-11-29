@@ -213,8 +213,8 @@ export const INITIAL_SITE_DATA: SiteData = {
     targetDate: DEFAULT_TARGET_DATE,
     targetEpoch: DEFAULT_TARGET_EPOCH,
     isLive: true,
-    isRunning: false,
-    hasStarted: false,
+    isRunning: true,
+    hasStarted: true,
     remainingSeconds: DEFAULT_REMAIN_SECS,
     staticDays: DEFAULT_DAYS,
     staticHours: DEFAULT_HOURS,
@@ -277,19 +277,21 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [siteData, setSiteData] = useState<SiteData>(() => {
     try {
       const saved = localStorage.getItem('dataxscape_2k26_state');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        const cd = parsed.countdown || {};
-        const isRunning = Boolean(cd.isRunning);
-        const hasStarted = Boolean(cd.hasStarted);
-        let remSecs = typeof cd.remainingSeconds === 'number'
-          ? cd.remainingSeconds
-          : INITIAL_SITE_DATA.countdown.remainingSeconds;
+      let customDate = '';
+      try {
+        customDate = localStorage.getItem('dataxscape_custom_target_date') || '';
+      } catch {}
 
-        // If countdown was running, calculate exact remaining seconds so refresh never rewinds or jumps!
-        if (isRunning && typeof cd.targetEpoch === 'number' && cd.targetEpoch > 0) {
-          remSecs = Math.max(0, Math.ceil((cd.targetEpoch - Date.now()) / 1000));
-        }
+      if (saved || customDate) {
+        const parsed = saved ? JSON.parse(saved) : {};
+        const cd = parsed.countdown || {};
+        const activeTargetDate = customDate || cd.targetDate || DEFAULT_TARGET_DATE;
+        const targetEpoch = cd.targetEpoch || new Date(activeTargetDate).getTime();
+        const remSecs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+        const d = Math.floor(remSecs / 86400);
+        const h = Math.floor((remSecs % 86400) / 3600);
+        const m = Math.floor((remSecs % 3600) / 60);
+        const s = remSecs % 60;
 
         const sp = parsed.sponsors || {};
         const sponsorItems = Array.isArray(sp.items) && sp.items.length > 0 ? sp.items : DEFAULT_SPONSORS;
@@ -305,11 +307,16 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           countdown: {
             ...INITIAL_SITE_DATA.countdown,
             ...cd,
-            hasStarted,
-            isRunning,
+            targetDate: activeTargetDate,
+            targetEpoch,
+            hasStarted: true,
+            isRunning: true,
             animateBirth: false, // NEVER re-trigger birth animation on browser refresh
             remainingSeconds: remSecs,
-            targetEpoch: cd.targetEpoch,
+            staticDays: d,
+            staticHours: h,
+            staticMinutes: m,
+            staticSeconds: s,
           },
         };
       }
@@ -367,6 +374,20 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 : prev.sponsors.items?.length
                 ? prev.sponsors.items
                 : DEFAULT_SPONSORS;
+
+              let customTarget = '';
+              try {
+                customTarget = localStorage.getItem('dataxscape_custom_target_date') || '';
+              } catch {}
+
+              const activeTargetDate = customTarget || prev.countdown.targetDate || serverData.countdown?.targetDate || DEFAULT_TARGET_DATE;
+              const targetEpoch = new Date(activeTargetDate).getTime();
+              const remSecs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+              const d = Math.floor(remSecs / 86400);
+              const h = Math.floor((remSecs % 86400) / 3600);
+              const m = Math.floor((remSecs % 3600) / 60);
+              const s = remSecs % 60;
+
               return {
                 ...prev,
                 ...serverData,
@@ -378,7 +399,15 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 countdown: {
                   ...prev.countdown,
                   headline: serverData.countdown?.headline ?? prev.countdown.headline,
-                  targetDate: serverData.countdown?.targetDate ?? prev.countdown.targetDate,
+                  targetDate: activeTargetDate,
+                  targetEpoch,
+                  isRunning: true,
+                  hasStarted: true,
+                  remainingSeconds: remSecs,
+                  staticDays: d,
+                  staticHours: h,
+                  staticMinutes: m,
+                  staticSeconds: s,
                   communityUrl: serverData.countdown?.communityUrl ?? serverData.communityUrl ?? prev.countdown.communityUrl,
                   registrationUrl: serverData.countdown?.registrationUrl ?? serverData.registrationUrl ?? prev.countdown.registrationUrl,
                 },
@@ -693,6 +722,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           staticHours = Math.floor((diffSecs % 86400) / 3600);
           staticMinutes = Math.floor((diffSecs % 3600) / 60);
           staticSeconds = diffSecs % 60;
+          isRunning = true;
+          hasStarted = true;
+          try {
+            localStorage.setItem('dataxscape_custom_target_date', newCountdown.targetDate);
+          } catch {}
         }
       }
       // 2. If static numbers were directly changed (Days/Hours/Mins/Secs inputs in admin)
@@ -714,6 +748,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         staticHours = h;
         staticMinutes = m;
         staticSeconds = s;
+        isRunning = true;
+        hasStarted = true;
+        try {
+          localStorage.setItem('dataxscape_custom_target_date', targetDate);
+        } catch {}
       }
 
       const updatedCountdown: CountdownSettings = {

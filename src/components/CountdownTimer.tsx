@@ -8,9 +8,9 @@ export const CountdownTimer: React.FC = () => {
   const { siteData, clearBirthAnimation } = useSiteData();
   const { countdown } = siteData;
 
-  const hasStarted = Boolean(countdown.hasStarted || countdown.isRunning);
+  const hasStarted = true; // Always active and visible on public website
   const animateBirth = Boolean(countdown.animateBirth);
-  const isDormant = !hasStarted && !animateBirth;
+  const isDormant = false;
 
   // Safety fallback: ensure birth animation completes and reveals CTAs
   useEffect(() => {

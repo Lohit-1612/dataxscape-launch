@@ -81,6 +81,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     restoreVideoDefaults,
   } = useSiteData();
 
+  // Admin date & time controller state
+  const [adminTargetInput, setAdminTargetInput] = useState(() =>
+    siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : ''
+  );
+
+  const handleSetTargetDate = (dateStr: string) => {
+    if (!dateStr) return;
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return;
+    setAdminTargetInput(dateStr.slice(0, 16));
+    updateCountdown({ targetDate: dateStr, isRunning: true, hasStarted: true });
+    showToast('✅ Target Date & Countdown automatically updated on live website!');
+  };
+
+  const handlePresetDays = (daysAhead: number, hours = 9, minutes = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    d.setHours(hours, minutes, 0, 0);
+    const isoLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setAdminTargetInput(isoLocal);
+    updateCountdown({ targetDate: d.toISOString(), isRunning: true, hasStarted: true });
+    showToast(`✅ Set to ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — Live on website!`);
+  };
+
   // Sponsor management form state
   const [editingSponsorId, setEditingSponsorId] = useState<string | null>(null);
   const [sponsorTitle, setSponsorTitle] = useState('');
@@ -621,31 +645,90 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               {/* Countdown Settings Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 {/* Target Date Picker */}
-                <div className="bg-black/50 p-5 rounded-xl border border-white/10">
-                  <label className="block text-xs uppercase tracking-wider text-white/70 font-semibold mb-2 flex items-center justify-between">
+                <div className="bg-black/50 p-5 rounded-xl border border-white/10 space-y-3">
+                  <label className="block text-xs uppercase tracking-wider text-white/70 font-semibold mb-1 flex items-center justify-between">
                     <span>Target Hackathon Date & Time</span>
                     <span className="text-cyan-400 font-mono text-[11px] font-bold">
                       {siteData.countdown.staticDays || 0} Days • {siteData.countdown.staticHours || 0} Hours Left
                     </span>
                   </label>
-                  <input
-                    type="datetime-local"
-                    value={siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : ''}
-                    onChange={(e) => {
-                      const newTarget = e.target.value;
-                      if (!newTarget) return;
-                      updateCountdown({ targetDate: newTarget });
-                      showToast('Target date & hours updated across all screens!');
-                    }}
-                    className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
-                  />
-                  <div className="mt-2 text-[11px] font-mono text-white/60 flex flex-wrap items-center justify-between gap-1">
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input
+                      type="datetime-local"
+                      value={adminTargetInput || (siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : '')}
+                      onChange={(e) => {
+                        setAdminTargetInput(e.target.value);
+                        handleSetTargetDate(e.target.value);
+                      }}
+                      onInput={(e) => {
+                        const val = (e.target as HTMLInputElement).value;
+                        if (val) {
+                          setAdminTargetInput(val);
+                          handleSetTargetDate(val);
+                        }
+                      }}
+                      className="flex-1 bg-black/80 border border-white/20 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => handleSetTargetDate(adminTargetInput || siteData.countdown.targetDate)}
+                      className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,210,255,0.35)] active:scale-95 transition cursor-pointer whitespace-nowrap"
+                    >
+                      <CheckCircle className="w-4 h-4 text-black" />
+                      <span>Apply to Website</span>
+                    </button>
+                  </div>
+
+                  {/* Quick Presets */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-white/40 text-[10px] font-mono uppercase tracking-wider">Quick Presets:</span>
+                    <button
+                      type="button"
+                      onClick={() => handlePresetDays(1, 9, 0)}
+                      className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 text-cyan-300 font-mono text-[11px] border border-white/10 transition cursor-pointer"
+                    >
+                      +1 Day (Tomorrow)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePresetDays(7, 9, 0)}
+                      className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 text-cyan-300 font-mono text-[11px] border border-white/10 transition cursor-pointer"
+                    >
+                      +7 Days
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePresetDays(30, 9, 0)}
+                      className="px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 text-cyan-300 font-mono text-[11px] border border-white/10 transition cursor-pointer"
+                    >
+                      +30 Days
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const officialDate = '2027-01-21T09:00:00';
+                        setAdminTargetInput('2027-01-21T09:00');
+                        handleSetTargetDate(officialDate);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-mono text-[11px] border border-cyan-500/40 transition cursor-pointer"
+                    >
+                      Jan 21, 2027 (Official)
+                    </button>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/10 text-[11px] font-mono text-white/60 flex flex-wrap items-center justify-between gap-2">
                     <span>
-                      Selected Target: {siteData.countdown.targetDate ? new Date(siteData.countdown.targetDate).toLocaleString() : 'Not Set'}
+                      Live Target: <strong className="text-cyan-300">{siteData.countdown.targetDate ? new Date(siteData.countdown.targetDate).toLocaleString() : 'Not Set'}</strong>
                     </span>
-                    <span className="text-cyan-400 font-semibold">
-                      Remaining: {siteData.countdown.staticDays || 0}d {siteData.countdown.staticHours || 0}h {siteData.countdown.staticMinutes || 0}m {siteData.countdown.staticSeconds || 0}s
-                    </span>
+                    <button
+                      type="button"
+                      onClick={onBackToSite}
+                      className="inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 underline underline-offset-2 cursor-pointer font-bold"
+                    >
+                      <span>Check on Website →</span>
+                    </button>
                   </div>
                 </div>
 
