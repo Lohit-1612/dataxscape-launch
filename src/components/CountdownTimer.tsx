@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { VaporCountdown } from '@/components/ui/countdown-vapor-digits';
-import { Users, Sparkles, ExternalLink } from 'lucide-react';
+import { Users, Sparkles, ExternalLink, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const CountdownTimer: React.FC = () => {
@@ -22,9 +22,35 @@ export const CountdownTimer: React.FC = () => {
     }
   }, [animateBirth, clearBirthAnimation]);
 
-  const targetDateForVapor = countdown.isLive && countdown.targetDate
-    ? countdown.targetDate
-    : '2027-01-21T09:00:00';
+  const targetDateForVapor = countdown.targetDate || '2027-01-21T09:00:00';
+  const targetEpoch = countdown.targetEpoch || new Date(targetDateForVapor).getTime();
+  const remainingSeconds = countdown.remainingSeconds !== undefined
+    ? countdown.remainingSeconds
+    : Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+
+  // Formatted event date & time strings that update dynamically when targetDate changes
+  const { eventDateStr, eventTimeStr } = useMemo(() => {
+    try {
+      const d = new Date(targetDateForVapor);
+      if (isNaN(d.getTime())) {
+        return { eventDateStr: 'JAN 21, 2027', eventTimeStr: '09:00 AM' };
+      }
+      const dateFormatted = d.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+      const timeFormatted = d.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      return { eventDateStr: dateFormatted.toUpperCase(), eventTimeStr: timeFormatted };
+    } catch {
+      return { eventDateStr: 'JAN 21, 2027', eventTimeStr: '09:00 AM' };
+    }
+  }, [targetDateForVapor]);
 
   const communityUrl = countdown.communityUrl || siteData.communityUrl || 'https://chat.whatsapp.com/';
   const registrationUrl = countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
@@ -41,12 +67,29 @@ export const CountdownTimer: React.FC = () => {
     >
       {/* Heading in Electric Cyan (Smoothly reveals when countdown begins) */}
       <h3
-        className={`relative text-xs sm:text-sm font-mono font-bold tracking-[0.3em] text-cyan-400 uppercase mb-3 transition-all duration-700 ${
+        className={`relative text-xs sm:text-sm font-mono font-bold tracking-[0.3em] text-cyan-400 uppercase mb-2.5 transition-all duration-700 ${
           isDormant ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'
         }`}
       >
         {countdown.headline || 'COUNTDOWN TO EVENT'}
       </h3>
+
+      {/* Dynamic Event Date & Time Badge */}
+      <div
+        className={`relative inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-cyan-950/50 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-mono tracking-wider mb-4 sm:mb-5 shadow-[0_0_20px_rgba(0,210,255,0.2)] backdrop-blur-md transition-all duration-700 ${
+          isDormant ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'
+        }`}
+      >
+        <span className="flex items-center gap-1.5 text-cyan-400 font-bold tracking-wide">
+          <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+          <span>{eventDateStr}</span>
+        </span>
+        <span className="text-cyan-400/40">•</span>
+        <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide">
+          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+          <span>{eventTimeStr}</span>
+        </span>
+      </div>
 
       {/* Seamless Floating Countdown (Zero Card / Zero Box / Zero Blue Shade) */}
       <div
@@ -60,8 +103,8 @@ export const CountdownTimer: React.FC = () => {
           isDormant={isDormant}
           animateBirth={animateBirth}
           onBirthComplete={clearBirthAnimation}
-          remainingSeconds={countdown.remainingSeconds}
-          targetEpoch={countdown.targetEpoch}
+          remainingSeconds={remainingSeconds}
+          targetEpoch={targetEpoch}
           className="text-cyan-400 font-display"
         />
       </div>

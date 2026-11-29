@@ -1,19 +1,19 @@
 {
   "countdown": {
-    "targetDate": "2027-01-09T09:00",
+    "targetDate": "2027-01-21T09:00:00",
     "isLive": true,
     "isRunning": true,
     "hasStarted": true,
-    "remainingSeconds": 3263420,
-    "staticDays": 41,
-    "staticHours": 21,
-    "staticMinutes": 20,
-    "staticSeconds": 47,
+    "remainingSeconds": 4533549,
+    "staticDays": 52,
+    "staticHours": 11,
+    "staticMinutes": 19,
+    "staticSeconds": 9,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.whatsapp.com/",
     "registrationUrl": "https://forms.google.com/",
-    "animateBirth": true,
-    "targetEpoch": 1798981612876
+    "animateBirth": false,
+    "targetEpoch": 1800502200000
   },
   "gallery": [
     {

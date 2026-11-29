@@ -138,21 +138,23 @@ export function VaporCountdown({
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const targetMs =
-      targetKey == null
-        ? Date.now() + 86_400_000
-        : typeof targetKey === "number"
-          ? targetKey
-          : new Date(targetKey).getTime();
+      typeof targetEpoch === "number" && targetEpoch > 0
+        ? targetEpoch
+        : targetKey == null
+          ? Date.now() + 86_400_000
+          : typeof targetKey === "number"
+            ? targetKey
+            : new Date(targetKey).getTime();
 
     // Determine initial authoritative seconds
     let currentRemainSecs: number;
-    if (isRunning && typeof targetEpoch === "number" && targetEpoch > 0) {
-      currentRemainSecs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+    if (isRunning) {
+      currentRemainSecs = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
     } else if (typeof remainingSeconds === "number" && remainingSeconds >= 0) {
       currentRemainSecs = Math.round(remainingSeconds);
     } else {
       const diffSecs = Math.round((targetMs - Date.now()) / 1000);
-      currentRemainSecs = diffSecs > 0 ? diffSecs : (41 * 86400 + 21 * 3600 + 20 * 60 + 47);
+      currentRemainSecs = diffSecs > 0 ? diffSecs : 0;
     }
 
     let disposed = false;
@@ -590,13 +592,6 @@ export function VaporCountdown({
         return;
       }
 
-      // If running locally, protect against minor network polling jitter so local transitions are seamless
-      if (localIsRunning) {
-        if (Math.abs(currentRemainSecs - secs) <= 1) {
-          return;
-        }
-      }
-
       currentRemainSecs = Math.max(0, secs);
       const next = formatDigits(currentRemainSecs);
       if (next !== digits) {
@@ -840,7 +835,7 @@ export function VaporCountdown({
       mo.disconnect();
       colorScheme.removeEventListener("change", onThemeChange);
     };
-  }, [targetKey, showDays, numDigits]);
+  }, [targetKey, targetEpoch, showDays, numDigits]);
 
   // Reactive prop bridges
   useEffect(() => {
@@ -861,10 +856,19 @@ export function VaporCountdown({
   }, [isRunning]);
 
   useEffect(() => {
-    if (typeof remainingSeconds === "number") {
-      controllerRef.current?.syncSeconds(remainingSeconds, targetEpoch);
+    let secs: number;
+    if (typeof targetEpoch === "number" && targetEpoch > 0 && isRunning) {
+      secs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+    } else if (typeof remainingSeconds === "number") {
+      secs = remainingSeconds;
+    } else if (targetDate) {
+      const ms = new Date(targetDate).getTime();
+      secs = Math.max(0, Math.ceil((ms - Date.now()) / 1000));
+    } else {
+      secs = 0;
     }
-  }, [remainingSeconds, targetEpoch]);
+    controllerRef.current?.syncSeconds(secs, targetEpoch);
+  }, [remainingSeconds, targetEpoch, targetDate, isRunning]);
 
   return (
     <div

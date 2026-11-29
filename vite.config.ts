@@ -302,10 +302,43 @@ function backendApiPlugin(): Plugin {
               const filePath = path.resolve(__dirname, 'public/site-data.json');
               const parsed = JSON.parse(body);
               if (parsed && parsed.countdown) {
-                parsed.countdown.isRunning = authoritativeIsRunning;
-                parsed.countdown.remainingSeconds = authoritativeRemainingSeconds;
+                if (parsed.countdown.targetDate) {
+                  const targetMs = new Date(parsed.countdown.targetDate).getTime();
+                  if (!isNaN(targetMs)) {
+                    const diffSecs = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
+                    authoritativeTargetEpoch = targetMs;
+                    authoritativeRemainingSeconds = diffSecs;
+                    parsed.countdown.targetEpoch = authoritativeTargetEpoch;
+                    parsed.countdown.remainingSeconds = authoritativeRemainingSeconds;
+                    const d = Math.floor(diffSecs / 86400);
+                    const h = Math.floor((diffSecs % 86400) / 3600);
+                    const m = Math.floor((diffSecs % 3600) / 60);
+                    const s = diffSecs % 60;
+                    parsed.countdown.staticDays = d;
+                    parsed.countdown.staticHours = h;
+                    parsed.countdown.staticMinutes = m;
+                    parsed.countdown.staticSeconds = s;
+                  }
+                } else if (typeof parsed.countdown.remainingSeconds === 'number') {
+                  authoritativeRemainingSeconds = parsed.countdown.remainingSeconds;
+                  if (typeof parsed.countdown.targetEpoch === 'number') {
+                    authoritativeTargetEpoch = parsed.countdown.targetEpoch;
+                  }
+                }
+                if (typeof parsed.countdown.isRunning === 'boolean') {
+                  authoritativeIsRunning = parsed.countdown.isRunning;
+                }
               }
               fs.writeFileSync(filePath, JSON.stringify(parsed, null, 2), 'utf8');
+              broadcastCountdown({
+                type: authoritativeIsRunning ? 'START' : 'STOP',
+                isRunning: authoritativeIsRunning,
+                hasStarted: authoritativeHasStarted,
+                remainingSeconds: authoritativeRemainingSeconds,
+                targetEpoch: authoritativeTargetEpoch,
+                targetDate: parsed?.countdown?.targetDate,
+                serverTime: Date.now()
+              });
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify({ success: true, message: 'Saved to disk successfully' }));
             } catch (err) {

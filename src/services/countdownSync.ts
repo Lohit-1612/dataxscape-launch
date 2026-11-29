@@ -8,6 +8,7 @@ export interface SyncPayload {
   animateBirth?: boolean;
   targetEpoch?: number;
   remainingSeconds?: number;
+  targetDate?: string;
   sentAt?: number;
 }
 

@@ -7,13 +7,35 @@ export default function handler(req: any, res: any) {
     return res.status(200).end();
   }
 
-  const defaultRemaining = 41 * 86400 + 21 * 3600 + 20 * 60 + 47;
+  let rem = 53 * 86400;
+  let epoch = Date.now() + rem * 1000;
+
+  try {
+    let body = req.body;
+    if (typeof body === 'string' && body.trim().length > 0) {
+      body = JSON.parse(body);
+    }
+    if (body?.targetEpoch && typeof body.targetEpoch === 'number') {
+      epoch = body.targetEpoch;
+      rem = Math.max(0, Math.ceil((epoch - Date.now()) / 1000));
+    } else if (body?.targetDate) {
+      const t = new Date(body.targetDate).getTime();
+      if (!isNaN(t)) {
+        epoch = t;
+        rem = Math.max(0, Math.ceil((t - Date.now()) / 1000));
+      }
+    } else if (typeof body?.remainingSeconds === 'number') {
+      rem = body.remainingSeconds;
+      epoch = Date.now() + rem * 1000;
+    }
+  } catch {}
+
   return res.status(200).json({
     success: true,
     isRunning: true,
     hasStarted: true,
-    remainingSeconds: defaultRemaining,
-    targetEpoch: Date.now() + defaultRemaining * 1000,
+    remainingSeconds: rem,
+    targetEpoch: epoch,
     timestamp: Date.now(),
   });
 }

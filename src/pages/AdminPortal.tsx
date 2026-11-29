@@ -475,15 +475,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <span className={`w-2.5 h-2.5 rounded-full ${isRunning ? 'bg-emerald-400 animate-ping' : 'bg-cyan-400'}`} />
                   <span>
                     {isRunning
-                      ? 'COUNTDOWN: RUNNING'
-                      : `PAUSED AT: ${(() => {
-                          const sec = siteData.countdown.remainingSeconds || (41 * 86400 + 21 * 3600 + 20 * 60 + 47);
-                          const d = Math.floor(sec / 86400);
-                          const h = Math.floor((sec % 86400) / 3600);
-                          const m = Math.floor((sec % 3600) / 60);
-                          const s = sec % 60;
-                          return `${d}D ${h}H ${m}M ${s}S (SAVED)`;
-                        })()}`
+                      ? `COUNTDOWN: RUNNING (${siteData.countdown.staticDays || 0}D ${siteData.countdown.staticHours || 0}H ${siteData.countdown.staticMinutes || 0}M LEFT)`
+                      : `PAUSED AT: ${siteData.countdown.staticDays || 0}D ${siteData.countdown.staticHours || 0}H ${siteData.countdown.staticMinutes || 0}M ${siteData.countdown.staticSeconds || 0}S (SAVED)`
                     }
                   </span>
                 </div>
@@ -629,21 +622,31 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 {/* Target Date Picker */}
                 <div className="bg-black/50 p-5 rounded-xl border border-white/10">
-                  <label className="block text-xs uppercase tracking-wider text-white/70 font-semibold mb-2">
-                    Target Hackathon Date & Time
+                  <label className="block text-xs uppercase tracking-wider text-white/70 font-semibold mb-2 flex items-center justify-between">
+                    <span>Target Hackathon Date & Time</span>
+                    <span className="text-cyan-400 font-mono text-[11px] font-bold">
+                      {siteData.countdown.staticDays || 0} Days • {siteData.countdown.staticHours || 0} Hours Left
+                    </span>
                   </label>
                   <input
                     type="datetime-local"
-                    value={siteData.countdown.targetDate.slice(0, 16)}
+                    value={siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : ''}
                     onChange={(e) => {
-                      updateCountdown({ targetDate: e.target.value });
-                      showToast('Target date updated!');
+                      const newTarget = e.target.value;
+                      if (!newTarget) return;
+                      updateCountdown({ targetDate: newTarget });
+                      showToast('Target date & hours updated across all screens!');
                     }}
                     className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
                   />
-                  <span className="text-[11px] text-white/40 mt-1 block">
-                    Current target: {new Date(siteData.countdown.targetDate).toLocaleString()}
-                  </span>
+                  <div className="mt-2 text-[11px] font-mono text-white/60 flex flex-wrap items-center justify-between gap-1">
+                    <span>
+                      Selected Target: {siteData.countdown.targetDate ? new Date(siteData.countdown.targetDate).toLocaleString() : 'Not Set'}
+                    </span>
+                    <span className="text-cyan-400 font-semibold">
+                      Remaining: {siteData.countdown.staticDays || 0}d {siteData.countdown.staticHours || 0}h {siteData.countdown.staticMinutes || 0}m {siteData.countdown.staticSeconds || 0}s
+                    </span>
+                  </div>
                 </div>
 
                 {/* Countdown Mode Toggle */}
