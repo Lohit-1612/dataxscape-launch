@@ -4,7 +4,7 @@
     "isLive": true,
     "isRunning": true,
     "hasStarted": true,
-    "remainingSeconds": 3281816,
+    "remainingSeconds": 3263420,
     "staticDays": 41,
     "staticHours": 21,
     "staticMinutes": 20,
@@ -13,7 +13,7 @@
     "communityUrl": "https://chat.whatsapp.com/",
     "registrationUrl": "https://forms.google.com/",
     "animateBirth": true,
-    "targetEpoch": 1798981601307
+    "targetEpoch": 1798981612876
   },
   "gallery": [
     {
