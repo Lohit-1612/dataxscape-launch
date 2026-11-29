@@ -735,6 +735,47 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
                 />
               </div>
+
+              {/* Community & Registration Links */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <div className="bg-black/50 p-5 rounded-xl border border-white/10">
+                  <label className="block text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-2">
+                    Our Community Link (WhatsApp / Discord)
+                  </label>
+                  <input
+                    type="url"
+                    value={siteData.countdown.communityUrl || 'https://chat.whatsapp.com/'}
+                    onChange={(e) => {
+                      updateCountdown({ communityUrl: e.target.value });
+                      showToast('Community link updated!');
+                    }}
+                    placeholder="https://chat.whatsapp.com/..."
+                    className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
+                  />
+                  <span className="text-[11px] text-white/40 mt-1 block">
+                    Displays under the countdown timer and in navigation header.
+                  </span>
+                </div>
+
+                <div className="bg-black/50 p-5 rounded-xl border border-white/10">
+                  <label className="block text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-2">
+                    Registration Link (Google Forms / Portal)
+                  </label>
+                  <input
+                    type="url"
+                    value={siteData.countdown.registrationUrl || 'https://forms.google.com/'}
+                    onChange={(e) => {
+                      updateCountdown({ registrationUrl: e.target.value });
+                      showToast('Registration link updated!');
+                    }}
+                    placeholder="https://forms.google.com/..."
+                    className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
+                  />
+                  <span className="text-[11px] text-white/40 mt-1 block">
+                    Displays under the countdown timer and in registration CTA.
+                  </span>
+                </div>
+              </div>
             </div>
           );
         })()}

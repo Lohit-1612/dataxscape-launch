@@ -16,8 +16,8 @@ export const ParticleBackground: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
-      {/* Pristine High-Definition Particle Video Background (Watermark Removed) */}
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none [transform:translateZ(0)] [contain:strict] [backface-visibility:hidden]">
+      {/* Pristine High-Performance Particle Video Background */}
       <video
         ref={videoRef}
         autoPlay
@@ -26,14 +26,14 @@ export const ParticleBackground: React.FC = () => {
         playsInline
         preload="auto"
         poster="/images/bg-particles-poster.jpg"
-        className="absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-1000 scale-[1.02]"
+        className="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-1000 [transform:translateZ(0)] [backface-visibility:hidden]"
       >
         <source src="/videos/bg-particles.mp4" type="video/mp4" />
       </video>
 
       {/* Atmospheric Vignette & Contrast Gradients for Maximum Legibility */}
-      <div className="absolute inset-0 bg-[#020617]/30 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/80 via-transparent to-[#020617]/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#020617]/35 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/85 via-transparent to-[#020617]/95 pointer-events-none" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#020617]/40 via-transparent to-[#020617]/40 pointer-events-none" />
     </div>
   );

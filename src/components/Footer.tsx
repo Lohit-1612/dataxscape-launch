@@ -1,26 +1,44 @@
 import React from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, MapPin, ExternalLink } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+
+const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const Footer: React.FC = () => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
   return (
-    <footer className="relative w-full z-10 border-t border-cyan-500/15 bg-[#020617] text-white">
+    <motion.footer
+      id="contact"
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.75, ease: EXPO_EASE }}
+      className="relative w-full z-10 border-t border-cyan-500/15 bg-[#020617] text-white scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-14 pb-8">
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
-          {/* Column 1: Club Info & Socials */}
-          <div className="md:col-span-7 lg:col-span-7 space-y-3 text-left">
+        {/* Main Content Grid with Staggered Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+          {/* Column 1: Club Info & Socials (Emerging from Left) */}
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -25 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, delay: 0.1, ease: EXPO_EASE }}
+            className="md:col-span-4 lg:col-span-4 space-y-3 text-left"
+          >
             <h3 className="text-lg sm:text-xl font-bold tracking-wide text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.4)]">
               DATA SCIENCE CLUB
             </h3>
             <p className="text-sm sm:text-base font-bold text-white tracking-wide">
               Learn, Build, Analyze, Innovate
             </p>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm font-normal">
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
               Empowering students at Panimalar Engineering College with data-driven skills for the future of technology.
             </p>
 
             {/* Social Icons */}
-            <div className="flex items-center gap-3 pt-3">
+            <div className="flex items-center gap-3 pt-2">
               <a
                 href="https://linkedin.com"
                 target="_blank"
@@ -53,14 +71,69 @@ export const Footer: React.FC = () => {
                 <Mail className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Column 2: Quick Links */}
-          <div className="md:col-span-5 lg:col-span-5 text-left">
+          {/* Column 2: Venue Location & Embedded Map (Emerging Center with Subtle Zoom) */}
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, delay: 0.2, ease: EXPO_EASE }}
+            className="md:col-span-5 lg:col-span-5 space-y-2.5 text-left"
+          >
+            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-cyan-400" />
+              <span>Venue Location</span>
+            </h4>
+            <div className="space-y-0.5 text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
+              <p className="font-semibold text-white">
+                Panimalar Engineering College
+              </p>
+              <p className="text-cyan-400 text-xs font-medium">
+                Dept. of Artificial Intelligence &amp; Data Science
+              </p>
+              <p className="text-slate-400 text-xs">
+                Bangalore Trunk Road, Nazarethpet, Poonamallee, Chennai – 600123.
+              </p>
+            </div>
+
+            {/* Embedded Google Map */}
+            <div className="relative w-full h-36 sm:h-44 rounded-xl overflow-hidden border border-cyan-500/30 shadow-lg bg-black/80 group mt-2">
+              <iframe
+                title="Panimalar Engineering College Location Map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.726667954575!2d80.0754854758778!3d13.053073013141388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a5261bf39547d2b%3A0xc480f2d4e84b25fb!2sPanimalar%20Engineering%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                width="100%"
+                height="100%"
+                style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(95%)' }}
+                allowFullScreen={false}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full opacity-85 group-hover:opacity-100 transition-opacity duration-300"
+              />
+              <a
+                href="https://maps.google.com/?q=Panimalar+Engineering+College,+Poonamallee,+Chennai+-+600123"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-black/85 hover:bg-cyan-500 hover:text-black border border-cyan-500/40 text-[10px] font-mono font-bold text-cyan-300 flex items-center gap-1 backdrop-blur-md transition-all shadow-md"
+              >
+                <span>Google Maps</span>
+                <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Column 3: Quick Links (Emerging from Right) */}
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 25 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, delay: 0.3, ease: EXPO_EASE }}
+            className="md:col-span-3 lg:col-span-3 text-left"
+          >
             <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
               QUICK LINKS
             </h4>
-            <div className="flex gap-10 sm:gap-14">
+            <div className="flex gap-8 sm:gap-10">
               <ul className="space-y-2.5 text-sm text-slate-400 font-normal">
                 <li>
                   <a href="#" className="hover:text-cyan-400 transition-colors">
@@ -107,7 +180,7 @@ export const Footer: React.FC = () => {
                 </li>
               </ul>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Bottom Horizontal Divider */}
@@ -117,6 +190,6 @@ export const Footer: React.FC = () => {
           </p>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 };

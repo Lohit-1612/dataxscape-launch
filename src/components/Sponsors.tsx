@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
   Zap,
@@ -13,10 +13,8 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Rocket,
-  Globe,
   Award,
-  Layers,
-  HeartHandshake
+  Layers
 } from 'lucide-react';
 import { useSiteData, DEFAULT_SPONSORS, SponsorItem } from '../context/SiteDataContext';
 
@@ -396,6 +394,7 @@ const CyberSponsorCard: React.FC<{
 
 export const Sponsors: React.FC = () => {
   const { siteData } = useSiteData();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const { sponsorTagline, items } = siteData.sponsors;
 
   // Use dynamically managed sponsors from admin portal, fallback to defaults
@@ -475,13 +474,19 @@ export const Sponsors: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 overflow-hidden">
+    <section id="sponsors" className="relative py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 overflow-hidden scroll-mt-20">
       {/* Background Ambient Glow Orbs */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-r from-cyan-500/10 via-sky-500/15 to-blue-600/10 rounded-full blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[300px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none -z-10" />
 
-      {/* Section Header */}
-      <div className="text-center mb-14 sm:mb-20">
+      {/* Section Header with Holographic Matrix Entrance */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="text-center mb-14 sm:mb-20"
+      >
         <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold tracking-widest uppercase mb-4 shadow-[0_0_20px_rgba(0,210,255,0.2)]">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
@@ -524,11 +529,17 @@ export const Sponsors: React.FC = () => {
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
-      {/* 1. Grand Title Sponsor Spotlight Card (Google Cloud) */}
+      {/* 1. Grand Title Sponsor Spotlight Card (Google Cloud - Cinematic Expansion) */}
       {titleSponsor && (activeCategory === 'ALL' || activeCategory === 'TITLE' || activeCategory === 'CLOUD') && (
-        <div className="relative mb-14 sm:mb-20">
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 35 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mb-14 sm:mb-20"
+        >
           <div className="relative rounded-3xl sm:rounded-[32px] p-6 sm:p-10 lg:p-12 bg-gradient-to-b from-[#081835]/95 via-[#040e22]/95 to-[#020713]/98 border-2 border-cyan-400/60 shadow-[0_20px_70px_rgba(0,210,255,0.25)] backdrop-blur-2xl overflow-hidden group">
             {/* Ambient Background Aura */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -621,13 +632,19 @@ export const Sponsors: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
-      {/* 2. Strategic Partners 3D Grid */}
+      {/* 2. Strategic Partners 3D Grid (Diagonal Staggered Matrix Pop) */}
       {gridPartners.length > 0 && (
         <div className="mb-16 sm:mb-24">
-          <div className="flex items-center justify-between mb-8 pb-3 border-b border-cyan-500/20">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.55 }}
+            className="flex items-center justify-between mb-8 pb-3 border-b border-cyan-500/20"
+          >
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-cyan-400" />
               <h3 className="text-sm sm:text-base font-bold text-white font-mono tracking-wider uppercase">
@@ -637,22 +654,35 @@ export const Sponsors: React.FC = () => {
             <span className="text-xs font-mono text-cyan-400/70">
               {gridPartners.length} Alliances Active
             </span>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {gridPartners.map((item) => (
-              <CyberSponsorCard
+            {gridPartners.map((item, idx) => (
+              <motion.div
                 key={item.id}
-                item={item}
-                onSelect={(selected) => setSelectedPartner(selected)}
-              />
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92, y: 30 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, delay: (idx % 3) * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <CyberSponsorCard
+                  item={item}
+                  onSelect={(selected) => setSelectedPartner(selected)}
+                />
+              </motion.div>
             ))}
           </div>
         </div>
       )}
 
       {/* 3. Infinite Holographic Partner Marquee Ticker */}
-      <div className="relative w-full py-8 sm:py-10 mb-16 sm:mb-20 overflow-hidden rounded-2xl bg-[#030914]/80 border border-cyan-500/20 backdrop-blur-md">
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7 }}
+        className="relative w-full py-8 sm:py-10 mb-16 sm:mb-20 overflow-hidden rounded-2xl bg-[#030914]/80 border border-cyan-500/20 backdrop-blur-md"
+      >
         {/* Left & Right Gradient Masking */}
         <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#020617] to-transparent z-10" />
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#020617] to-transparent z-10" />
@@ -685,43 +715,7 @@ export const Sponsors: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
-
-      {/* 4. "Partner With Us" Futuristic Call To Action */}
-      <div className="relative rounded-3xl p-8 sm:p-12 bg-gradient-to-b from-[#081835]/80 via-[#040e22]/90 to-[#020713]/95 border border-cyan-500/30 text-center shadow-[0_15px_40px_rgba(0,210,255,0.15)] backdrop-blur-xl">
-        <div className="max-w-2xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold tracking-widest uppercase">
-            <HeartHandshake className="w-3.5 h-3.5 text-cyan-400" />
-            <span>BECOME AN ALLIANCE PARTNER</span>
-          </div>
-
-          <h3 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-            Want to Empower <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">1,000+ Top Developers</span> & Future AI Leaders?
-          </h3>
-
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-            Showcase your developer platform, sponsor dedicated innovation challenges, mentor national talent, and accelerate recruitment at Panimalar Engineering College.
-          </p>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="mailto:contact@dataxscape.tech?subject=Sponsorship%20Inquiry%20DataXscape%202.0"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-mono font-bold tracking-wider uppercase text-black bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 shadow-[0_0_25px_rgba(0,210,255,0.5)] hover:shadow-[0_0_35px_rgba(0,210,255,0.8)] hover:scale-105 transition-all"
-            >
-              <span>Partner With Us</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-
-            <a
-              href="mailto:pecdatascienceclub@gmail.com?subject=Request%20Sponsorship%20Deck%20DataXscape%202.0"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-mono font-bold tracking-wider uppercase text-cyan-300 bg-[#071322] border border-cyan-500/40 hover:bg-cyan-500/10 hover:border-cyan-400 transition-all"
-            >
-              <span>Request Prospectus</span>
-              <Globe className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </div>
+      </motion.div>
 
       {/* 5. Detailed Partner Dossier Modal */}
       <AnimatePresence>

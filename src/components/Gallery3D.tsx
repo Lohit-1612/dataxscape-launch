@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+
+const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const Gallery3D: React.FC = () => {
   const { siteData } = useSiteData();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const photos = siteData.gallery;
   const intervalSeconds = siteData.galleryIntervalSeconds ?? 4;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -66,9 +70,15 @@ export const Gallery3D: React.FC = () => {
       {/* Ambient Floor Spotlight in Electric Cyan */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[300px] sm:w-[600px] h-[150px] bg-cyan-500/10 rounded-full blur-[80px] pointer-events-none" />
 
-      {/* Header */}
-      <div className="text-center mb-12 sm:mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-widest uppercase mb-3">
+      {/* Header with Lens Flare Reveal */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92, y: 20 }}
+        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: EXPO_EASE }}
+        className="text-center mb-12 sm:mb-16"
+      >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-widest uppercase mb-3 shadow-[0_0_15px_rgba(0,210,255,0.2)]">
           <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
           <span>VISUAL ARCHIVES</span>
         </div>
@@ -78,10 +88,14 @@ export const Gallery3D: React.FC = () => {
         <p className="text-sm sm:text-base text-white/70 max-w-xl mx-auto font-normal">
           Relive unforgettable breakthroughs, teamwork, and celebrations from past hackathons.
         </p>
-      </div>
+      </motion.div>
 
-      {/* 3D Coverflow Container */}
-      <div
+      {/* 3D Coverflow Container with 3D Depth Tilt Entrance */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88, rotateX: 12, y: 30 }}
+        whileInView={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.85, ease: EXPO_EASE }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -164,10 +178,16 @@ export const Gallery3D: React.FC = () => {
         >
           <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
-      </div>
+      </motion.div>
 
-      {/* Dots Indicator */}
-      <div className="flex items-center justify-center gap-1.5 mt-8 sm:mt-10">
+      {/* Dots Indicator with Spring Reveal */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 15 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="flex items-center justify-center gap-1.5 mt-8 sm:mt-10"
+      >
         {photos.map((_, idx) => (
           <button
             key={idx}
@@ -180,7 +200,7 @@ export const Gallery3D: React.FC = () => {
             }`}
           />
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 };

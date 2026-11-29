@@ -2,16 +2,18 @@
   "countdown": {
     "targetDate": "2027-01-09T09:00",
     "isLive": true,
-    "isRunning": false,
-    "hasStarted": false,
-    "remainingSeconds": 3283122,
-    "staticDays": 37,
-    "staticHours": 23,
-    "staticMinutes": 58,
-    "staticSeconds": 42,
+    "isRunning": true,
+    "hasStarted": true,
+    "remainingSeconds": 3281816,
+    "staticDays": 41,
+    "staticHours": 21,
+    "staticMinutes": 20,
+    "staticSeconds": 47,
     "headline": "COUNTDOWN",
-    "targetEpoch": 0,
-    "animateBirth": false
+    "communityUrl": "https://chat.whatsapp.com/",
+    "registrationUrl": "https://forms.google.com/",
+    "animateBirth": true,
+    "targetEpoch": 1798981601307
   },
   "gallery": [
     {
@@ -28,16 +30,6 @@
       "title": "bb",
       "url": "/images/gallery/custom-1795264080561-IMG_1094_1_.JPG",
       "id": "g-1795264080568"
-    },
-    {
-      "title": "ff",
-      "url": "/images/gallery/custom-1795273220618-WhatsApp_Image_2026-11-19_at_7.22.59_PM.jpeg",
-      "id": "g-1795273220624"
-    },
-    {
-      "title": "hh",
-      "url": "/images/gallery/custom-1795273232368-WhatsApp_Image_2026-11-20_at_1.16.45_AM.jpeg",
-      "id": "g-1795273232373"
     },
     {
       "title": "yy",
@@ -69,10 +61,10 @@
   "aboutIntervalSeconds": 1.5,
   "sponsors": {
     "hudSponsorPrefix": "",
-    "hudSponsorName": "njbdfsjbdfjbs",
-    "titleSponsorName": "aosioghihg",
+    "hudSponsorName": "",
+    "titleSponsorName": "Google Cloud",
     "sponsorLogoUrl": "",
-    "sponsorTagline": "hjafjas",
+    "sponsorTagline": "Empowering 24 hours of non-stop intelligence, cloud compute, and transformative software engineering alongside global tech titans.",
     "items": [
       {
         "id": "sp-google-cloud",
@@ -198,5 +190,7 @@
         "id": "sp-1795297777211"
       }
     ]
-  }
+  },
+  "communityUrl": "https://chat.whatsapp.com/",
+  "registrationUrl": "https://forms.google.com/"
 }

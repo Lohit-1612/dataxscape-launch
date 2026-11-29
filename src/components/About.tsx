@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { ChevronLeft, ChevronRight, Clock, Trophy, Users, Award, Sparkles, CheckCircle2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+
+const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const About: React.FC = () => {
   const { siteData } = useSiteData();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const photos = siteData.aboutPhotos && siteData.aboutPhotos.length > 0
     ? siteData.aboutPhotos
     : ['/images/about-team.jpg'];
@@ -57,7 +61,13 @@ export const About: React.FC = () => {
   return (
     <section id="about" className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20">
       {/* Section Header */}
-      <div className="text-center mb-12 sm:mb-16">
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.65, ease: EXPO_EASE }}
+        className="text-center mb-12 sm:mb-16"
+      >
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-widest uppercase mb-3">
           <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
           <span>ABOUT DATAXSCAPE 2K26</span>
@@ -68,13 +78,19 @@ export const About: React.FC = () => {
         <p className="text-sm sm:text-base text-white/70 max-w-2xl mx-auto font-normal">
           24 hours of non-stop adrenaline, cutting-edge analytics, and collaborative problem-solving.
         </p>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left Column: Bento Grid Narrative & Metrics */}
+        {/* Left Column: Bento Grid Narrative & Metrics (Sliding in from Left) */}
         <div className="lg:col-span-6 space-y-6 text-left">
           {/* Main Narrative Card */}
-          <div className="bg-gradient-to-br from-[#0c182c]/90 via-[#081220]/95 to-[#040b17]/90 border border-cyan-500/25 hover:border-cyan-400/40 rounded-2xl p-6 sm:p-7 backdrop-blur-md shadow-2xl transition-all duration-300">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -45 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: EXPO_EASE }}
+            className="bg-gradient-to-br from-[#0c182c]/90 via-[#081220]/95 to-[#040b17]/90 border border-cyan-500/25 hover:border-cyan-400/40 rounded-2xl p-6 sm:p-7 backdrop-blur-md shadow-2xl transition-all duration-300"
+          >
             <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 font-display flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00D2FF]" />
               The Arena of Breakthroughs
@@ -82,37 +98,43 @@ export const About: React.FC = () => {
             <p className="text-xs sm:text-sm md:text-base text-white/80 leading-relaxed font-normal">
               Organized by the Department of Artificial Intelligence and Data Science at Panimalar Engineering College, DataXscape 2k26 is South India's flagship 24-hour national hackathon. Teams from premier institutions compete to architect real-world AI, Machine Learning, and Big Data applications.
             </p>
-          </div>
+          </motion.div>
 
-          {/* 4 Luxury Metrics Grid */}
+          {/* 4 Luxury Metrics Grid (Staggered Pop-In) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group">
-              <Clock className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
-              <div className="text-lg sm:text-xl font-black text-white font-mono">24 Hrs</div>
-              <div className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">Non-Stop</div>
-            </div>
-
-            <div className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group">
-              <Trophy className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
-              <div className="text-lg sm:text-xl font-black text-white font-mono">₹1.5L+</div>
-              <div className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">Prize Pool</div>
-            </div>
-
-            <div className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group">
-              <Users className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
-              <div className="text-lg sm:text-xl font-black text-white font-mono">500+</div>
-              <div className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">Innovators</div>
-            </div>
-
-            <div className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group">
-              <Award className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
-              <div className="text-lg sm:text-xl font-black text-white font-mono">National</div>
-              <div className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">Accredited</div>
-            </div>
+            {[
+              { icon: Clock, value: '24 Hrs', label: 'Non-Stop' },
+              { icon: Trophy, value: '₹1.5L+', label: 'Prize Pool' },
+              { icon: Users, value: '500+', label: 'Innovators' },
+              { icon: Award, value: 'National', label: 'Accredited' },
+            ].map((metric, mIdx) => {
+              const MetricIcon = metric.icon;
+              return (
+                <motion.div
+                  key={metric.label}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85, y: 18 }}
+                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: 0.1 + mIdx * 0.08, ease: EXPO_EASE }}
+                  whileHover={prefersReducedMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
+                  className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group cursor-default"
+                >
+                  <MetricIcon className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
+                  <div className="text-lg sm:text-xl font-black text-white font-mono">{metric.value}</div>
+                  <div className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider">{metric.label}</div>
+                </motion.div>
+              );
+            })}
           </div>
 
           {/* Key Feature Highlights */}
-          <div className="space-y-2.5">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.35, ease: EXPO_EASE }}
+            className="space-y-2.5"
+          >
             {[
               'Direct mentorship and evaluation by industry senior engineers',
               'Complimentary food, refreshments, and on-campus stay provided',
@@ -123,11 +145,17 @@ export const About: React.FC = () => {
                 <span>{text}</span>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
 
-        {/* Right Column: Premium Showcase Slideshow */}
-        <div className="lg:col-span-6">
+        {/* Right Column: Premium Showcase Slideshow (Sliding in from Right with 3D Depth) */}
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 45, rotateY: -4 }}
+          whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.75, ease: EXPO_EASE }}
+          className="lg:col-span-6 [perspective:1000px]"
+        >
           <div
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -203,7 +231,7 @@ export const About: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

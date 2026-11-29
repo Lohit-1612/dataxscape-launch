@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, Send, Check, Copy, ExternalLink, Sparkles } from 'lucide-react';
+import { useSiteData } from '../context/SiteDataContext';
 
 export const Contact: React.FC = () => {
+  const { siteData } = useSiteData();
+  const registrationUrl = siteData.countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -103,7 +106,7 @@ export const Contact: React.FC = () => {
               Fast-track your submission on the official Google Forms registration portal.
             </p>
             <a
-              href="https://forms.google.com/"
+              href={registrationUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 rounded-xl font-bold text-black text-sm bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 transition-all duration-200 shadow-[0_0_25px_rgba(0,210,255,0.4)] hover:shadow-[0_0_35px_rgba(0,210,255,0.65)] hover:scale-[1.02] active:scale-95"

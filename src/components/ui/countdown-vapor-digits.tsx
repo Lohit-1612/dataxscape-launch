@@ -904,7 +904,7 @@ export function VaporCountdown({
                 pointerEvents: isVisible ? "auto" : "none",
                 transition: "opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
-              className="text-center font-mono text-[9px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-ns-muted font-extrabold uppercase drop-shadow-[0_0_12px_rgba(0,210,255,0.7)]"
+              className="text-center font-mono text-[9px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-ns-muted font-extrabold uppercase"
             >
               {label}
             </span>

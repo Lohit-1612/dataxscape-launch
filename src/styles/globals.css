@@ -48,10 +48,44 @@
   height: 0px !important;
 }
 
+/* Spline 3D Web Component Styling - Pure Transparent Sphere */
+spline-viewer {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  mix-blend-mode: screen !important;
+}
+
+spline-viewer::part(logo) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
   width: 0px !important;
   height: 0px !important;
+}
+
+/* Spline 3D Web Component Styling - Pure Transparent Sphere */
+spline-viewer {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  mix-blend-mode: screen !important;
+}
+
+spline-viewer::part(logo) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .no-scrollbar {
@@ -106,6 +140,16 @@
   50% { opacity: 0.15; }
 }
 
+/* Audio Equalizer Sound Wave Bars */
+@keyframes soundbar {
+  0%, 100% {
+    height: 3px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
 .animate-rec-blink {
   animation: recBlink 1.2s infinite ease-in-out;
 }
@@ -125,4 +169,41 @@
 .animate-sponsor-marquee:hover {
   animation-play-state: paused;
 }
+
+/* GPU Hardware Layer Acceleration for Ultra-Smooth 60fps */
+.gpu-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Zero-Cost GPU Orbital Rotation Keyframes */
+@keyframes orbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitCounter {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-orbit-spin {
+  animation: orbitSpin 55s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-counter {
+  animation: orbitCounter 55s linear infinite;
+  will-change: transform;
+}
+
 

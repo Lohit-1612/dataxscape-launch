@@ -10,12 +10,16 @@ import { Patrons } from '../components/Patrons';
 import { Prizes } from '../components/Prizes';
 import { Faq } from '../components/Faq';
 import { Footer } from '../components/Footer';
+import { BackgroundMusic } from '../components/BackgroundMusic';
 
 export const LandingPage: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#020617] text-white selection:bg-cyan-500 selection:text-black">
       {/* 60 FPS Electric Blue / Cyan Bokeh Particle Canvas */}
       <ParticleBackground />
+
+      {/* Floating Background Music Controller with Autoplay Support */}
+      <BackgroundMusic />
 
       {/* Navigation Header (Strictly Zero Admin Buttons) */}
       <Navbar />

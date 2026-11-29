@@ -1,9 +1,118 @@
-import { Calendar, Code, FileText, User, Clock, Trophy, Flag, Mic, Briefcase } from "lucide-react";
+import { Calendar, Code, FileText, UserCheck, Trophy, Sparkles, Clock, CheckCircle2, Zap } from "lucide-react";
 import type { TimelineItem } from "@/components/ui/radial-orbital-timeline";
 
 export type { TimelineItem };
 
-// Official DataXscape 2.0 National Hackathon Stages for Radial Orbital Timeline
+export interface HackathonMilestone {
+  id: string;
+  stepNumber: string;
+  phase: string;
+  tag: string;
+  title: string;
+  date: string;
+  scheduleBadge: string;
+  status: 'completed' | 'in-progress' | 'upcoming';
+  statusLabel: string;
+  description: string;
+  highlights: string[];
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+// Master Hackathon Milestone Roadmap for DataXscape 2.0
+export const TIMELINE_MILESTONES: HackathonMilestone[] = [
+  {
+    id: "step-1",
+    stepNumber: "01",
+    phase: "PHASE 01",
+    tag: "REGISTRATION",
+    title: "Registration Opens",
+    date: "Portal Active",
+    scheduleBadge: "Online Registration Open",
+    status: "completed",
+    statusLabel: "Phase Active",
+    description: "Online registration opens for innovators and engineering students across all colleges to form teams and register on the official portal.",
+    highlights: [
+      "Free Registration for All Shortlisted Squads",
+      "Team Size: 2 to 4 Members",
+      "Inter-College Teams Fully Eligible",
+    ],
+    icon: Calendar,
+  },
+  {
+    id: "step-2",
+    stepNumber: "02",
+    phase: "PHASE 02",
+    tag: "SCRUTINY & SELECTION",
+    title: "Idea Submission & Shortlisting",
+    date: "Evaluation Round",
+    scheduleBadge: "Jury Review Period",
+    status: "completed",
+    statusLabel: "Submissions Screened",
+    description: "Academic & industry mentors evaluate registered teams, technical problem domain choices, and project abstracts to select finalist squads.",
+    highlights: [
+      "AI & Data Science Domain Track Assignments",
+      "Official Finalist List Published",
+      "Orientation & Rules Briefing Kits",
+    ],
+    icon: FileText,
+  },
+  {
+    id: "step-3",
+    stepNumber: "03",
+    phase: "PHASE 03",
+    tag: "THE 24-HOUR SPRINT",
+    title: "24-Hour Hackathon Kick-off",
+    date: "Main Event Flag-off",
+    scheduleBadge: "24-Hour Non-Stop Hack",
+    status: "in-progress",
+    statusLabel: "Live Sprint Ahead",
+    description: "Grand on-campus inauguration, opening keynotes by tech partners, followed by the non-stop 24-hour building marathon at Panimalar Engineering College.",
+    highlights: [
+      "24-Hour Continuous Coding Marathon",
+      "Dedicated High-Speed Wi-Fi & Power Desks",
+      "Midnight Mentorship Checkpoints & Refreshments",
+    ],
+    icon: Code,
+  },
+  {
+    id: "step-4",
+    stepNumber: "04",
+    phase: "PHASE 04",
+    tag: "EVALUATION ROUNDS",
+    title: "Judging & Project Demos",
+    date: "Demo Day",
+    scheduleBadge: "Final Evaluations",
+    status: "upcoming",
+    statusLabel: "Jury Presentation",
+    description: "Finalists pitch live interactive prototypes, present data architectures, and answer technical Q&A before an elite panel of industry judges.",
+    highlights: [
+      "Live Software & AI Model Demonstration",
+      "Codebase & Scalability Verification",
+      "Direct Jury Feedback & Scoring Rounds",
+    ],
+    icon: UserCheck,
+  },
+  {
+    id: "step-5",
+    stepNumber: "05",
+    phase: "PHASE 05",
+    tag: "VALEDICTORY & HONORS",
+    title: "Grand Finale & Prize Ceremony",
+    date: "Award Ceremony",
+    scheduleBadge: "Closing Gala",
+    status: "upcoming",
+    statusLabel: "Champions Crowned",
+    description: "Felicitation ceremony celebrating outstanding projects, distribution of the ₹1,50,000 cash prize pool, certificates, and trophy awards.",
+    highlights: [
+      "₹1,50,000 Total Cash Prize Pool",
+      "Exclusive Trophy Honors & Merit Certificates",
+      "Internship & Incubation Opportunities",
+    ],
+    icon: Trophy,
+  },
+];
+
+// Fallback Radial Orbital Timeline Data (Kept for compatibility)
 export const RADIAL_TIMELINE_DATA: TimelineItem[] = [
   {
     id: 1,
@@ -44,7 +153,7 @@ export const RADIAL_TIMELINE_DATA: TimelineItem[] = [
     date: "Phase 04",
     content: "Live demo evaluations, codebase review by industry experts, and architecture scorecards.",
     category: "Evaluation",
-    icon: User,
+    icon: UserCheck,
     relatedIds: [3, 5],
     status: "pending",
     energy: 40,

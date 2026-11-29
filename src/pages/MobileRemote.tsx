@@ -45,10 +45,12 @@ export const MobileRemote: React.FC = () => {
 
   // Check persistent login in session
   useEffect(() => {
-    const saved = localStorage.getItem('dataxscape_remote_auth');
-    if (saved === 'true') {
-      setIsUnlocked(true);
-    }
+    try {
+      const saved = localStorage.getItem('dataxscape_remote_auth');
+      if (saved === 'true') {
+        setIsUnlocked(true);
+      }
+    } catch {}
   }, []);
 
   const triggerHaptic = () => {
@@ -71,7 +73,9 @@ export const MobileRemote: React.FC = () => {
     if (passcode.trim() === REMOTE_PASSCODE) {
       setIsUnlocked(true);
       setAuthError(false);
-      localStorage.setItem('dataxscape_remote_auth', 'true');
+      try {
+        localStorage.setItem('dataxscape_remote_auth', 'true');
+      } catch {}
     } else {
       setAuthError(true);
     }
@@ -297,7 +301,9 @@ export const MobileRemote: React.FC = () => {
         <button
           type="button"
           onClick={() => {
-            localStorage.removeItem('dataxscape_remote_auth');
+            try {
+              localStorage.removeItem('dataxscape_remote_auth');
+            } catch {}
             setIsUnlocked(false);
           }}
           className="text-white/40 hover:text-red-400 transition"

@@ -1,20 +1,60 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface NavbarProps {
   onSecretAdminTrigger?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
+  const { siteData } = useSiteData();
+  const communityUrl = siteData.countdown.communityUrl || siteData.communityUrl || 'https://chat.whatsapp.com/';
+  const [isVisible, setIsVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
+    let ticking = false;
+
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      const currentScrollY = Math.max(0, window.scrollY);
+      const delta = currentScrollY - lastScrollY.current;
+
+      setScrolled((prev) => {
+        const next = currentScrollY > 20;
+        return prev !== next ? next : prev;
+      });
+
+      // Always show at the top of the page
+      if (currentScrollY <= 30) {
+        setIsVisible((prev) => (!prev ? true : prev));
+      } else if (Math.abs(delta) > 8) {
+        // Scrolling down: hide navbar (unless mobile menu is open)
+        if (delta > 0 && currentScrollY > 80 && !mobileMenuOpen) {
+          setIsVisible((prev) => (prev ? false : prev));
+        }
+        // Scrolling up: show navbar
+        else if (delta < 0) {
+          setIsVisible((prev) => (!prev ? true : prev));
+        }
+      }
+
+      lastScrollY.current = currentScrollY;
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobileMenuOpen]);
 
   const navLinks = [
     { label: 'About', href: '#about' },
@@ -26,9 +66,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
     { label: 'Contact', href: '#contact' },
   ];
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const targetId = href.substring(1);
+      const elem = document.getElementById(targetId);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth' });
+        window.history.pushState(null, '', href);
+      }
+    }
+    setMobileMenuOpen(false);
+  };
+
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ease-in-out transform ${
+        isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+      } ${
         scrolled
           ? 'bg-[#020617]/90 backdrop-blur-md border-b border-cyan-500/25 py-3 shadow-xl shadow-black/70'
           : 'bg-transparent py-4 sm:py-5'
@@ -50,7 +105,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
             <a
               key={item.label}
               href={item.href}
-              className="text-xs xl:text-sm 2xl:text-base font-semibold text-white/90 hover:text-cyan-400 transition-colors duration-200 tracking-wide"
+              onClick={(e) => handleNavClick(e, item.href)}
+              className="text-xs xl:text-sm 2xl:text-base font-semibold text-white/90 hover:text-cyan-400 transition-colors duration-200 tracking-wide cursor-pointer"
             >
               {item.label}
             </a>
@@ -58,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
 
           {/* Our Community Button placed right near Contact */}
           <a
-            href="https://chat.whatsapp.com/"
+            href={communityUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="ml-2 xl:ml-3 px-3.5 xl:px-5 py-1.5 xl:py-2 rounded-full text-xs xl:text-sm font-extrabold text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 transition-all duration-200 shadow-[0_0_15px_rgba(0,210,255,0.4)] hover:shadow-[0_0_28px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap"
@@ -124,15 +180,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
             <a
               key={item.label}
               href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-white/80 hover:text-cyan-400 transition-colors"
+              onClick={(e) => handleNavClick(e, item.href)}
+              className="block py-2 text-sm font-semibold text-white/80 hover:text-cyan-400 transition-colors cursor-pointer"
             >
               {item.label}
             </a>
           ))}
           {/* Our Community Button in Mobile Menu */}
           <a
-            href="https://chat.whatsapp.com/"
+            href={communityUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setMobileMenuOpen(false)}

@@ -22,6 +22,8 @@ export interface CountdownSettings {
   staticMinutes: number;
   staticSeconds: number;
   headline: string;
+  communityUrl?: string;
+  registrationUrl?: string;
 }
 
 export function getAuthoritativeRemainingSeconds(
@@ -194,6 +196,8 @@ export interface SiteData {
   aboutPhotos: string[];
   aboutIntervalSeconds: number; // Transition interval for About section slideshow (seconds)
   sponsors: SponsorSettings;
+  communityUrl?: string;
+  registrationUrl?: string;
 }
 
 export const INITIAL_SITE_DATA: SiteData = {
@@ -208,6 +212,8 @@ export const INITIAL_SITE_DATA: SiteData = {
     staticMinutes: 20,
     staticSeconds: 47,
     headline: 'COUNTDOWN',
+    communityUrl: 'https://chat.whatsapp.com/',
+    registrationUrl: 'https://forms.google.com/',
   },
   gallery: [
     { id: 'g-1', url: '/images/gallery/gallery1.jpg', title: 'Data Science Lab Workshop' },
@@ -227,6 +233,8 @@ export const INITIAL_SITE_DATA: SiteData = {
     sponsorTagline: '',
     items: DEFAULT_SPONSORS,
   },
+  communityUrl: 'https://chat.whatsapp.com/',
+  registrationUrl: 'https://forms.google.com/',
 };
 
 interface SiteContextType {
@@ -362,7 +370,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   ...prev.countdown,
                   headline: serverData.countdown?.headline ?? prev.countdown.headline,
                   targetDate: serverData.countdown?.targetDate ?? prev.countdown.targetDate,
+                  communityUrl: serverData.countdown?.communityUrl ?? serverData.communityUrl ?? prev.countdown.communityUrl,
+                  registrationUrl: serverData.countdown?.registrationUrl ?? serverData.registrationUrl ?? prev.countdown.registrationUrl,
                 },
+                communityUrl: serverData.communityUrl ?? serverData.countdown?.communityUrl ?? prev.communityUrl,
+                registrationUrl: serverData.registrationUrl ?? serverData.countdown?.registrationUrl ?? prev.registrationUrl,
               };
             });
             await setPersistentData('siteData', serverData);
@@ -583,7 +595,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
         }
       } catch {}
-    }, 2000);
+    }, 5000);
 
     return () => {
       isCancelled = true;
