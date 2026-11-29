@@ -1,87 +1,104 @@
 # DATAXSCAPE 2K26 — National Hackathon Website
 
-A 100% pixel-perfect recreation of the official **DataXscape 2k26** 24-hour national data science hackathon landing page organized by the **Department of Artificial Intelligence and Data Science at Panimalar Engineering College, Chennai** and sponsored by **Hexaware Technologies**.
+[![Live Deployment](https://img.shields.io/badge/Vercel-Live_Website-00D2FF?style=for-the-badge&logo=vercel&logoColor=white)](https://dataxscape-launch.vercel.app)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Lohit-1612/dataxscape-launch)
+[![Framework](https://img.shields.io/badge/React_18-Vite_6-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://vitejs.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+
+Official website for **DataXscape 2k26**, a 24-hour national-level data science and AI hackathon organized by the **Department of Artificial Intelligence and Data Science at Panimalar Engineering College, Chennai**.
+
+🔗 **Live Website:** [https://dataxscape-launch.vercel.app](https://dataxscape-launch.vercel.app)  
+📦 **GitHub Repository:** [https://github.com/Lohit-1612/dataxscape-launch](https://github.com/Lohit-1612/dataxscape-launch)
 
 ---
 
-## 🚀 Quick Start Guide
+## ✨ Key Features & Architecture
 
-### 1. Install Dependencies
+### 1. 🌌 Vapor Particle Canvas Countdown
+- High-performance HTML5 Canvas 2D physics engine simulating cosmic dust transitions.
+- Each second, outgoing digits sublimate into drifting grains on curl-noise wind, while incoming digits condense into their new glyph homes.
+- Fully synchronized across network devices with zero drift.
+
+### 2. 📅 Real-Time Dynamic Target Date & Hours Synchronization
+- Admin can modify the target hackathon date and time at any moment.
+- The website immediately updates both the **Event Date Badge** (e.g., `THU, JAN 21, 2027 • 09:00 AM`) and the **Countdown Hours & Days** in real time.
+- Uses **Cloud MQTT (`broker.emqx.io`)**, **BroadcastChannel**, and persistent local storage for instantaneous cross-tab, cross-device, and cross-screen updates.
+
+### 3. 🖼 3D Picture Rail Sponsors & Innovation Partners
+- Interactive 3D museum-rail perspective layout featuring Title Sponsor (Google Cloud), Dev Platform (GitHub), Cloud Deployment (Vercel), and API Innovation (Postman).
+- Dynamic tier filter pills (`All`, `Title`, `Cloud & AI`, `Dev Platforms`).
+- Interactive detail dossier modal with sponsor offerings and hackathon tracks.
+
+### 4. 🪐 Orbital Event Timeline & 3D Centerpiece
+- Interactive radial orbital roadmap with phase nodes (`Registration Opens`, `Team Shortlisting`, `24-Hour Kick-off`, `Judging & Demos`, `Grand Finale`).
+- Integrated 3D Spline interactive sphere centerpiece with full pointer interaction and orbit rotation.
+
+### 5. 📱 Smartphone Wireless Remote (`/#remote`)
+- Mobile-optimized stage controller with QR code scanner.
+- Organizers can launch or freeze the stage countdown from a smartphone with zero buttons visible to the audience.
+
+### 6. 🎵 Immersive Background Music
+- High-energy hackathon audio player with play/pause controls, volume sliders, and autoplay safety policies.
+
+---
+
+## 🔐 Admin Management Portal
+
+> **Privacy Notice:** There is no visible admin button on the public landing page to maintain a clean audience experience.
+
+### Accessing the Portal
+- **Direct Route:** Navigate to [`https://dataxscape-launch.vercel.app/#admin`](https://dataxscape-launch.vercel.app/#admin) or [`/#admin`](http://localhost:3000/#admin).
+- **Keyboard Shortcut:** Press **`Ctrl + Shift + Alt + A`** on any page to open the admin gate.
+- **Master Passcode:** `admin123`
+
+### Admin Capabilities
+- **Target Date & Time:** Select target date/time with instant auto-apply, preset buttons (`+1 Day`, `+7 Days`, `+30 Days`, `Jan 21, 2027`), and live countdown status.
+- **Stage Direct Controls:** Start countdown, Pause/Freeze countdown, Re-arm stage display.
+- **3D Gallery Manager:** Upload new photos, reorder images, and adjust transition intervals.
+- **About Slideshow:** Multi-file photo uploader and interval configuration.
+- **Sponsors Manager:** Edit card details, upload partner logos, adjust frame styles, and reorder picture rail cards.
+
+---
+
+## 🚀 Development & Deployment
+
+### Local Setup
 ```bash
+# Clone the repository
+git clone https://github.com/Lohit-1612/dataxscape-launch.git
+cd dataxscape-launch
+
+# Install dependencies
 npm install
-```
 
-### 2. Start Local Development Server
-```bash
+# Start local dev server (port 3000)
 npm run dev
-```
-Open your browser at `http://localhost:3000` (or the port indicated in terminal).
 
-### 3. Production Build
-```bash
+# Run TypeScript build verification
 npm run build
 ```
 
----
-
-## 🔐 Hidden Admin Management Portal
-
-> **Strict Privacy Requirement:** There is **NO admin button or link** anywhere on the public website. The public interface matches the video 100%.
-
-### How to Access the Admin Portal
-You can open the admin dashboard using either of two methods:
-1. **Direct URL / Hash**:
-   Navigate directly in your browser to:
-   - `http://localhost:3000/#admin` or `http://localhost:3000/admin`
-2. **Secret Developer Keyboard Shortcut**:
-   Press **`Ctrl + Shift + Alt + A`** on any page to immediately toggle the admin prompt.
-
-### Authentication
-- **Default Master Passcode**: `dataxscape2026`
-
-### Admin Capabilities
-1. **⏱ Countdown Manager**:
-   - Set custom target launch date & time with interactive picker.
-   - Switch between **Live Auto Ticking** and **Static Override Numbers** (Days, Hours, Minutes, Seconds).
-   - Change headline text.
-2. **🖼 3D Gallery Photos Manager**:
-   - Add new photos by uploading local image files (instant data-URL encoding) or pasting image URLs.
-   - Delete/remove existing slides.
-   - Reorder slides (move up/down) to choose which photo sits front-and-center in the 3D perspective coverflow.
-3. **🤝 Sponsors & HUD Reticle Manager**:
-   - Change the Title Sponsor name (displays as 3D gold emblem).
-   - Change the HUD Viewfinder sponsor label (`SPONSORED BY HEXAWARE`).
-   - Edit the sponsors section tagline.
-4. **🔄 Reset Defaults**:
-   - One-click restore button to revert all settings back to the exact video state.
-
----
-
-## 🎨 Implemented Video Sections & Components
-
-| Section | Component | Features |
-| :--- | :--- | :--- |
-| **Sticky Navbar** | `Navbar.tsx` | Panimalar emblem & institutional hierarchy on left, Data Science Club emblem & title on right, smooth navigation, glowing "Our Community" CTA (No admin button). |
-| **Fixed HUD Reticle** | `HudOverlay.tsx` | Cyberpunk top-right viewfinder, blinking `[● REC]` red dot, `SPONSORED BY HEXAWARE`. |
-| **Hero** | `Hero.tsx` | 3D Metallic Gold DATAXSCAPE logo (`datascape-removed.png`), AI & DS department subtitle, glowing `Register Now` button. |
-| **Countdown Timer** | `CountdownTimer.tsx` | Mechanical 4-card flip clock (Days : Hours : Mins : Secs) with divider slits and live ticking. |
-| **About Section** | `About.tsx` | Full event description text alongside framed previous edition faculty & student team photograph. |
-| **Event Timeline** | `Timeline.tsx` | Central amber spine with 5 alternating milestone cards (Dec 1, Jan 10, Jan 21, Jan 22, Jan 23). |
-| **3D Gallery** | `Gallery3D.tsx` | 3D Coverflow perspective carousel with realistic floor reflections (`-webkit-box-reflect`). |
-| **Patrons** | `Patrons.tsx` | Patrons (4), Co-Patrons (2), and Convener (1) with golden circular border avatars. |
-| **Prizes & Awards** | `Prizes.tsx` | 3-tier podium: Champion (₹75,000), Runner Up (₹50,000), 2nd Runner Up (₹25,000). |
-| **Sponsors** | `Sponsors.tsx` | 3D embossed metallic golden **HEXAWARE** emblem. |
-| **FAQ Accordion** | `Faq.tsx` | Two-column 8-question grid with smooth expand/collapse and chevron rotation. |
-| **Venue Map** | `VenueMap.tsx` | Embedded Google Map of Panimalar Engineering College, Chennai. |
-| **Let's Connect** | `Contact.tsx` | Contact info, Google Forms CTA, social links, and contact form with animated shimmer submit button and confetti. |
-| **Footer** | `Footer.tsx` | Copyright & developer attribution (`Developed by P.Saravanan`). |
-| **Particle Background** | `ParticleBackground.tsx` | 60 FPS HTML5 canvas engine rendering floating golden ember particles with ambient radial lighting. |
+### Vercel Deployment
+```bash
+# Deploy to production
+npx vercel --prod
+```
 
 ---
 
 ## 🛠 Tech Stack
-- **Framework:** React 18 + Vite + TypeScript
-- **Styling:** Tailwind CSS + Custom CSS Keyframe Animations
-- **Icons:** Lucide React + Custom Inline SVGs
-- **Celebration Effects:** Canvas-Confetti
-- **State Management:** React Context (`SiteDataContext.tsx`) + LocalStorage
+
+- **Frontend:** React 18, Vite 6, TypeScript
+- **Styling & Motion:** Tailwind CSS, Framer Motion, GSAP
+- **3D & Canvas:** Spline 3D Web Component, HTML5 Canvas 2D Particle Engine
+- **Cloud Real-Time Sync:** MQTT over WebSocket (`wss://broker.emqx.io:8084/mqtt`), BroadcastChannel API
+- **Icons:** Lucide React
+- **Hosting & CI/CD:** Vercel Production, GitHub
+
+---
+
+## 🏛 Institution & Department
+
+**Department of Artificial Intelligence and Data Science**  
+Panimalar Engineering College, Chennai, Tamil Nadu, India.  
+*© 2026 Data Science Club. All rights reserved.*
