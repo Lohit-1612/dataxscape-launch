@@ -9,7 +9,7 @@ export default function handler(req: any, res: any) {
 
   return res.status(200).json({
     status: 'ok',
-    message: 'DataXscape 2K26 Countdown API (Cloud Sync Active via MQTT WSS)',
+    message: 'DataXscape 2K27 Countdown API (Cloud Sync Active via MQTT WSS)',
     timestamp: Date.now(),
   });
 }

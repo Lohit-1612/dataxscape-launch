@@ -70,7 +70,7 @@ export const About: React.FC = () => {
       >
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-widest uppercase mb-3">
           <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-          <span>ABOUT DATAXSCAPE 2K26</span>
+          <span>ABOUT DATAXSCAPE 2K27</span>
         </div>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3 font-display">
           Where Data Meets <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500">Innovation</span>
@@ -96,7 +96,7 @@ export const About: React.FC = () => {
               The Arena of Breakthroughs
             </h3>
             <p className="text-xs sm:text-sm md:text-base text-white/80 leading-relaxed font-normal">
-              Organized by the Department of Artificial Intelligence and Data Science at Panimalar Engineering College, DataXscape 2k26 is South India's flagship 24-hour national hackathon. Teams from premier institutions compete to architect real-world AI, Machine Learning, and Big Data applications.
+              Organized by the Department of Artificial Intelligence and Data Science at Panimalar Engineering College, DataXscape 2k27 is South India's flagship 24-hour national hackathon. Teams from premier institutions compete to architect real-world AI, Machine Learning, and Big Data applications.
             </p>
           </motion.div>
 

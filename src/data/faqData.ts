@@ -31,7 +31,7 @@ export const FAQ_RIGHT: FaqItem[] = [
   {
     id: 'faq-5',
     question: 'Is there any registration fee to participate?',
-    answer: 'No. Registration and participation in DataXscape 2k26 are completely free of charge for all shortlisted teams.',
+    answer: 'No. Registration and participation in DataXscape 2k27 are completely free of charge for all shortlisted teams.',
   },
   {
     id: 'faq-6',
@@ -41,7 +41,7 @@ export const FAQ_RIGHT: FaqItem[] = [
   {
     id: 'faq-7',
     question: 'What makes DataXscape unique compared to other hackathons?',
-    answer: 'DataXscape 2k26 bridges cutting-edge data science, real-world industry problem statements, mentorship from industry experts, and direct evaluation by senior engineering leaders.',
+    answer: 'DataXscape 2k27 bridges cutting-edge data science, real-world industry problem statements, mentorship from industry experts, and direct evaluation by senior engineering leaders.',
   },
   {
     id: 'faq-8',

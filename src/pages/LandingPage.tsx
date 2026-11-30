@@ -11,10 +11,14 @@ import { Prizes } from '../components/Prizes';
 import { Faq } from '../components/Faq';
 import { Footer } from '../components/Footer';
 import { BackgroundMusic } from '../components/BackgroundMusic';
+import { LoadingScreen } from '../components/LoadingScreen';
 
 export const LandingPage: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#020617] text-white selection:bg-cyan-500 selection:text-black">
+      {/* Futuristic DataXscape Preloader */}
+      <LoadingScreen />
+
       {/* 60 FPS Electric Blue / Cyan Bokeh Particle Canvas */}
       <ParticleBackground />
 

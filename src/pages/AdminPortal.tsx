@@ -408,7 +408,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               Administrative Mode Active
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display">
-              DATAXSCAPE 2K26 ADMIN PORTAL
+              DATAXSCAPE 2K27 ADMIN PORTAL
             </h1>
           </div>
 
@@ -965,7 +965,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     About Section Slideshow Photos
                   </h3>
                   <p className="text-xs sm:text-sm text-white/60">
-                    Add multiple photos without typing names. Selected photos will run continuously like an automated looping slideshow in the About DataXscape 2k26 section.
+                    Add multiple photos without typing names. Selected photos will run continuously like an automated looping slideshow in the About DataXscape 2k27 section.
                   </p>
                 </div>
                 <div className="text-xs font-mono bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-lg">
