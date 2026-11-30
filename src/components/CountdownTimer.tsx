@@ -92,10 +92,7 @@ export const CountdownTimer: React.FC = () => {
       </div>
 
       {/* Seamless Floating Countdown (Zero Card / Zero Box / Zero Blue Shade) */}
-      <div
-        className="relative z-10 max-w-full mx-auto flex justify-center items-center overflow-x-auto no-scrollbar select-none py-1 bg-transparent border-0 shadow-none"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
+      <div className="relative z-10 w-full mx-auto flex flex-wrap justify-center items-center overflow-visible select-none py-3 sm:py-5 bg-transparent border-0 shadow-none">
         <VaporCountdown
           targetDate={targetDateForVapor}
           showDays={true}

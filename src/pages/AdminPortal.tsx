@@ -1,5 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS } from '../context/SiteDataContext';
+import { TEAM_MEMBERS, TeamMember } from '../data/teamData';
+import { Users } from 'lucide-react';
 import {
   Lock,
   Clock,
@@ -40,7 +42,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [passcode, setPasscode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState(false);
-  const [activeTab, setActiveTab] = useState<'countdown' | 'about' | 'gallery' | 'sponsors'>('countdown');
+  const [activeTab, setActiveTab] = useState<'countdown' | 'about' | 'gallery' | 'sponsors' | 'team'>('countdown');
+
+  // Team member form state
+  const [teamName, setTeamName] = useState('');
+  const [teamRole, setTeamRole] = useState('');
+  const [teamDepartment, setTeamDepartment] = useState('Dept. of AI & DS');
+  const [teamCategory, setTeamCategory] = useState<TeamMember['category']>('CORE');
+  const [teamPhotoFile, setTeamPhotoFile] = useState<File | null>(null);
+  const [teamPhotoUrl, setTeamPhotoUrl] = useState('');
+  const [teamLinkedin, setTeamLinkedin] = useState('');
+  const [teamGithub, setTeamGithub] = useState('');
+  const [teamEmail, setTeamEmail] = useState('');
+  const [isUploadingTeam, setIsUploadingTeam] = useState(false);
 
   // New photo form state for 3D gallery
   const [newPhotoTitle, setNewPhotoTitle] = useState('');
@@ -78,6 +92,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     reorderSponsorItems,
     uploadSponsorLogoFile,
     resetSponsorsToDefault,
+    addTeamMember,
+    removeTeamMember,
+    uploadTeamPhotoFile,
+    resetTeamToDefault,
     restoreVideoDefaults,
   } = useSiteData();
 
@@ -466,6 +484,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             }`}
           >
             <Award className="w-4 h-4" /> 3D Sponsors ({((siteData.sponsors.items && siteData.sponsors.items.length) || DEFAULT_SPONSORS.length)} Cards)
+          </button>
+
+          <button
+            onClick={() => setActiveTab('team')}
+            className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap ${
+              activeTab === 'team'
+                ? 'bg-gradient-to-r from-cyan-500 to-cyan-600 text-black shadow-lg shadow-cyan-500/25'
+                : 'bg-white/5 hover:bg-white/10 text-white/70'
+            }`}
+          >
+            <Users className="w-4 h-4" /> Team ({(siteData.teamMembers && siteData.teamMembers.length) || TEAM_MEMBERS.length} Members)
           </button>
         </nav>
 
@@ -1729,6 +1758,232 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                           </button>
                         </div>
                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* TAB 5: TEAM MANAGER */}
+        {activeTab === 'team' && (() => {
+          const activeMembers =
+            Array.isArray(siteData.teamMembers) && siteData.teamMembers.length > 0
+              ? siteData.teamMembers
+              : TEAM_MEMBERS;
+
+          const computeInitials = (name: string) =>
+            name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0]?.toUpperCase() || '')
+              .join('') || 'TM';
+
+          const handleAddTeamSubmit = async (e: React.FormEvent) => {
+            e.preventDefault();
+            if (!teamName.trim() || !teamRole.trim()) return;
+            setIsUploadingTeam(true);
+            try {
+              let finalImage = teamPhotoUrl.trim();
+              if (teamPhotoFile) {
+                finalImage = await uploadTeamPhotoFile(teamPhotoFile);
+              }
+              addTeamMember({
+                name: teamName.trim(),
+                role: teamRole.trim(),
+                department: teamDepartment.trim() || 'Dept. of AI & DS',
+                category: teamCategory,
+                initials: computeInitials(teamName),
+                ...(finalImage ? { image: finalImage } : {}),
+                ...(teamLinkedin.trim() ? { linkedin: teamLinkedin.trim() } : {}),
+                ...(teamGithub.trim() ? { github: teamGithub.trim() } : {}),
+                ...(teamEmail.trim() ? { email: teamEmail.trim() } : {}),
+              });
+              showToast(`Added ${teamName.trim()} to the Team section!`);
+              setTeamName('');
+              setTeamRole('');
+              setTeamDepartment('Dept. of AI & DS');
+              setTeamCategory('CORE');
+              setTeamPhotoFile(null);
+              setTeamPhotoUrl('');
+              setTeamLinkedin('');
+              setTeamGithub('');
+              setTeamEmail('');
+            } catch (err) {
+              console.error('Failed to add team member:', err);
+              showToast('Error adding team member. Please try again.');
+            } finally {
+              setIsUploadingTeam(false);
+            }
+          };
+
+          return (
+            <div className="space-y-8">
+              {/* Add Team Member Form */}
+              <form
+                onSubmit={handleAddTeamSubmit}
+                className="bg-[#0b1320] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
+                      <Users className="w-5 h-5" /> Add Organizing Team Member
+                    </h3>
+                    <p className="text-xs sm:text-sm text-white/60 mt-1">
+                      Uploaded photos are stored in Cloudinary and team members are synced to MongoDB Atlas.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm('Reset team members back to defaults?')) {
+                        resetTeamToDefault();
+                        showToast('Team reset to defaults.');
+                      }
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white/70 flex items-center gap-1.5 transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder="e.g. Hariharan S"
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Role / Designation *</label>
+                    <input
+                      type="text"
+                      required
+                      value={teamRole}
+                      onChange={(e) => setTeamRole(e.target.value)}
+                      placeholder="e.g. Club President & Lead Organizer"
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Department</label>
+                    <input
+                      type="text"
+                      value={teamDepartment}
+                      onChange={(e) => setTeamDepartment(e.target.value)}
+                      placeholder="Dept. of AI & DS"
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Category</label>
+                    <select
+                      value={teamCategory}
+                      onChange={(e) => setTeamCategory(e.target.value as TeamMember['category'])}
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/70 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    >
+                      <option value="CORE">CORE — Core Leads</option>
+                      <option value="TECH">TECH — Tech &amp; AI</option>
+                      <option value="DESIGN">DESIGN — Design &amp; Media</option>
+                      <option value="OPERATIONS">OPERATIONS — Operations</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Upload Photo (Cloudinary)</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setTeamPhotoFile(e.target.files?.[0] || null)}
+                      className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white/80 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:text-cyan-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">Or Photo URL (Optional)</label>
+                    <input
+                      type="url"
+                      value={teamPhotoUrl}
+                      onChange={(e) => setTeamPhotoUrl(e.target.value)}
+                      placeholder="https://res.cloudinary.com/..."
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">LinkedIn URL (Optional)</label>
+                    <input
+                      type="url"
+                      value={teamLinkedin}
+                      onChange={(e) => setTeamLinkedin(e.target.value)}
+                      placeholder="https://linkedin.com/in/..."
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">GitHub URL (Optional)</label>
+                    <input
+                      type="url"
+                      value={teamGithub}
+                      onChange={(e) => setTeamGithub(e.target.value)}
+                      placeholder="https://github.com/..."
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isUploadingTeam}
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-sm flex items-center gap-2 hover:brightness-110 transition disabled:opacity-50"
+                >
+                  <Plus className="w-4 h-4" />
+                  {isUploadingTeam ? 'Uploading & Saving...' : 'Add Team Member'}
+                </button>
+              </form>
+
+              {/* Current Team Members List */}
+              <div className="bg-[#0b1320] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  Active Team Members ({activeMembers.length})
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {activeMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between gap-3 p-4 rounded-xl bg-black/40 border border-white/10"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-12 h-12 rounded-full bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center overflow-hidden flex-shrink-0">
+                          {member.image ? (
+                            <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-white truncate">{member.name}</div>
+                          <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
+                          <div className="text-[10px] font-mono text-white/40 uppercase">{member.category}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Remove ${member.name} from the Team section?`)) {
+                            removeTeamMember(member.id);
+                            showToast(`Removed ${member.name} from Team.`);
+                          }
+                        }}
+                        className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition flex-shrink-0"
+                        title="Remove Team Member"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   ))}
                 </div>

@@ -229,13 +229,6 @@ export function RadialOrbitalTimeline({
               const isPulsing = pulseEffect[item.id];
               const Icon = item.icon;
 
-              // Effective screen angle taking current orbit rotation into account (0°=Right, 90°=Bottom, 180°=Left, 270°=Top)
-              const totalNodes = timelineData.length;
-              const nodeAngle = (index / totalNodes) * 360;
-              const effectiveAngle = ((nodeAngle + rotationAngle) % 360 + 360) % 360;
-              // Angles between 180° and 360° are on the upper hemisphere of the orbit
-              const isUpperHalf = effectiveAngle >= 180 && effectiveAngle <= 360;
-
               const nodeStyle = {
                 transform: `translate(${position.x}px, ${position.y}px)`,
                 zIndex: isShowingDetails ? 500 : position.zIndex,
@@ -331,116 +324,6 @@ export function RadialOrbitalTimeline({
                     >
                       {item.title}
                     </div>
-
-                    {/* Expanded Interactive Card: Directed OUTWARD so it is NEVER obscured by the central 3D Sphere */}
-                    {isShowingDetails && (
-                      <Card
-                        className={`absolute ${
-                          isUpperHalf
-                            ? "bottom-14 sm:bottom-16 lg:bottom-20"
-                            : "top-14 sm:top-16 lg:top-20"
-                        } left-1/2 -translate-x-1/2 w-72 sm:w-84 md:w-96 lg:w-[450px] xl:w-[490px] bg-[#020617]/98 backdrop-blur-2xl border-2 border-cyan-400 shadow-[0_0_50px_rgba(0,210,255,0.45)] overflow-visible z-[500] animate-in fade-in zoom-in-95 duration-200 rounded-2xl pointer-events-auto`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {/* Dynamic Directional Pointer Line pointing to the node */}
-                        <div
-                          className={`absolute ${
-                            isUpperHalf ? "-bottom-3 lg:-bottom-4" : "-top-3 lg:-top-4"
-                          } left-1/2 -translate-x-1/2 w-px h-3 lg:h-4 bg-cyan-400 shadow-[0_0_8px_#00D2FF]`}
-                        />
-                        
-                        {/* Close button */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleItem(item.id);
-                          }}
-                          className="absolute top-3 right-3 p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-colors"
-                          aria-label="Close card"
-                        >
-                          <X className="w-4 h-4 sm:w-5 sm:h-5" />
-                        </button>
-
-                        <CardHeader className="pb-2 pt-4 px-5 sm:px-6 lg:pt-5 lg:px-7">
-                          <div className="flex justify-between items-center pr-6">
-                            <Badge
-                              className={`px-2.5 py-1 text-[11px] sm:text-xs font-mono font-bold tracking-wider ${getStatusStyles(
-                                item.status
-                              )}`}
-                            >
-                              {item.status === "completed"
-                                ? "COMPLETED"
-                                : item.status === "in-progress"
-                                ? "IN PROGRESS"
-                                : "UPCOMING"}
-                            </Badge>
-                            <span className="text-xs sm:text-sm font-mono text-cyan-300 font-semibold">
-                              {item.date}
-                            </span>
-                          </div>
-                          <CardTitle className="text-base sm:text-xl lg:text-2xl font-bold text-white mt-2 lg:mt-3 font-display tracking-wide drop-shadow-[0_2px_12px_rgba(0,210,255,0.35)]">
-                            {item.title}
-                          </CardTitle>
-                        </CardHeader>
-                        
-                        <CardContent className="text-xs sm:text-sm lg:text-[15px] text-white/85 px-5 pb-5 sm:px-6 sm:pb-6 lg:px-7 lg:pb-7">
-                          <p className="leading-relaxed text-white/80 font-normal">{item.content}</p>
-
-                          <div className="mt-4 pt-3.5 border-t border-white/10">
-                            <div className="flex justify-between items-center text-xs sm:text-sm mb-1.5 font-mono">
-                              <span className="flex items-center text-cyan-300 font-medium">
-                                <Zap size={14} className="mr-1.5 text-cyan-400" />
-                                Phase Progress
-                              </span>
-                              <span className="font-bold text-white text-sm">{item.energy}%</span>
-                            </div>
-                            <div className="w-full h-2 sm:h-2.5 bg-white/10 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(0,210,255,0.7)]"
-                                style={{ width: `${item.energy}%` }}
-                              />
-                            </div>
-                          </div>
-
-                          {item.relatedIds.length > 0 && (
-                            <div className="mt-4 pt-3.5 border-t border-white/10">
-                              <div className="flex items-center mb-2">
-                                <Link size={12} className="text-cyan-400 mr-1.5" />
-                                <h4 className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-white/60 font-mono">
-                                  Connected Phases
-                                </h4>
-                              </div>
-                              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                {item.relatedIds.map((relatedId) => {
-                                  const relatedItem = timelineData.find(
-                                    (i) => i.id === relatedId
-                                  );
-                                  return (
-                                    <Button
-                                      key={relatedId}
-                                      variant="outline"
-                                      size="sm"
-                                      className="flex items-center h-7 sm:h-8 px-2.5 sm:px-3 text-[11px] sm:text-xs rounded-lg border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-200 hover:text-white transition-all cursor-pointer font-mono"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleItem(relatedId);
-                                      }}
-                                    >
-                                      {relatedItem?.title}
-                                      <ArrowRight
-                                        size={11}
-                                        className="ml-1.5 text-cyan-400"
-                                      />
-                                    </Button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    )}
                   </div>
                 </div>
               );
@@ -449,39 +332,117 @@ export function RadialOrbitalTimeline({
         </div>
       </div>
 
-      {/* Live Phase Quick Telemetry Dock (Always visible & interactive without obstruction) */}
+      {/* Unified Full-Detail Phase Inspector Card (Zero overlap with 3D Sphere or Orbit Nodes) */}
       {(() => {
         const activeItem =
           timelineData.find((i) => i.id === (hoveredNodeId ?? activeNodeId)) || timelineData[0];
         if (!activeItem) return null;
         const Icon = activeItem.icon;
+        const isLocked = activeNodeId === activeItem.id;
         return (
-          <div className="w-full max-w-2xl mx-auto px-4 mt-2 mb-2 z-20">
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#030917]/90 border border-cyan-500/30 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,210,255,0.18)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300">
-              <div className="flex items-center gap-3.5 text-left">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 flex-shrink-0 shadow-[0_0_15px_rgba(0,210,255,0.4)]">
-                  <Icon size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase text-cyan-400 tracking-wider">
-                      {activeItem.status === 'in-progress' ? '● CURRENT PHASE' : activeItem.status.toUpperCase()}
-                    </span>
-                    <span className="text-xs font-mono text-slate-400">• {activeItem.date}</span>
-                  </div>
-                  <h4 className="text-sm sm:text-base font-bold text-white font-display tracking-wide">
-                    {activeItem.title}
-                  </h4>
-                </div>
-              </div>
+          <div className="w-full max-w-3xl mx-auto px-3 sm:px-4 mt-4 sm:mt-6 mb-2 relative z-30">
+            <Card
+              className="relative bg-[#030917]/95 backdrop-blur-2xl border border-cyan-400/45 shadow-[0_8px_45px_rgba(0,210,255,0.2)] rounded-2xl overflow-hidden transition-all duration-300"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Top Glowing Accent Line */}
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent" />
 
-              <div className="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-white/10">
-                <span className="text-xs font-mono font-bold text-cyan-300">{activeItem.energy}% Completed</span>
-                <div className="w-20 h-2 bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-cyan-400 rounded-full shadow-[0_0_8px_#00D2FF]" style={{ width: `${activeItem.energy}%` }} />
+              <CardHeader className="pb-2 pt-4 px-5 sm:px-7">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 flex-shrink-0 shadow-[0_0_15px_rgba(0,210,255,0.35)]">
+                      <Icon size={18} />
+                    </div>
+                    <Badge
+                      className={`px-2.5 py-1 text-[10px] sm:text-xs font-mono font-bold tracking-wider ${getStatusStyles(
+                        activeItem.status
+                      )}`}
+                    >
+                      {activeItem.status === "completed"
+                        ? "COMPLETED"
+                        : activeItem.status === "in-progress"
+                        ? "IN PROGRESS"
+                        : "UPCOMING"}
+                    </Badge>
+                    <span className="text-xs sm:text-sm font-mono text-cyan-300 font-semibold">
+                      • {activeItem.date}
+                    </span>
+                  </div>
+
+                  {isLocked ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleItem(activeItem.id)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-white/70 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer"
+                      aria-label="Unlock phase selection"
+                    >
+                      <span>Locked</span>
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <span className="text-[10px] sm:text-[11px] font-mono text-white/45 uppercase tracking-wider">
+                      Hover node to preview • Click to lock
+                    </span>
+                  )}
                 </div>
-              </div>
-            </div>
+
+                <CardTitle className="text-lg sm:text-2xl font-bold text-white mt-3 font-display tracking-wide drop-shadow-[0_2px_12px_rgba(0,210,255,0.3)] text-left">
+                  {activeItem.title}
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent className="text-xs sm:text-sm md:text-[15px] text-white/85 px-5 pb-5 sm:px-7 sm:pb-6 text-left">
+                <p className="leading-relaxed text-white/80 font-normal">{activeItem.content}</p>
+
+                <div className="mt-4 pt-3.5 border-t border-white/10">
+                  <div className="flex justify-between items-center text-xs sm:text-sm mb-1.5 font-mono">
+                    <span className="flex items-center text-cyan-300 font-medium">
+                      <Zap size={14} className="mr-1.5 text-cyan-400" />
+                      Phase Progress
+                    </span>
+                    <span className="font-bold text-white text-sm">{activeItem.energy}%</span>
+                  </div>
+                  <div className="w-full h-2 sm:h-2.5 bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(0,210,255,0.7)]"
+                      style={{ width: `${activeItem.energy}%` }}
+                    />
+                  </div>
+                </div>
+
+                {activeItem.relatedIds.length > 0 && (
+                  <div className="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center">
+                      <Link size={12} className="text-cyan-400 mr-1.5" />
+                      <h4 className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-white/60 font-mono">
+                        Connected Phases
+                      </h4>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                      {activeItem.relatedIds.map((relatedId) => {
+                        const relatedItem = timelineData.find((i) => i.id === relatedId);
+                        return (
+                          <Button
+                            key={relatedId}
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center h-7 sm:h-8 px-2.5 sm:px-3 text-[11px] sm:text-xs rounded-lg border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-200 hover:text-white transition-all cursor-pointer font-mono"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleItem(relatedId);
+                            }}
+                          >
+                            {relatedItem?.title}
+                            <ArrowRight size={11} className="ml-1.5 text-cyan-400" />
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
       })()}

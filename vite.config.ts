@@ -1,7 +1,9 @@
-import { defineConfig, Plugin } from 'vite';
+import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveCloudinaryConfig, uploadToCloudinary } from './api/_lib/cloudinary';
+import { getSiteDataFromDb, resolveMongoUri, saveSiteDataToDb } from './api/_lib/mongodb';
 
 function backendApiPlugin(): Plugin {
   const sseClients = new Set<any>();
@@ -293,11 +295,56 @@ function backendApiPlugin(): Plugin {
           return;
         }
 
-        // Endpoint 1: Save full site-data.json to disk (preserves paused remainingSeconds and authoritativeIsRunning)
+        // Endpoint 0: Read site data from MongoDB Atlas (falling back to public/site-data.json)
+        if (req.url?.startsWith('/api/site-data') && req.method === 'GET') {
+          (async () => {
+            try {
+              const env = loadEnv('development', process.cwd(), '');
+              if (resolveMongoUri(env)) {
+                const dbData = await getSiteDataFromDb(env);
+                if (dbData) {
+                  res.setHeader('Content-Type', 'application/json');
+                  res.setHeader('Cache-Control', 'no-store');
+                  res.end(JSON.stringify(dbData));
+                  return;
+                }
+              }
+
+              const localData = readSiteData();
+              if (localData) {
+                if (resolveMongoUri(env)) {
+                  saveSiteDataToDb(localData, env).catch((err) => {
+                    console.warn('MongoDB initial seed note:', err);
+                  });
+                }
+                res.setHeader('Content-Type', 'application/json');
+                res.setHeader('Cache-Control', 'no-store');
+                res.end(JSON.stringify(localData));
+                return;
+              }
+
+              res.statusCode = 404;
+              res.end(JSON.stringify({ error: 'Site data not found' }));
+            } catch (err) {
+              console.error('Error reading site data:', err);
+              const fallback = readSiteData();
+              if (fallback) {
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify(fallback));
+                return;
+              }
+              res.statusCode = 500;
+              res.end(JSON.stringify({ error: String(err) }));
+            }
+          })();
+          return;
+        }
+
+        // Endpoint 1: Save full site-data to MongoDB Atlas + local disk
         if (req.url === '/api/save-site-data' && req.method === 'POST') {
           let body = '';
           req.on('data', (chunk) => (body += chunk));
-          req.on('end', () => {
+          req.on('end', async () => {
             try {
               const filePath = path.resolve(__dirname, 'public/site-data.json');
               const parsed = JSON.parse(body);
@@ -330,6 +377,17 @@ function backendApiPlugin(): Plugin {
                 }
               }
               fs.writeFileSync(filePath, JSON.stringify(parsed, null, 2), 'utf8');
+
+              const env = loadEnv('development', process.cwd(), '');
+              let savedToMongo = false;
+              if (resolveMongoUri(env)) {
+                try {
+                  savedToMongo = await saveSiteDataToDb(parsed, env);
+                } catch (mongoErr) {
+                  console.warn('MongoDB save note:', mongoErr);
+                }
+              }
+
               broadcastCountdown({
                 type: authoritativeIsRunning ? 'START' : 'STOP',
                 isRunning: authoritativeIsRunning,
@@ -340,7 +398,15 @@ function backendApiPlugin(): Plugin {
                 serverTime: Date.now()
               });
               res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ success: true, message: 'Saved to disk successfully' }));
+              res.end(
+                JSON.stringify({
+                  success: true,
+                  storage: savedToMongo ? 'mongodb+disk' : 'disk',
+                  message: savedToMongo
+                    ? 'Saved to MongoDB Atlas and disk successfully'
+                    : 'Saved to disk successfully',
+                })
+              );
             } catch (err) {
               console.error('Error saving site data:', err);
               res.statusCode = 500;
@@ -350,11 +416,11 @@ function backendApiPlugin(): Plugin {
           return;
         }
 
-        // Endpoint 2: Upload photo and write file to public/images/gallery/ or /about/
+        // Endpoint 2: Upload photo to Cloudinary (or local public/images fallback)
         if (req.url === '/api/upload-photo' && req.method === 'POST') {
           let body = '';
           req.on('data', (chunk) => (body += chunk));
-          req.on('end', () => {
+          req.on('end', async () => {
             try {
               const { dataUrl, filename, folder } = JSON.parse(body);
               if (!dataUrl) {
@@ -364,10 +430,30 @@ function backendApiPlugin(): Plugin {
               }
 
               // Extract base64 data
-              const matches = dataUrl.match(/^data:([A-Za-z0-9+/]+);base64,(.+)$/);
+              const matches = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
               if (!matches || matches.length !== 3) {
                 res.statusCode = 400;
                 res.end(JSON.stringify({ error: 'Invalid base64 DataURL' }));
+                return;
+              }
+
+              const env = loadEnv('development', process.cwd(), '');
+              if (resolveCloudinaryConfig(env)) {
+                const uploaded = await uploadToCloudinary({
+                  dataUrl,
+                  filename,
+                  folder,
+                  env,
+                });
+                res.setHeader('Content-Type', 'application/json');
+                res.end(
+                  JSON.stringify({
+                    success: true,
+                    url: uploaded.url,
+                    publicId: uploaded.publicId,
+                    storage: 'cloudinary',
+                  })
+                );
                 return;
               }
 
@@ -387,6 +473,7 @@ function backendApiPlugin(): Plugin {
                 JSON.stringify({
                   success: true,
                   url: `/images/${targetFolder}/${uniqueFileName}`,
+                  storage: 'local',
                 })
               );
             } catch (err) {

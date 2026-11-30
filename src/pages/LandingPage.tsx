@@ -7,6 +7,7 @@ import { Timeline } from '../components/Timeline';
 import { Gallery3D } from '../components/Gallery3D';
 import { Sponsors } from '../components/Sponsors';
 import { Patrons } from '../components/Patrons';
+import { Team } from '../components/Team';
 import { Prizes } from '../components/Prizes';
 import { Faq } from '../components/Faq';
 import { Footer } from '../components/Footer';
@@ -48,8 +49,11 @@ export const LandingPage: React.FC = () => {
         {/* 7. Leadership Directory (Patrons, Co-Patrons, Convener) */}
         <Patrons />
 
-        {/* 7. Prizes & Awards Podium */}
+        {/* 8. Prizes & Awards Podium */}
         <Prizes />
+
+        {/* 9. Organizing Team */}
+        <Team />
 
         {/* 8. Interactive FAQ Accordion */}
         <Faq />

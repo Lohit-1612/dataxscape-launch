@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { setPersistentData, getPersistentData, compressImage } from '../utils/storage';
 import { countdownSync, SyncPayload } from '../services/countdownSync';
+import { TEAM_MEMBERS, TeamMember } from '../data/teamData';
 
 export interface GalleryPhoto {
   id: string;
@@ -196,6 +197,7 @@ export interface SiteData {
   aboutPhotos: string[];
   aboutIntervalSeconds: number; // Transition interval for About section slideshow (seconds)
   sponsors: SponsorSettings;
+  teamMembers?: TeamMember[];
   communityUrl?: string;
   registrationUrl?: string;
 }
@@ -242,6 +244,7 @@ export const INITIAL_SITE_DATA: SiteData = {
     sponsorTagline: '',
     items: DEFAULT_SPONSORS,
   },
+  teamMembers: TEAM_MEMBERS,
   communityUrl: 'https://chat.whatsapp.com/',
   registrationUrl: 'https://forms.google.com/',
 };
@@ -268,6 +271,10 @@ interface SiteContextType {
   reorderSponsorItems: (newItems: SponsorItem[]) => void;
   uploadSponsorLogoFile: (file: File) => Promise<string>;
   resetSponsorsToDefault: () => void;
+  addTeamMember: (member: Omit<TeamMember, 'id'>) => void;
+  removeTeamMember: (id: string) => void;
+  uploadTeamPhotoFile: (file: File) => Promise<string>;
+  resetTeamToDefault: () => void;
   restoreVideoDefaults: () => Promise<void>;
 }
 
@@ -361,9 +368,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         console.warn('Countdown status fetch note:', e);
       }
 
-      // Step B: Fetch site-data.json for gallery, about, sponsors
+      // Step B: Fetch site data from MongoDB Atlas API first, falling back to /site-data.json
       try {
-        const res = await fetch('/site-data.json?t=' + Date.now());
+        let res = await fetch('/api/site-data?t=' + Date.now());
+        if (!res.ok) {
+          res = await fetch('/site-data.json?t=' + Date.now());
+        }
         if (res.ok) {
           const serverData = await res.json();
           if (serverData && !isCancelled) {
@@ -1325,6 +1335,73 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const addTeamMember = (member: Omit<TeamMember, 'id'>) => {
+    const newMember: TeamMember = {
+      ...member,
+      id: `team-${Date.now()}`,
+    };
+    setSiteData((prev) => {
+      const currentMembers =
+        Array.isArray(prev.teamMembers) && prev.teamMembers.length > 0
+          ? prev.teamMembers
+          : TEAM_MEMBERS;
+      const updated = {
+        ...prev,
+        teamMembers: [...currentMembers, newMember],
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
+  const removeTeamMember = (id: string) => {
+    setSiteData((prev) => {
+      const currentMembers =
+        Array.isArray(prev.teamMembers) && prev.teamMembers.length > 0
+          ? prev.teamMembers
+          : TEAM_MEMBERS;
+      const updated = {
+        ...prev,
+        teamMembers: currentMembers.filter((m) => m.id !== id),
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
+  const uploadTeamPhotoFile = async (file: File): Promise<string> => {
+    const dataUrl = await compressImage(file, 600, 600, 0.88);
+    try {
+      const res = await fetch('/api/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dataUrl,
+          filename: file.name,
+          folder: 'team',
+        }),
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.url) return result.url;
+      }
+    } catch (err) {
+      console.warn('Team photo upload fallback note:', err);
+    }
+    return dataUrl;
+  };
+
+  const resetTeamToDefault = () => {
+    setSiteData((prev) => {
+      const updated = {
+        ...prev,
+        teamMembers: TEAM_MEMBERS,
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
   const restoreVideoDefaults = async () => {
     setSiteData(INITIAL_SITE_DATA);
     try {
@@ -1364,6 +1441,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         reorderSponsorItems,
         uploadSponsorLogoFile,
         resetSponsorsToDefault,
+        addTeamMember,
+        removeTeamMember,
+        uploadTeamPhotoFile,
+        resetTeamToDefault,
         restoreVideoDefaults,
       }}
     >

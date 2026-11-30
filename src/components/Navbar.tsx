@@ -62,6 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
     { label: 'Gallery', href: '#gallery' },
     { label: 'Sponsors', href: '#sponsors' },
     { label: 'Prizes', href: '#prizes' },
+    { label: 'Team', href: '#team' },
     { label: 'FAQ', href: '#faq' },
     { label: 'Contact', href: '#contact' },
   ];

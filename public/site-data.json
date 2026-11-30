@@ -18,45 +18,45 @@
   "gallery": [
     {
       "title": "ff",
-      "url": "/images/gallery/custom-1795264056945-IMG_0920.JPG",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057883/dataxscape/gallery/custom-1795264056945-IMG_0920_JPG_1796057880204.jpg",
       "id": "g-1795264056956"
     },
     {
       "title": "dd",
-      "url": "/images/gallery/custom-1795264068414-IMG_1028_1_.JPG",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057885/dataxscape/gallery/custom-1795264068414-IMG_1028_1__JPG_1796057885132.jpg",
       "id": "g-1795264068421"
     },
     {
       "title": "bb",
-      "url": "/images/gallery/custom-1795264080561-IMG_1094_1_.JPG",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057887/dataxscape/gallery/custom-1795264080561-IMG_1094_1__JPG_1796057887067.jpg",
       "id": "g-1795264080568"
     },
     {
       "title": "yy",
-      "url": "/images/gallery/custom-1795273242084-WhatsApp_Image_2026-11-21_at_5.00.31_PM.jpeg",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057889/dataxscape/gallery/custom-1795273242084-WhatsApp_Image_2026-11-21_at__1796057888817.jpg",
       "id": "g-1795273242090"
     },
     {
       "title": "kk",
-      "url": "/images/gallery/custom-1795273251581-WhatsApp_Image_2026-11-21_at_5.32.00_PM.jpeg",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057891/dataxscape/gallery/custom-1795273251581-WhatsApp_Image_2026-11-21_at__1796057890563.jpg",
       "id": "g-1795273251585"
     },
     {
       "title": "rr",
-      "url": "/images/gallery/custom-1795273260424-WhatsApp_Image_2026-11-21_at_5.50.02_PM.jpeg",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057892/dataxscape/gallery/custom-1795273260424-WhatsApp_Image_2026-11-21_at__1796057892721.jpg",
       "id": "g-1795273260429"
     }
   ],
   "galleryIntervalSeconds": 2,
   "aboutPhotos": [
-    "/images/about-team.jpg",
-    "/images/about/custom-1795262447987-IMG_0920.JPG",
-    "/images/about/custom-1795262457940-IMG_1028_1_.JPG",
-    "/images/about/custom-1795262466730-IMG_1094_1_.JPG",
-    "/images/about/custom-1795273003674-WhatsApp_Image_2026-11-21_at_5.00.31_PM.jpeg",
-    "/images/about/custom-1795273003718-WhatsApp_Image_2026-11-21_at_5.32.00_PM.jpeg",
-    "/images/about/custom-1795273003755-WhatsApp_Image_2026-11-21_at_5.50.02_PM.jpeg",
-    "/images/about/custom-1795273115946-gg.jpeg"
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057893/dataxscape/about/about-team_1796057894310.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057895/dataxscape/about/custom-1795262447987-IMG_0920_JPG_1796057895336.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057896/dataxscape/about/custom-1795262457940-IMG_1028_1__JPG_1796057896647.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057897/dataxscape/about/custom-1795262466730-IMG_1094_1__JPG_1796057897785.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057898/dataxscape/about/custom-1795273003674-WhatsApp_Image_2026-11-21_at__1796057898887.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057899/dataxscape/about/custom-1795273003718-WhatsApp_Image_2026-11-21_at__1796057899866.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057900/dataxscape/about/custom-1795273003755-WhatsApp_Image_2026-11-21_at__1796057900900.jpg",
+    "https://res.cloudinary.com/k1046cqe/image/upload/v1796057901/dataxscape/about/custom-1795273115946-gg_1796057902177.jpg"
   ],
   "aboutIntervalSeconds": 1.5,
   "sponsors": {
@@ -71,7 +71,7 @@
         "title": "Google Cloud",
         "artist": "Global Cloud & AI Ecosystem",
         "year": "Title Sponsor",
-        "image": "/images/sponsors/sp-google-cloud.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057902/dataxscape/sponsors/sp-google-cloud_1796057903124.svg",
         "aspect": 0.8,
         "frame": "black",
         "mat": true,
@@ -89,7 +89,7 @@
         "title": "GitHub",
         "artist": "Global Developer Platform",
         "year": "Platform Partner",
-        "image": "/images/sponsors/sp-github.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057904/dataxscape/sponsors/sp-github_1796057905170.svg",
         "aspect": 0.8,
         "frame": "black",
         "mat": true,
@@ -107,7 +107,7 @@
         "title": "Vercel",
         "artist": "Frontend Cloud & AI Deployment",
         "year": "Deployment Partner",
-        "image": "/images/sponsors/sp-vercel.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057906/dataxscape/sponsors/sp-vercel_1796057906991.svg",
         "aspect": 0.8,
         "frame": "black",
         "mat": true,
@@ -125,7 +125,7 @@
         "title": "Postman",
         "artist": "API Platform for Developers",
         "year": "API Innovation Partner",
-        "image": "/images/sponsors/sp-postman.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057909/dataxscape/sponsors/sp-postman_1796057909843.svg",
         "aspect": 0.8,
         "frame": "black",
         "mat": true,
@@ -143,7 +143,7 @@
         "title": "Supabase",
         "artist": "Open Source Firebase Alternative",
         "year": "Database Partner",
-        "image": "/images/sponsors/sp-supabase.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057911/dataxscape/sponsors/sp-supabase_1796057911670.svg",
         "aspect": 0.8,
         "frame": "black",
         "mat": true,
@@ -161,7 +161,7 @@
         "title": "Data Science Club",
         "artist": "Dept. of AI & DS, Panimalar",
         "year": "Organizing Host",
-        "image": "/images/sponsors/sp-ds-club.svg",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057913/dataxscape/sponsors/sp-ds-club_1796057913459.svg",
         "aspect": 0.8,
         "frame": "oak",
         "mat": true,
@@ -180,7 +180,7 @@
         "year": "gfgfjgkjgkjgs",
         "tag": "BJJGKJ",
         "frame": "black",
-        "image": "/images/sponsors/custom-1795297777205-WhatsApp_Image_2026-11-21_at_12.00.56_AM-removebg-preview.png",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057914/dataxscape/sponsors/custom-1795297777205-WhatsApp_Image_2026-11-21_at__1796057915374.jpg",
         "details": [
           "fszgsafg"
         ],

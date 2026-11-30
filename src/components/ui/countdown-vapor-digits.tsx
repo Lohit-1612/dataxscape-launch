@@ -873,47 +873,48 @@ export function VaporCountdown({
   return (
     <div
       ref={rootRef}
-      className={`relative inline-grid select-none max-w-full ${className}`}
+      className={`relative flex flex-wrap items-center justify-center select-none max-w-full ${className}`}
       style={{
-        gridTemplateColumns: `repeat(${numGroups}, auto)`,
-        columnGap: "clamp(0.4em, 1.8vw, 1.8em)",
-        rowGap: "clamp(0.5rem, 1.5vw, 1.25rem)",
         fontSize: "clamp(1.75rem, 6.4vw, 6rem)",
       }}
     >
       {/* Screen-reader truth element: visible static under reduced motion */}
-      <time ref={timeRef} aria-live="off" style={{ display: "contents" }}>
-        {Array.from({ length: numGroups }).map((_, group) => (
-          <span
-            key={group}
-            className="flex justify-center font-semibold leading-none tracking-tight text-foreground opacity-0 tabular-nums motion-reduce:opacity-100"
-          >
-            <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
-            <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
-          </span>
-        ))}
-      </time>
-
-      {/* Unit Labels: completely invisible when dormant; reveals on sequential birth */}
-      {actualLabels &&
-        actualLabels.map((label, groupIdx) => {
+      <time
+        ref={timeRef}
+        aria-live="off"
+        className="flex flex-wrap items-center justify-center gap-x-6 gap-y-5 sm:gap-x-10 md:gap-x-14"
+      >
+        {Array.from({ length: numGroups }).map((_, groupIdx) => {
+          const label = actualLabels?.[groupIdx];
           const isVisible = !isDormant && groupVisible[groupIdx];
           return (
-            <span
-              key={label}
-              data-vc-label={groupIdx}
-              style={{
-                opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "scale(1)" : "scale(0.8)",
-                pointerEvents: isVisible ? "auto" : "none",
-                transition: "opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
-              }}
-              className="text-center font-mono text-[9px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-ns-muted font-extrabold uppercase"
+            <div
+              key={groupIdx}
+              className="flex flex-col items-center justify-center gap-2 sm:gap-3"
             >
-              {label}
-            </span>
+              <span className="flex items-center justify-center font-semibold leading-none tracking-tight text-foreground opacity-0 tabular-nums motion-reduce:opacity-100">
+                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
+                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
+              </span>
+
+              {label && (
+                <span
+                  data-vc-label={groupIdx}
+                  style={{
+                    opacity: isVisible ? 1 : 0,
+                    transform: isVisible ? "scale(1)" : "scale(0.8)",
+                    pointerEvents: isVisible ? "auto" : "none",
+                    transition: "opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+                  }}
+                  className="text-center font-mono text-[9px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-ns-muted font-extrabold uppercase"
+                >
+                  {label}
+                </span>
+              )}
+            </div>
           );
         })}
+      </time>
 
       {/* 2D Vapor Particle Canvas with divergence-free curl wind */}
       <canvas
