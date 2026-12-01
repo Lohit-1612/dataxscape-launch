@@ -3,11 +3,11 @@ import { Sparkles, ArrowRight, Zap } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import VerticalTimeline from '@/components/ui/vertical-timeline';
 import { VERTICAL_TIMELINE_DATA } from '../data/timelineData';
-import { useSiteData } from '../context/SiteDataContext';
+import { useSiteData, resolveRegistrationUrl } from '../context/SiteDataContext';
 
 export const Timeline: React.FC = () => {
   const { siteData } = useSiteData();
-  const registrationUrl = siteData.countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
+  const registrationUrl = resolveRegistrationUrl(siteData.countdown.registrationUrl || siteData.registrationUrl);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const timelinePhases = useMemo(() => {

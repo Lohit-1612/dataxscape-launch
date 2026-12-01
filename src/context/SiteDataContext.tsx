@@ -203,6 +203,15 @@ export interface SiteData {
 }
 
 const DEFAULT_TARGET_DATE = '2027-01-21T09:00:00';
+export const DEFAULT_REGISTRATION_URL = 'https://forms.gle/fXWMHcwCKGptb7UGA';
+
+export function resolveRegistrationUrl(url?: string): string {
+  const cleaned = (url || '').trim();
+  if (!cleaned || /^https?:\/\/forms\.google\.com\/?$/i.test(cleaned)) {
+    return DEFAULT_REGISTRATION_URL;
+  }
+  return cleaned;
+}
 const DEFAULT_TARGET_EPOCH = new Date(DEFAULT_TARGET_DATE).getTime();
 const DEFAULT_REMAIN_SECS = Math.max(0, Math.ceil((DEFAULT_TARGET_EPOCH - Date.now()) / 1000));
 const DEFAULT_DAYS = Math.floor(DEFAULT_REMAIN_SECS / 86400);
@@ -224,7 +233,7 @@ export const INITIAL_SITE_DATA: SiteData = {
     staticSeconds: DEFAULT_SECONDS,
     headline: 'COUNTDOWN',
     communityUrl: 'https://chat.whatsapp.com/',
-    registrationUrl: 'https://forms.google.com/',
+    registrationUrl: DEFAULT_REGISTRATION_URL,
   },
   gallery: [
     { id: 'g-1', url: '/images/gallery/gallery1.jpg', title: 'Data Science Lab Workshop' },
@@ -246,7 +255,7 @@ export const INITIAL_SITE_DATA: SiteData = {
   },
   teamMembers: TEAM_MEMBERS,
   communityUrl: 'https://chat.whatsapp.com/',
-  registrationUrl: 'https://forms.google.com/',
+  registrationUrl: DEFAULT_REGISTRATION_URL,
 };
 
 interface SiteContextType {
@@ -317,6 +326,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           countdown: {
             ...INITIAL_SITE_DATA.countdown,
             ...cd,
+            registrationUrl: resolveRegistrationUrl(cd.registrationUrl ?? parsed.registrationUrl),
             targetDate: activeTargetDate,
             targetEpoch,
             hasStarted: true,
@@ -428,10 +438,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   staticMinutes: m,
                   staticSeconds: s,
                   communityUrl: serverData.countdown?.communityUrl ?? serverData.communityUrl ?? prev.countdown.communityUrl,
-                  registrationUrl: serverData.countdown?.registrationUrl ?? serverData.registrationUrl ?? prev.countdown.registrationUrl,
+                  registrationUrl: resolveRegistrationUrl(serverData.countdown?.registrationUrl ?? serverData.registrationUrl ?? prev.countdown.registrationUrl),
                 },
                 communityUrl: serverData.communityUrl ?? serverData.countdown?.communityUrl ?? prev.communityUrl,
-                registrationUrl: serverData.registrationUrl ?? serverData.countdown?.registrationUrl ?? prev.registrationUrl,
+                registrationUrl: resolveRegistrationUrl(serverData.registrationUrl ?? serverData.countdown?.registrationUrl ?? prev.registrationUrl),
               };
             });
             await setPersistentData('siteData', serverData);

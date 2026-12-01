@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { useSiteData } from '../context/SiteDataContext';
+import { useSiteData, resolveRegistrationUrl } from '../context/SiteDataContext';
 import { VaporCountdown } from '@/components/ui/countdown-vapor-digits';
 import { Sparkles, ExternalLink, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -52,7 +52,7 @@ export const CountdownTimer: React.FC = () => {
     }
   }, [targetDateForVapor]);
 
-  const registrationUrl = countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
+  const registrationUrl = resolveRegistrationUrl(countdown.registrationUrl || siteData.registrationUrl);
 
   return (
     <div

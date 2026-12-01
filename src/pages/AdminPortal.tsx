@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS } from '../context/SiteDataContext';
+import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS, DEFAULT_REGISTRATION_URL, resolveRegistrationUrl } from '../context/SiteDataContext';
 import { TEAM_MEMBERS, TeamMember } from '../data/teamData';
 import { normalizeImageUrl } from '../lib/utils';
 import { Users, Camera, X } from 'lucide-react';
@@ -915,12 +915,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </label>
                   <input
                     type="url"
-                    value={siteData.countdown.registrationUrl || 'https://forms.google.com/'}
+                    value={resolveRegistrationUrl(siteData.countdown.registrationUrl)}
                     onChange={(e) => {
                       updateCountdown({ registrationUrl: e.target.value });
                       showToast('Registration link updated!');
                     }}
-                    placeholder="https://forms.google.com/..."
+                    placeholder={DEFAULT_REGISTRATION_URL}
                     className="w-full bg-black/80 border border-white/15 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
                   />
                   <span className="text-[11px] text-white/40 mt-1 block">

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, Send, Check, Copy, ExternalLink, Sparkles } from 'lucide-react';
-import { useSiteData } from '../context/SiteDataContext';
+import { useSiteData, resolveRegistrationUrl } from '../context/SiteDataContext';
 
 export const Contact: React.FC = () => {
   const { siteData } = useSiteData();
-  const registrationUrl = siteData.countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
+  const registrationUrl = resolveRegistrationUrl(siteData.countdown.registrationUrl || siteData.registrationUrl);
   const [formData, setFormData] = useState({
     name: '',
     email: '',

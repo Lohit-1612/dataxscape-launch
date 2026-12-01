@@ -12,7 +12,7 @@
     "staticSeconds": 56,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.wh",
-    "registrationUrl": "https://forms.google.com/",
+    "registrationUrl": "https://forms.gle/fXWMHcwCKGptb7UGA",
     "animateBirth": false
   },
   "gallery": [
@@ -370,5 +370,5 @@
     }
   ],
   "communityUrl": "https://chat.whatsapp.com/",
-  "registrationUrl": "https://forms.google.com/"
+  "registrationUrl": "https://forms.gle/fXWMHcwCKGptb7UGA"
 }
