@@ -33,7 +33,7 @@ export const Team: React.FC = () => {
   return (
     <section
       id="team"
-      className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20"
+      className="relative py-16 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20"
     >
       {/* Section Header */}
       <motion.div
@@ -60,8 +60,8 @@ export const Team: React.FC = () => {
         </p>
       </motion.div>
 
-      {/* Team Members Grid */}
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      {/* Team Members Flex Grid */}
+      <div className="flex flex-wrap items-stretch justify-center gap-4 sm:gap-6">
         {members.map((member, index) => {
           const resolvedImage = normalizeImageUrl(member.image);
           const imageKey = `${member.id}:${resolvedImage}`;
@@ -69,13 +69,12 @@ export const Team: React.FC = () => {
           return (
             <motion.div
               key={member.id}
-              layout
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 28, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.55, delay: (index % 4) * 0.08, ease: EXPO_EASE }}
               whileHover={prefersReducedMotion ? undefined : { y: -7, scale: 1.02, transition: { duration: 0.25 } }}
-              className="group relative flex flex-col items-center bg-[#0c182c]/85 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] backdrop-blur-sm transition-all duration-300 text-center overflow-hidden"
+              className="group relative w-full min-[480px]:w-[calc(50%-0.5rem)] lg:w-[calc(25%-1.125rem)] flex flex-col items-center bg-[#0c182c]/95 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] transition-colors duration-300 text-center overflow-hidden"
             >
               {/* Ambient Hover Glow */}
               <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/0 via-cyan-500/0 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -86,6 +85,8 @@ export const Team: React.FC = () => {
                   <img
                     src={resolvedImage}
                     alt={member.name}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [imageKey]: true }))

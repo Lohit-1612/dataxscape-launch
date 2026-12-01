@@ -186,8 +186,8 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
                 className={cn(
                   "row-start-1 col-start-2 w-full min-w-0 text-left font-inherit text-[#e6ecff] cursor-pointer",
                   isOdd ? "md:col-start-1" : "md:col-start-3",
-                  "bg-[rgba(14,24,56,0.55)] border border-[rgba(80,140,200,0.22)] rounded-[18px] sm:rounded-[20px] p-4 sm:px-6 sm:py-[22px]",
-                  "backdrop-blur-[14px] transition-colors duration-300",
+                  "bg-[#0a1432]/95 border border-[rgba(80,140,200,0.28)] rounded-[18px] sm:rounded-[20px] p-4 sm:px-6 sm:py-[22px]",
+                  "transition-colors duration-300",
                   "hover:border-[rgba(34,211,238,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22d3ee] focus-visible:outline-offset-[3px]",
                   item.isFinale &&
                     isOn &&

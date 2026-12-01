@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
       transition={{ duration: 0.75, ease: EXPO_EASE }}
       className="relative w-full z-10 border-t border-cyan-500/15 bg-[#020617] text-white scroll-mt-20 overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-14 pb-8">
+      <div className="max-w-[96%] xl:max-w-[1440px] mx-auto px-2.5 sm:px-6 pt-14 pb-8">
         {/* Main Content Grid with Staggered Columns */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
           {/* Column 1: Club Info & Socials (Emerging from Left) */}

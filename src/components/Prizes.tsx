@@ -31,7 +31,7 @@ export const Prizes: React.FC = () => {
   };
 
   return (
-    <section id="prizes" className="relative py-14 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20 overflow-hidden">
+    <section id="prizes" className="relative py-14 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20 overflow-hidden">
       {/* Background Radial Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[900px] h-[320px] sm:h-[450px] bg-gradient-to-r from-amber-500/5 via-cyan-500/10 to-blue-500/5 rounded-full blur-[110px] pointer-events-none" />
 
@@ -60,7 +60,7 @@ export const Prizes: React.FC = () => {
       </motion.div>
 
       {/* 3-Tier Luxury Olympic Podium Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-8 items-stretch md:items-end max-w-6xl mx-auto mb-16 pt-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch md:items-end max-w-[1360px] mx-auto mb-16 pt-4">
         {/* ========================================================= */}
         {/* RUNNER UP (2ND PLACE - SILVER CHROME - LEFT)              */}
         {/* ========================================================= */}
@@ -70,7 +70,7 @@ export const Prizes: React.FC = () => {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, delay: 0.15, ease: EXPO_EASE }}
           whileHover={prefersReducedMotion ? undefined : { y: -8, scale: 1.02, transition: { duration: 0.25 } }}
-          className="group relative order-2 md:order-1 flex flex-col rounded-3xl bg-gradient-to-b from-[#111827]/90 via-[#0a0f1d]/95 to-[#030712]/98 border border-slate-400/30 hover:border-slate-300/60 p-6 sm:p-8 shadow-[0_15px_40px_rgba(148,163,184,0.12)] hover:shadow-[0_20px_50px_rgba(148,163,184,0.25)] backdrop-blur-xl transition-all duration-300"
+          className="group relative order-2 md:order-1 flex flex-col rounded-3xl bg-gradient-to-b from-[#111827]/95 via-[#0a0f1d]/98 to-[#030712] border border-slate-400/30 hover:border-slate-300/60 p-6 sm:p-8 shadow-[0_15px_40px_rgba(148,163,184,0.12)] hover:shadow-[0_20px_50px_rgba(148,163,184,0.25)] transition-colors duration-300"
         >
           {/* Top Glass Reflection Beam */}
           <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-slate-300/60 to-transparent" />
@@ -141,7 +141,7 @@ export const Prizes: React.FC = () => {
           transition={{ duration: 0.8, delay: 0.3, ease: EXPO_EASE }}
           whileHover={prefersReducedMotion ? undefined : { y: -12, scale: 1.03, transition: { duration: 0.25 } }}
           onClick={handleChampionClick}
-          className="group relative order-1 md:order-2 flex flex-col rounded-3xl bg-gradient-to-b from-[#261805]/95 via-[#180f03]/98 to-[#090500]/98 border-2 border-amber-400/90 hover:border-yellow-300 p-7 sm:p-9 shadow-[0_20px_70px_rgba(245,158,11,0.35)] hover:shadow-[0_25px_80px_rgba(245,158,11,0.55)] backdrop-blur-2xl transition-all duration-300 z-20 md:-translate-y-4 cursor-pointer"
+          className="group relative order-1 md:order-2 flex flex-col rounded-3xl bg-gradient-to-b from-[#261805] via-[#180f03] to-[#090500] border-2 border-amber-400/90 hover:border-yellow-300 p-7 sm:p-9 shadow-[0_20px_70px_rgba(245,158,11,0.35)] hover:shadow-[0_25px_80px_rgba(245,158,11,0.55)] transition-colors duration-300 z-20 md:-translate-y-4 cursor-pointer"
         >
           {/* Top Glass Reflection Beam */}
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
@@ -221,7 +221,7 @@ export const Prizes: React.FC = () => {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, delay: 0.2, ease: EXPO_EASE }}
           whileHover={prefersReducedMotion ? undefined : { y: -8, scale: 1.02, transition: { duration: 0.25 } }}
-          className="group relative order-3 md:order-3 flex flex-col rounded-3xl bg-gradient-to-b from-[#1c1208]/90 via-[#120a03]/95 to-[#080400]/98 border border-amber-700/40 hover:border-orange-500/60 p-6 sm:p-8 shadow-[0_15px_40px_rgba(234,88,12,0.12)] hover:shadow-[0_20px_50px_rgba(234,88,12,0.25)] backdrop-blur-xl transition-all duration-300"
+          className="group relative order-3 md:order-3 flex flex-col rounded-3xl bg-gradient-to-b from-[#1c1208]/95 via-[#120a03]/98 to-[#080400] border border-amber-700/40 hover:border-orange-500/60 p-6 sm:p-8 shadow-[0_15px_40px_rgba(234,88,12,0.12)] hover:shadow-[0_20px_50px_rgba(234,88,12,0.25)] transition-colors duration-300"
         >
           {/* Top Glass Reflection Beam */}
           <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-orange-400/50 to-transparent" />

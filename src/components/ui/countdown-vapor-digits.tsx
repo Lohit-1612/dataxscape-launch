@@ -228,10 +228,14 @@ export function VaporCountdown({
     let lastH = 0;
     let raf = 0;
     let last = 0;
+    let isInView = true;
     const dampC = 2 * ZETA * Math.sqrt(SPRING_K); // s⁻¹
 
     const loop = (now: number) => {
-      if (!ctx || disposed) return;
+      if (!ctx || disposed || !isInView) {
+        raf = 0;
+        return;
+      }
       const dt = Math.min(Math.max((now - last) / 1000, 0), DT_MAX);
       last = now;
       ctx.clearRect(0, 0, cw, ch);
@@ -358,7 +362,7 @@ export function VaporCountdown({
     };
 
     const wake = () => {
-      if (!raf && ctx && !disposed) {
+      if (!raf && ctx && !disposed && isInView) {
         last = performance.now();
         raf = requestAnimationFrame(loop);
       }
@@ -625,7 +629,8 @@ export function VaporCountdown({
       lastH = h;
       cw = w + PAD_X * 2;
       ch = h + PAD_TOP + PAD_BOTTOM;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isCompact = w < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
       canvas.width = cw * dpr;
       canvas.height = ch * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -653,20 +658,22 @@ export function VaporCountdown({
       octx.textBaseline = "middle";
       octx.fillStyle = "#ffffff";
 
+      const stride = isCompact ? 4 : SAMPLE_STRIDE;
+      const maxGrainsForView = isCompact ? 1200 : MAX_GRAINS;
       glyphs = [];
       for (let d = 0; d < 10; d++) {
         octx.clearRect(0, 0, gw, gh);
         octx.fillText(String(d), gw / 2, gh / 2);
         const alpha = octx.getImageData(0, 0, gw, gh).data;
         const pts: number[] = [];
-        for (let y = 1; y < gh; y += SAMPLE_STRIDE) {
+        for (let y = 1; y < gh; y += stride) {
           const row = y * gw;
-          for (let x = 1; x < gw; x += SAMPLE_STRIDE) {
+          for (let x = 1; x < gw; x += stride) {
             if (alpha[(row + x) * 4 + 3] > 128) pts.push(x, y);
           }
         }
         const total = pts.length / 2;
-        const keepEvery = Math.max(1, Math.ceil(total / MAX_GRAINS));
+        const keepEvery = Math.max(1, Math.ceil(total / maxGrainsForView));
         const homes = new Float32Array(Math.ceil(total / keepEvery) * 2);
         let n = 0;
         for (let i = 0; i < total; i += keepEvery) {
@@ -818,6 +825,26 @@ export function VaporCountdown({
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     colorScheme.addEventListener("change", onThemeChange);
 
+    let io: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const nextInView = Boolean(entry?.isIntersecting);
+          if (nextInView === isInView) return;
+          isInView = nextInView;
+          if (!isInView && raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          } else if (isInView) {
+            wake();
+          }
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(root);
+    }
+
     controllerRef.current = {
       setDormant,
       triggerBirth,
@@ -831,6 +858,7 @@ export function VaporCountdown({
       if (timer) clearTimeout(timer);
       cancelAnimationFrame(raf);
       raf = 0;
+      io?.disconnect();
       ro?.disconnect();
       mo.disconnect();
       colorScheme.removeEventListener("change", onThemeChange);

@@ -1,93 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  Sparkles,
-  Zap,
-  ExternalLink,
-  ShieldCheck,
-  Terminal,
-  Database,
-  Cloud,
-  ChevronRight,
-  X,
-  ArrowUpRight,
-  CheckCircle2,
-  Rocket,
-  Award,
-  Layers
-} from 'lucide-react';
+import { ShieldCheck, X, CheckCircle2 } from 'lucide-react';
 import { useSiteData, DEFAULT_SPONSORS, SponsorItem } from '../context/SiteDataContext';
-
-// Brand colors and styling dictionary for key tech leaders
-const BRAND_PRESETS: Record<
-  string,
-  {
-    border: string;
-    borderHover: string;
-    glow: string;
-    gradient: string;
-    accentText: string;
-    badgeBg: string;
-  }
-> = {
-  'sp-google-cloud': {
-    border: 'border-blue-500/30',
-    borderHover: 'hover:border-blue-400/80',
-    glow: 'rgba(66, 133, 244, 0.45)',
-    gradient: 'from-blue-500/20 via-sky-500/10 to-transparent',
-    accentText: 'text-sky-400',
-    badgeBg: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-  },
-  'sp-github': {
-    border: 'border-purple-500/30',
-    borderHover: 'hover:border-purple-400/80',
-    glow: 'rgba(168, 85, 247, 0.45)',
-    gradient: 'from-purple-500/20 via-indigo-500/10 to-transparent',
-    accentText: 'text-purple-400',
-    badgeBg: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-  },
-  'sp-vercel': {
-    border: 'border-white/30',
-    borderHover: 'hover:border-white/80',
-    glow: 'rgba(255, 255, 255, 0.35)',
-    gradient: 'from-white/15 via-slate-500/10 to-transparent',
-    accentText: 'text-white',
-    badgeBg: 'bg-white/10 text-white border-white/30',
-  },
-  'sp-postman': {
-    border: 'border-orange-500/30',
-    borderHover: 'hover:border-orange-400/80',
-    glow: 'rgba(255, 108, 55, 0.45)',
-    gradient: 'from-orange-500/20 via-amber-500/10 to-transparent',
-    accentText: 'text-orange-400',
-    badgeBg: 'bg-orange-500/10 text-orange-400 border-orange-500/30',
-  },
-  'sp-supabase': {
-    border: 'border-emerald-500/30',
-    borderHover: 'hover:border-emerald-400/80',
-    glow: 'rgba(62, 207, 142, 0.45)',
-    gradient: 'from-emerald-500/20 via-teal-500/10 to-transparent',
-    accentText: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  },
-  'sp-ds-club': {
-    border: 'border-cyan-500/30',
-    borderHover: 'hover:border-cyan-400/80',
-    glow: 'rgba(0, 210, 255, 0.45)',
-    gradient: 'from-cyan-500/20 via-sky-500/10 to-transparent',
-    accentText: 'text-cyan-400',
-    badgeBg: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
-  },
-};
-
-const DEFAULT_BRAND_PRESET = {
-  border: 'border-cyan-500/30',
-  borderHover: 'hover:border-cyan-400/80',
-  glow: 'rgba(0, 210, 255, 0.4)',
-  gradient: 'from-cyan-500/15 via-blue-500/10 to-transparent',
-  accentText: 'text-cyan-400',
-  badgeBg: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
-};
 
 // Ultra-sharp brand vector emblem component
 const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | 'xl' }> = ({
@@ -236,6 +150,8 @@ const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | '
         <img
           src="/images/ds-club-logo.png"
           alt="Data Science Club"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(0,210,255,0.6)] group-hover:scale-105 transition-transform duration-300"
           onError={(e) => {
             // Fallback if image fails to load
@@ -253,6 +169,8 @@ const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | '
         <img
           src={item.image}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain rounded-xl drop-shadow-[0_0_20px_rgba(0,210,255,0.45)] group-hover:scale-105 transition-transform duration-300"
         />
       ) : (
@@ -260,134 +178,6 @@ const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | '
           {item.title.slice(0, 2).toUpperCase()}
         </div>
       )}
-    </div>
-  );
-};
-
-// Interactive 3D Cyber Card Component with Cursor-Tracking Spotlight
-const CyberSponsorCard: React.FC<{
-  item: SponsorItem;
-  onSelect: (item: SponsorItem) => void;
-}> = ({ item, onSelect }) => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  const brand = BRAND_PRESETS[item.id] || DEFAULT_BRAND_PRESET;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  // Derive quick perk chips from details or defaults
-  const perks = useMemo(() => {
-    if (Array.isArray(item.details) && item.details.length > 0) {
-      return item.details.slice(0, 2).map((d) => {
-        // Strip out 'Role: ', 'Offering: ', etc. for clean badge rendering
-        return d.replace(/^[A-Za-z]+:\s*/, '');
-      });
-    }
-    return ['Official Track Challenge', 'Direct Engineering Mentorship'];
-  }, [item.details]);
-
-  return (
-    <div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={() => onSelect(item)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(item);
-        }
-      }}
-      className={`group relative flex flex-col justify-between rounded-3xl p-6 sm:p-7 bg-[#040e22]/90 border ${brand.border} ${brand.borderHover} backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer overflow-hidden shadow-[0_15px_35px_rgba(2,6,23,0.7)] hover:shadow-[0_20px_50px_rgba(0,210,255,0.2)]`}
-    >
-      {/* 1. Dynamic Cursor Spotlight Beam */}
-      <div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(350px circle at ${mousePos.x}px ${mousePos.y}px, rgba(0, 210, 255, 0.16), transparent 70%)`,
-        }}
-      />
-
-      {/* 2. Ambient Gradient Underlay */}
-      <div
-        className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${brand.gradient} opacity-40 group-hover:opacity-80 transition-opacity duration-300`}
-      />
-
-      {/* 3. Cyber Corner Reticles */}
-      <div className="pointer-events-none absolute top-3 left-3 w-2.5 h-2.5 border-t-2 border-l-2 border-cyan-400/50 group-hover:border-cyan-300 transition-colors" />
-      <div className="pointer-events-none absolute top-3 right-3 w-2.5 h-2.5 border-t-2 border-r-2 border-cyan-400/50 group-hover:border-cyan-300 transition-colors" />
-      <div className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b-2 border-l-2 border-cyan-400/50 group-hover:border-cyan-300 transition-colors" />
-      <div className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b-2 border-r-2 border-cyan-400/50 group-hover:border-cyan-300 transition-colors" />
-
-      {/* Header Row: Tier Tag Badge & Verified Status */}
-      <div className="relative z-10 flex items-center justify-between gap-2 mb-6">
-        <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-widest uppercase border ${brand.badgeBg}`}
-        >
-          <Zap className="w-3 h-3 flex-shrink-0 animate-pulse" />
-          <span className="truncate">{item.tag || item.year || 'ALLIANCE PARTNER'}</span>
-        </span>
-
-        <span className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-400/70 group-hover:text-cyan-300 transition-colors">
-          <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="hidden sm:inline">Verified</span>
-        </span>
-      </div>
-
-      {/* Center Stage: Emblem Pedestal */}
-      <div className="relative z-10 flex flex-col items-center justify-center py-6 sm:py-8">
-        {/* Glow Halo behind Emblem */}
-        <div
-          className="absolute w-24 h-24 rounded-full blur-2xl opacity-20 group-hover:opacity-70 transition-opacity duration-500 pointer-events-none"
-          style={{ backgroundColor: brand.glow }}
-        />
-
-        <div className="relative transform group-hover:scale-110 transition-transform duration-300 ease-out">
-          <SponsorEmblem item={item} size="lg" />
-        </div>
-
-        {/* Sponsor Name & Tagline */}
-        <div className="mt-6 text-center">
-          <h4 className="text-xl sm:text-2xl font-black text-white font-display tracking-tight group-hover:text-cyan-200 transition-colors">
-            {item.title}
-          </h4>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1.5 line-clamp-1 font-normal max-w-[240px] mx-auto">
-            {item.artist || item.year || 'Technology & Innovation Partner'}
-          </p>
-        </div>
-      </div>
-
-      {/* Bottom Features & Action Row */}
-      <div className="relative z-10 border-t border-cyan-500/15 pt-4 mt-2">
-        <div className="space-y-1.5 mb-4">
-          {perks.map((perk, idx) => (
-            <div key={idx} className="flex items-start gap-2 text-xs text-slate-300">
-              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0 mt-0.5" />
-              <span className="line-clamp-1">{perk}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-[11px] font-mono text-cyan-400 font-semibold tracking-wider uppercase group-hover:underline flex items-center gap-1">
-            <span>Explore Perks</span>
-            <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-          </span>
-
-          <div className="w-7 h-7 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-black transition-all">
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
@@ -403,28 +193,6 @@ export const Sponsors: React.FC = () => {
   // State management for detailed modal
   const [selectedPartner, setSelectedPartner] = useState<SponsorItem | null>(null);
 
-  // Identify title sponsor (Google Cloud)
-  const titleSponsor = useMemo(() => {
-    return (
-      currentItems.find(
-        (sp) =>
-          sp.id === 'sp-google-cloud' ||
-          (sp.tag && sp.tag.toUpperCase().includes('TITLE')) ||
-          (sp.year && sp.year.toLowerCase().includes('title'))
-      ) || currentItems[0]
-    );
-  }, [currentItems]);
-
-  // Non-title partners for grid
-  const gridPartners = useMemo(() => {
-    return currentItems.filter((sp) => sp.id !== titleSponsor?.id);
-  }, [currentItems, titleSponsor]);
-
-  // Double items array for seamless infinite marquee loop
-  const marqueeItems = useMemo(() => {
-    return [...currentItems, ...currentItems];
-  }, [currentItems]);
-
   // Close modal on escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -437,7 +205,7 @@ export const Sponsors: React.FC = () => {
   }, []);
 
   return (
-    <section id="sponsors" className="relative py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 overflow-hidden scroll-mt-20">
+    <section id="sponsors" className="relative py-12 sm:py-20 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 overflow-hidden scroll-mt-20">
       {/* Background Ambient Glow Orbs */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-r from-cyan-500/10 via-sky-500/15 to-blue-600/10 rounded-full blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[300px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none -z-10" />
@@ -476,7 +244,7 @@ export const Sponsors: React.FC = () => {
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           className="relative max-w-4xl mx-auto mb-10 sm:mb-14"
         >
-          <div className="relative rounded-3xl p-6 sm:p-8 lg:p-10 bg-gradient-to-r from-[#071630]/95 via-[#051024]/95 to-[#081a38]/95 border border-cyan-400/50 shadow-[0_15px_55px_rgba(0,210,255,0.22)] backdrop-blur-2xl overflow-hidden">
+          <div className="relative rounded-3xl p-6 sm:p-8 lg:p-10 bg-gradient-to-r from-[#071630]/95 via-[#051024]/98 to-[#081a38]/95 border border-cyan-400/50 shadow-[0_15px_55px_rgba(0,210,255,0.22)] overflow-hidden">
             {/* Ambient Glow */}
             <div className="absolute -top-12 -right-12 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-12 -left-12 w-72 h-72 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
@@ -485,9 +253,11 @@ export const Sponsors: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
                 <div className="w-40 sm:w-48 h-24 sm:h-28 rounded-2xl bg-[#030b1a]/90 border border-cyan-400/40 px-4 py-3 flex items-center justify-center shadow-[0_0_30px_rgba(0,210,255,0.25)] flex-shrink-0">
                   <img
-                    src="/images/sponsors/sp-hexaware.svg"
+                    src="/images/hexaware-logo.png"
                     alt="Hexaware Technologies"
-                    className="w-full h-full object-contain drop-shadow-[0_0_14px_rgba(0,210,255,0.55)]"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.35)]"
                   />
                 </div>
                 <div>
@@ -508,7 +278,7 @@ export const Sponsors: React.FC = () => {
 
       {/* Sponsors Flex Grid (Always centered regardless of count — matching Team Card style) */}
       {currentItems.length > 0 && (
-        <div className="flex flex-wrap items-stretch justify-center gap-5 sm:gap-7 max-w-5xl mx-auto">
+        <div className="flex flex-wrap items-stretch justify-center gap-4 sm:gap-7 max-w-6xl mx-auto">
           {currentItems.map((item, idx) => (
             <motion.div
               key={item.id}
@@ -518,7 +288,7 @@ export const Sponsors: React.FC = () => {
               transition={{ duration: 0.55, delay: (idx % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
               whileHover={prefersReducedMotion ? undefined : { y: -7, scale: 1.02, transition: { duration: 0.25 } }}
               onClick={() => setSelectedPartner(item)}
-              className="group relative w-full min-[480px]:w-[235px] sm:w-[260px] flex flex-col items-center bg-[#0c182c]/85 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] backdrop-blur-sm transition-all duration-300 text-center overflow-hidden cursor-pointer"
+              className="group relative w-full min-[480px]:w-[calc(50%-0.5rem)] sm:w-[260px] flex flex-col items-center bg-[#0c182c]/95 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] transition-colors duration-300 text-center overflow-hidden cursor-pointer"
             >
               {/* Ambient Hover Glow */}
               <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/0 via-cyan-500/0 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -531,7 +301,7 @@ export const Sponsors: React.FC = () => {
               )}
 
               {/* Sponsor Logo inside Sleek Rounded Frame (fits square & wide logos cleanly) */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-[2px] bg-gradient-to-tr from-cyan-500/75 via-sky-300/65 to-blue-600/75 shadow-[0_0_22px_rgba(0,210,255,0.35)] group-hover:shadow-[0_0_32px_rgba(0,210,255,0.65)] group-hover:scale-105 transition-all duration-300 mb-4">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-[2px] bg-gradient-to-tr from-cyan-500/75 via-sky-300/65 to-blue-600/75 shadow-[0_0_22px_rgba(0,210,255,0.35)] group-hover:shadow-[0_0_32px_rgba(0,210,255,0.65)] group-hover:scale-105 transition-transform duration-300 mb-4">
                 <div className="w-full h-full rounded-[14px] bg-[#061122] p-3 flex items-center justify-center overflow-hidden">
                   <SponsorEmblem item={item} size="lg" />
                 </div>

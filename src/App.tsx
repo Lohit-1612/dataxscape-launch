@@ -1,8 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { SiteDataProvider } from './context/SiteDataContext';
 import { LandingPage } from './pages/LandingPage';
-import { AdminPortal } from './pages/AdminPortal';
-import { MobileRemote } from './pages/MobileRemote';
+
+const AdminPortal = lazy(() =>
+  import('./pages/AdminPortal').then((m) => ({ default: m.AdminPortal }))
+);
+const MobileRemote = lazy(() =>
+  import('./pages/MobileRemote').then((m) => ({ default: m.MobileRemote }))
+);
 
 export const App: React.FC = () => {
   const [currentRoute, setCurrentRoute] = useState<'site' | 'admin' | 'remote'>(() => {
@@ -59,9 +64,13 @@ export const App: React.FC = () => {
   return (
     <SiteDataProvider>
       {currentRoute === 'remote' ? (
-        <MobileRemote />
+        <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
+          <MobileRemote />
+        </Suspense>
       ) : currentRoute === 'admin' ? (
-        <AdminPortal onBackToSite={handleBackToSite} />
+        <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
+          <AdminPortal onBackToSite={handleBackToSite} />
+        </Suspense>
       ) : (
         <LandingPage />
       )}

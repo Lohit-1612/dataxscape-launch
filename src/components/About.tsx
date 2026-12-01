@@ -59,7 +59,7 @@ export const About: React.FC = () => {
   };
 
   return (
-    <section id="about" className="relative py-16 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20 overflow-x-clip">
+    <section id="about" className="relative py-16 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20 overflow-x-clip">
       {/* Section Header */}
       <motion.div
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
@@ -80,16 +80,16 @@ export const About: React.FC = () => {
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
         {/* Left Column: Bento Grid Narrative & Metrics (Sliding in from Left) */}
-        <div className="lg:col-span-6 space-y-6 text-left">
+        <div className="lg:col-span-5 space-y-5 sm:space-y-6 text-left">
           {/* Main Narrative Card */}
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -45 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, ease: EXPO_EASE }}
-            className="bg-gradient-to-br from-[#0c182c]/90 via-[#081220]/95 to-[#040b17]/90 border border-cyan-500/25 hover:border-cyan-400/40 rounded-2xl p-6 sm:p-7 backdrop-blur-md shadow-2xl transition-all duration-300"
+            className="bg-gradient-to-br from-[#0c182c]/95 via-[#081220]/95 to-[#040b17]/95 border border-cyan-500/25 hover:border-cyan-400/40 rounded-2xl p-6 sm:p-7 shadow-2xl transition-colors duration-300"
           >
             <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 font-display flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00D2FF]" />
@@ -117,7 +117,7 @@ export const About: React.FC = () => {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.55, delay: 0.1 + mIdx * 0.08, ease: EXPO_EASE }}
                   whileHover={prefersReducedMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
-                  className="bg-[#030d22]/70 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center backdrop-blur-sm transition-colors group cursor-default"
+                  className="bg-[#030d22]/90 border border-white/10 hover:border-cyan-400/40 rounded-xl p-3.5 sm:p-4 text-center transition-colors group cursor-default"
                 >
                   <MetricIcon className="w-5 h-5 text-cyan-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
                   <div className="text-lg sm:text-xl font-black text-white font-mono">{metric.value}</div>
@@ -154,12 +154,12 @@ export const About: React.FC = () => {
           whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.75, ease: EXPO_EASE }}
-          className="lg:col-span-6 [perspective:1000px]"
+          className="lg:col-span-7 [perspective:1000px]"
         >
           <div
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className="relative group rounded-3xl overflow-hidden border border-cyan-500/30 bg-[#081224]/90 backdrop-blur-md shadow-[0_15px_45px_rgba(0,0,0,0.9)] p-2.5 sm:p-3"
+            className="relative group rounded-2xl sm:rounded-3xl overflow-hidden border border-cyan-500/35 bg-[#081224]/95 shadow-[0_15px_45px_rgba(0,0,0,0.9)] p-1.5 sm:p-2.5"
           >
             {/* Ambient Corner Flare */}
             <div className="absolute -inset-1 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-transparent rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500 pointer-events-none" />
@@ -169,7 +169,7 @@ export const About: React.FC = () => {
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
-              className="relative w-full h-[250px] sm:h-[360px] md:h-[420px] rounded-2xl overflow-hidden bg-black select-none"
+              className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-[480px] xl:h-[520px] rounded-xl sm:rounded-2xl overflow-hidden bg-[#030914] select-none"
             >
               {photos.map((photoUrl, idx) => (
                 <div
@@ -181,9 +181,11 @@ export const About: React.FC = () => {
                   <img
                     src={photoUrl}
                     alt={`DataXscape event showcase slide ${idx + 1}`}
-                    className="w-full h-full object-cover rounded-2xl transform transition-transform duration-700 group-hover:scale-[1.03]"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="w-full h-full object-cover object-center rounded-xl sm:rounded-2xl transform transition-transform duration-700 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent pointer-events-none" />
                 </div>
               ))}
 

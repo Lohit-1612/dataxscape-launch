@@ -59,16 +59,16 @@ export const Hero: React.FC = () => {
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, delay: 0.18, ease: EXPO_EASE }}
-        className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 px-4 sm:px-6 py-2 rounded-2xl bg-[#061326]/80 border border-cyan-400/35 hover:border-cyan-300/70 backdrop-blur-md shadow-[0_0_25px_rgba(0,210,255,0.2)] mb-4 sm:mb-5 transition-colors"
+        className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 px-4 sm:px-6 py-2 rounded-2xl bg-[#061326]/95 border border-cyan-400/35 hover:border-cyan-300/70 shadow-[0_0_25px_rgba(0,210,255,0.2)] mb-4 sm:mb-5 transition-colors max-w-full"
       >
         <span className="text-[10px] sm:text-xs font-mono font-bold tracking-[0.2em] uppercase text-cyan-300/85">
           In Collaboration With
         </span>
         <span className="hidden sm:inline-block w-px h-5 bg-cyan-400/35" />
         <img
-          src="/images/sponsors/sp-hexaware.svg"
+          src="/images/hexaware-logo.png"
           alt="Hexaware Technologies"
-          className="h-7 sm:h-9 w-auto object-contain drop-shadow-[0_0_14px_rgba(0,210,255,0.45)]"
+          className="h-5 sm:h-6 w-auto object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.35)]"
         />
       </motion.div>
 

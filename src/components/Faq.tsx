@@ -34,10 +34,10 @@ export const Faq: React.FC = () => {
             whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.65, delay: idx * 0.08, ease: EXPO_EASE }}
-            className={`rounded-2xl transition-all duration-300 backdrop-blur-md overflow-hidden ${
+            className={`rounded-2xl transition-colors duration-300 overflow-hidden ${
               isOpen
                 ? 'bg-gradient-to-br from-[#0c192c]/95 to-[#050e1c]/95 border border-cyan-400/50 shadow-[0_10px_30px_rgba(0,210,255,0.15)]'
-                : 'bg-[#061122]/70 hover:bg-[#0a1b35]/80 border border-white/10 hover:border-cyan-400/30 shadow-lg'
+                : 'bg-[#061122]/90 hover:bg-[#0a1b35]/95 border border-white/10 hover:border-cyan-400/30 shadow-lg'
             }`}
           >
             <button
@@ -90,7 +90,7 @@ export const Faq: React.FC = () => {
   );
 
   return (
-    <section id="faq" className="relative py-16 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto z-10 scroll-mt-20 overflow-x-clip">
+    <section id="faq" className="relative py-16 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20 overflow-x-clip">
       {/* Header with Spring Expansion */}
       <motion.div
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 22 }}

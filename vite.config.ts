@@ -505,15 +505,24 @@ export default defineConfig({
     open: true,
   },
   build: {
+    sourcemap: false,
+    minify: 'esbuild',
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
+        entryFileNames: 'assets/[hash].js',
+        chunkFileNames: 'assets/[hash].js',
+        assetFileNames: 'assets/[hash][extname]',
         manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-motion': ['framer-motion'],
-          'vendor-icons': ['lucide-react'],
+          'v-react': ['react', 'react-dom'],
+          'v-motion': ['framer-motion'],
+          'v-icons': ['lucide-react'],
         },
       },
     },
+  },
+  esbuild: {
+    drop: ['console', 'debugger'],
+    legalComments: 'none',
   },
 });

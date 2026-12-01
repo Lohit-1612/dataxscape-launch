@@ -76,7 +76,7 @@ export const Gallery3D: React.FC = () => {
   return (
     <section
       id="gallery"
-      className="relative py-16 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20 overflow-x-clip"
+      className="relative py-16 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20 overflow-x-clip"
     >
       {/* Ambient Cyan Backdrop Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[700px] h-[260px] sm:h-[380px] bg-cyan-500/10 rounded-full blur-[110px] pointer-events-none -z-10" />
@@ -110,7 +110,7 @@ export const Gallery3D: React.FC = () => {
         whileInView={{ opacity: 1, scale: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.7, ease: EXPO_EASE }}
-        className="max-w-4xl mx-auto"
+        className="max-w-5xl xl:max-w-6xl mx-auto"
       >
         <div
           onMouseEnter={() => setIsPaused(true)}
@@ -118,7 +118,7 @@ export const Gallery3D: React.FC = () => {
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="relative group rounded-2xl sm:rounded-3xl overflow-hidden border border-cyan-400/35 bg-[#050e1d]/90 shadow-[0_20px_70px_rgba(0,210,255,0.18)] backdrop-blur-xl"
+          className="relative group rounded-2xl sm:rounded-3xl overflow-hidden border border-cyan-400/35 bg-[#050e1d]/95 shadow-[0_20px_70px_rgba(0,210,255,0.18)]"
         >
           {/* Image Viewport */}
           <div
@@ -130,6 +130,7 @@ export const Gallery3D: React.FC = () => {
                 key={activePhoto.id || safeIndex}
                 src={activePhoto.url}
                 alt={activePhoto.title || `DataXscape Gallery Photo ${safeIndex + 1}`}
+                decoding="async"
                 initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
@@ -151,34 +152,6 @@ export const Gallery3D: React.FC = () => {
             )}
           </div>
         </div>
-
-        {/* Thumbnail Filmstrip Selector */}
-        {photos.length > 1 && (
-          <div className="mt-4 sm:mt-5 flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto py-2 px-1 no-scrollbar">
-            {photos.map((item, idx) => {
-              const isCurrent = idx === safeIndex;
-              return (
-                <button
-                  key={item.id || idx}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`View photo ${idx + 1}`}
-                  className={`relative flex-shrink-0 w-16 h-11 sm:w-20 sm:h-14 rounded-xl overflow-hidden transition-all duration-300 cursor-pointer border-2 ${
-                    isCurrent
-                      ? 'border-cyan-400 scale-105 shadow-[0_0_18px_rgba(0,210,255,0.55)] opacity-100'
-                      : 'border-white/15 opacity-55 hover:opacity-90 hover:border-cyan-400/50'
-                  }`}
-                >
-                  <img
-                    src={item.url}
-                    alt={item.title || `Thumbnail ${idx + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              );
-            })}
-          </div>
-        )}
       </motion.div>
 
       {/* Fullscreen Lightbox Modal */}

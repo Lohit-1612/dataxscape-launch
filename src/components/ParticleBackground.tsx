@@ -4,15 +4,29 @@ export const ParticleBackground: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    // Ensure background video autoplays reliably across all mobile and desktop browsers
     const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.play().catch((err) => {
-        console.warn('Video background autoplay note:', err);
-      });
-    }
+    if (!video) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    video.muted = true;
+    video.defaultMuted = true;
+
+    const syncPlayback = () => {
+      if (prefersReduced || document.hidden) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
+    };
+
+    syncPlayback();
+    document.addEventListener('visibilitychange', syncPlayback);
+    return () => {
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
   }, []);
 
   return (

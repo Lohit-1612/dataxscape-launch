@@ -35,7 +35,7 @@ export const Timeline: React.FC = () => {
   }, [siteData.countdown.targetDate]);
 
   return (
-    <section id="timeline" className="relative py-16 sm:py-24 px-3 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto z-10 scroll-mt-20 overflow-visible">
+    <section id="timeline" className="relative py-16 sm:py-24 px-2.5 sm:px-6 max-w-[96%] xl:max-w-[1440px] mx-auto z-10 scroll-mt-20 overflow-visible">
       {/* Header */}
       <div className="text-center mb-6 sm:mb-10">
         <motion.div
@@ -79,10 +79,10 @@ export const Timeline: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.65 }}
-        className="mt-8 sm:mt-12 relative rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-cyan-500/10 via-sky-500/15 to-blue-600/10 border border-cyan-400/40 text-center backdrop-blur-xl shadow-xl overflow-hidden"
+        className="mt-8 sm:mt-12 relative rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-[#061830]/95 via-[#08203f]/95 to-[#06152d]/95 border border-cyan-400/40 text-center shadow-xl overflow-hidden"
       >
         <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-          <div>
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-2">
               <Zap className="w-3 h-3 text-cyan-400" />
               <span>REGISTRATIONS OPEN NOV 30</span>
@@ -99,7 +99,7 @@ export const Timeline: React.FC = () => {
             href={registrationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 transition-all duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_35px_rgba(0,210,255,0.7)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer flex-shrink-0"
+            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 transition-transform duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_35px_rgba(0,210,255,0.7)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer flex-shrink-0"
           >
             <span>Register Your Team</span>
             <ArrowRight className="w-4 h-4" />
