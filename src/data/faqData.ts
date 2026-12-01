@@ -18,7 +18,7 @@ export const FAQ_LEFT: FaqItem[] = [
   {
     id: 'faq-3',
     question: 'Can Panimalar Engineering College students participate?',
-    answer: 'Yes! Students from Panimalar Engineering College as well as other colleges and universities nationwide are enthusiastically welcome to participate.',
+    answer: 'No. As the host institution, Panimalar Engineering College students are not eligible to participate. DataXscape 2K27 is exclusively open to external students from other colleges and universities across India.',
   },
   {
     id: 'faq-4',
