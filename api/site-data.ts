@@ -34,7 +34,14 @@ export default async function handler(req: any, res: any) {
 
     return res.status(404).json({ error: 'Site data not found' });
   } catch (err: any) {
-    console.error('[site-data] MongoDB read error:', err);
+    console.error('[site-data] MongoDB read error, falling back to static JSON:', err);
+    try {
+      const fallbackPath = path.resolve(process.cwd(), 'public/site-data.json');
+      if (fs.existsSync(fallbackPath)) {
+        const fallbackData = JSON.parse(fs.readFileSync(fallbackPath, 'utf8'));
+        return res.status(200).json(fallbackData);
+      }
+    } catch {}
     return res.status(500).json({ error: err?.message || String(err) });
   }
 }

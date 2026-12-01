@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { VaporCountdown } from '@/components/ui/countdown-vapor-digits';
-import { Users, Sparkles, ExternalLink, Calendar, Clock } from 'lucide-react';
+import { Sparkles, ExternalLink, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const CountdownTimer: React.FC = () => {
@@ -52,7 +52,6 @@ export const CountdownTimer: React.FC = () => {
     }
   }, [targetDateForVapor]);
 
-  const communityUrl = countdown.communityUrl || siteData.communityUrl || 'https://chat.whatsapp.com/';
   const registrationUrl = countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
 
   return (
@@ -121,18 +120,6 @@ export const CountdownTimer: React.FC = () => {
           }}
           className="relative z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-5 sm:mt-8 px-2 sm:px-3 pointer-events-auto"
         >
-          {/* Our Community Button */}
-          <a
-            href={communityUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-300 hover:text-white bg-[#031326]/85 hover:bg-cyan-950/90 border border-cyan-400/50 hover:border-cyan-300 backdrop-blur-md transition-all duration-300 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_35px_rgba(0,210,255,0.55)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
-          >
-            <Users className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
-            <span>Our Community</span>
-            <ExternalLink className="w-3.5 h-3.5 text-cyan-400/70 group-hover:text-cyan-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </a>
-
           {/* Registration Button */}
           <a
             href={registrationUrl}
