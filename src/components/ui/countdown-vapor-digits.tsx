@@ -630,7 +630,7 @@ export function VaporCountdown({
       cw = w + PAD_X * 2;
       ch = h + PAD_TOP + PAD_BOTTOM;
       const isCompact = w < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = cw * dpr;
       canvas.height = ch * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -658,8 +658,9 @@ export function VaporCountdown({
       octx.textBaseline = "middle";
       octx.fillStyle = "#ffffff";
 
-      const stride = isCompact ? 4 : SAMPLE_STRIDE;
-      const maxGrainsForView = isCompact ? 1200 : MAX_GRAINS;
+      // Use high-density sampling on mobile glyphs so small digits remain solid and sharp
+      const stride = isCompact ? 2 : SAMPLE_STRIDE;
+      const maxGrainsForView = isCompact ? 900 : MAX_GRAINS;
       glyphs = [];
       for (let d = 0; d < 10; d++) {
         octx.clearRect(0, 0, gw, gh);
@@ -901,16 +902,16 @@ export function VaporCountdown({
   return (
     <div
       ref={rootRef}
-      className={`relative flex flex-wrap items-center justify-center select-none max-w-full ${className}`}
+      className={`relative w-full flex flex-wrap items-center justify-center select-none max-w-full ${className}`}
       style={{
-        fontSize: "clamp(1.65rem, 7.2vw, 6rem)",
+        fontSize: "clamp(2.45rem, 7.6vw, 5.75rem)",
       }}
     >
       {/* Screen-reader truth element: visible static under reduced motion */}
       <time
         ref={timeRef}
         aria-live="off"
-        className="flex flex-wrap items-center justify-center gap-x-3.5 min-[400px]:gap-x-5 gap-y-4 sm:gap-x-10 md:gap-x-14"
+        className="grid grid-cols-2 min-[520px]:flex min-[520px]:flex-wrap items-center justify-center gap-x-8 min-[400px]:gap-x-10 gap-y-5 sm:gap-x-10 md:gap-x-14"
       >
         {Array.from({ length: numGroups }).map((_, groupIdx) => {
           const label = actualLabels?.[groupIdx];
@@ -918,11 +919,11 @@ export function VaporCountdown({
           return (
             <div
               key={groupIdx}
-              className="flex flex-col items-center justify-center gap-2 sm:gap-3"
+              className="flex flex-col items-center justify-center gap-1.5 sm:gap-3"
             >
-              <span className="flex items-center justify-center font-semibold leading-none tracking-tight text-foreground opacity-0 tabular-nums motion-reduce:opacity-100">
-                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
-                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
+              <span className="flex items-center justify-center font-bold leading-none tracking-tight text-[#38e8ff] opacity-0 tabular-nums motion-reduce:opacity-100">
+                <span data-vc-digit className="inline-block w-[0.66em] text-center">0</span>
+                <span data-vc-digit className="inline-block w-[0.66em] text-center">0</span>
               </span>
 
               {label && (
@@ -934,7 +935,7 @@ export function VaporCountdown({
                     pointerEvents: isVisible ? "auto" : "none",
                     transition: "opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
-                  className="text-center font-mono text-[9px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-ns-muted font-extrabold uppercase"
+                  className="text-center font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.18em] sm:tracking-[0.25em] text-cyan-200/90 font-extrabold uppercase"
                 >
                   {label}
                 </span>

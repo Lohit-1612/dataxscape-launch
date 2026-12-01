@@ -75,23 +75,23 @@ export const CountdownTimer: React.FC = () => {
 
       {/* Dynamic Event Date & Time Badge */}
       <div
-        className={`relative inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 max-w-[94vw] px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-cyan-950/50 border border-cyan-400/40 text-cyan-300 text-[11px] sm:text-sm font-mono tracking-wider mb-4 sm:mb-5 shadow-[0_0_20px_rgba(0,210,255,0.2)] backdrop-blur-md transition-all duration-700 ${
+        className={`relative inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 max-w-[92vw] px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-2xl sm:rounded-full bg-[#04182b]/90 border border-cyan-400/40 text-cyan-300 text-[11px] sm:text-sm font-mono tracking-wider mb-4 sm:mb-5 shadow-[0_0_20px_rgba(0,210,255,0.2)] transition-opacity duration-700 ${
           isDormant ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'
         }`}
       >
         <span className="flex items-center gap-1.5 text-cyan-400 font-bold tracking-wide">
-          <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+          <Calendar className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
           <span>{eventDateStr}</span>
         </span>
-        <span className="text-cyan-400/40">•</span>
+        <span className="hidden min-[360px]:inline text-cyan-400/40">•</span>
         <span className="flex items-center gap-1.5 text-cyan-200 font-bold tracking-wide">
-          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+          <Clock className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
           <span>{eventTimeStr}</span>
         </span>
       </div>
 
-      {/* Seamless Floating Countdown (Zero Card / Zero Box / Zero Blue Shade) */}
-      <div className="relative z-10 w-full mx-auto flex flex-wrap justify-center items-center overflow-visible select-none py-3 sm:py-5 bg-transparent border-0 shadow-none">
+      {/* Seamless Floating Countdown (Radial dark contrast veil, zero border/box) */}
+      <div className="relative z-10 w-full mx-auto flex flex-wrap justify-center items-center overflow-visible select-none py-4 sm:py-5 px-2 bg-[radial-gradient(ellipse_at_center,rgba(2,6,23,0.78)_0%,rgba(2,6,23,0.42)_55%,transparent_78%)] border-0 shadow-none">
         <VaporCountdown
           targetDate={targetDateForVapor}
           showDays={true}
@@ -101,7 +101,7 @@ export const CountdownTimer: React.FC = () => {
           onBirthComplete={clearBirthAnimation}
           remainingSeconds={remainingSeconds}
           targetEpoch={targetEpoch}
-          className="text-cyan-400 font-display"
+          className="text-[#38e8ff] font-display"
         />
       </div>
 
@@ -118,14 +118,14 @@ export const CountdownTimer: React.FC = () => {
             delay: animateBirth ? 0 : 0.2,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-5 sm:mt-8 px-2 sm:px-3 pointer-events-auto w-full"
+          className="relative z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-4 sm:mt-8 px-4 sm:px-3 pointer-events-auto w-full"
         >
           {/* Registration Button */}
           <a
             href={registrationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 w-full min-[380px]:w-auto px-5 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:via-sky-300 hover:to-blue-400 transition-transform duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_40px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
+            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-[280px] sm:w-auto sm:max-w-none px-6 sm:px-8 py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:via-sky-300 hover:to-blue-400 transition-transform duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_40px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-black group-hover:rotate-12 transition-transform" />
             <span>Registration</span>

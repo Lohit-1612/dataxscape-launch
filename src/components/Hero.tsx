@@ -97,6 +97,7 @@ export const Hero: React.FC = () => {
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, delay: 0.42, ease: EXPO_EASE }}
+        className="w-full max-w-full"
       >
         <CountdownTimer />
       </motion.div>
