@@ -96,7 +96,7 @@ export const About: React.FC = () => {
               The Arena of Breakthroughs
             </h3>
             <p className="text-xs sm:text-sm md:text-base text-white/80 leading-relaxed font-normal">
-              Organized by the Department of Artificial Intelligence and Data Science at Panimalar Engineering College, DataXscape 2k27 is South India's flagship 24-hour national hackathon. Teams from premier institutions compete to architect real-world AI, Machine Learning, and Big Data applications.
+              Organized by the Department of Artificial Intelligence and Data Science at Panimalar Engineering College, DataXscape 2k27 is South India's flagship 24-hour national Data Science hackathon. Teams from premier institutions compete to architect real-world AI, Machine Learning, and Big Data applications.
             </p>
           </motion.div>
 

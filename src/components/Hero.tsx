@@ -48,10 +48,28 @@ export const Hero: React.FC = () => {
         <div className="relative p-2 sm:p-4">
           <img
             src="/images/datascapelogo.jpeg"
-            alt="DATAXSCAPE 2.0 Official Logo"
+            alt="DATAXSCAPE 2K27 Official Logo"
             className="relative max-w-[92vw] sm:max-w-xl md:max-w-2xl lg:max-w-3xl h-auto object-contain mx-auto drop-shadow-[0_15px_45px_rgba(0,210,255,0.45)] transition-all duration-500 group-hover:scale-[1.03] group-hover:drop-shadow-[0_20px_60px_rgba(0,210,255,0.65)]"
           />
         </div>
+      </motion.div>
+
+      {/* In Collaboration With Hexaware */}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, delay: 0.18, ease: EXPO_EASE }}
+        className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 px-4 sm:px-6 py-2 rounded-2xl bg-[#061326]/80 border border-cyan-400/35 hover:border-cyan-300/70 backdrop-blur-md shadow-[0_0_25px_rgba(0,210,255,0.2)] mb-4 sm:mb-5 transition-colors"
+      >
+        <span className="text-[10px] sm:text-xs font-mono font-bold tracking-[0.2em] uppercase text-cyan-300/85">
+          In Collaboration With
+        </span>
+        <span className="hidden sm:inline-block w-px h-5 bg-cyan-400/35" />
+        <img
+          src="/images/sponsors/sp-hexaware.svg"
+          alt="Hexaware Technologies"
+          className="h-7 sm:h-9 w-auto object-contain drop-shadow-[0_0_14px_rgba(0,210,255,0.45)]"
+        />
       </motion.div>
 
       {/* Institutional Subtitle with Metallic Cyan / Blue Gradient */}

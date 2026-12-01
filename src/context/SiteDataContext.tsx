@@ -302,7 +302,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const s = remSecs % 60;
 
         const sp = parsed.sponsors || {};
-        const sponsorItems = Array.isArray(sp.items) && sp.items.length > 0 ? sp.items : DEFAULT_SPONSORS;
+        const sponsorItems = Array.isArray(sp.items) ? sp.items : DEFAULT_SPONSORS;
 
         return {
           ...INITIAL_SITE_DATA,
@@ -380,9 +380,9 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (serverData && !isCancelled) {
             setSiteData((prev) => {
               const sp = serverData.sponsors || {};
-              const sponsorItems = Array.isArray(sp.items) && sp.items.length > 0
+              const sponsorItems = Array.isArray(sp.items)
                 ? sp.items
-                : prev.sponsors.items?.length
+                : Array.isArray(prev.sponsors.items)
                 ? prev.sponsors.items
                 : DEFAULT_SPONSORS;
 
@@ -1235,7 +1235,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateSponsorItem = (id: string, updatedFields: Partial<SponsorItem>) => {
     setSiteData((prev) => {
-      const currentItems = Array.isArray(prev.sponsors.items) && prev.sponsors.items.length > 0
+      const currentItems = Array.isArray(prev.sponsors.items)
         ? prev.sponsors.items
         : DEFAULT_SPONSORS;
       const updatedItems = currentItems.map((item) =>
@@ -1255,7 +1255,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const removeSponsorItem = (id: string) => {
     setSiteData((prev) => {
-      const currentItems = Array.isArray(prev.sponsors.items) && prev.sponsors.items.length > 0
+      const currentItems = Array.isArray(prev.sponsors.items)
         ? prev.sponsors.items
         : DEFAULT_SPONSORS;
       const updatedItems = currentItems.filter((item) => item.id !== id);

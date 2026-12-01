@@ -147,7 +147,7 @@ export const Gallery3D: React.FC = () => {
             >
               <img
                 src={item.url}
-                alt={item.title}
+                alt={item.title || `DataXscape Gallery Photo ${index + 1}`}
                 className="w-full h-full object-cover rounded-2xl"
               />
 
@@ -158,12 +158,14 @@ export const Gallery3D: React.FC = () => {
                 </div>
               )}
 
-              {/* Bottom Caption Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex items-end p-3 sm:p-4">
-                <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-md truncate">
-                  {item.title}
-                </span>
-              </div>
+              {/* Bottom Caption Overlay (shown only when a title is provided) */}
+              {item.title && item.title.trim().length > 0 && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex items-end p-3 sm:p-4">
+                  <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-md truncate">
+                    {item.title}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}

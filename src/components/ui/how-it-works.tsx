@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LazyMotion, domAnimation, m } from "motion/react";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 import { Pin } from "lucide-react";
 import { cn } from "@/lib/utils";
 

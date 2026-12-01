@@ -183,7 +183,7 @@ export const Prizes: React.FC = () => {
               <div className="p-1 rounded-full bg-amber-400/20 border border-amber-400/50 flex-shrink-0 mt-0.5 shadow-[0_0_8px_rgba(245,158,11,0.4)]">
                 <CheckCircle2 className="w-4 h-4 text-amber-300" />
               </div>
-              <span className="leading-snug"><strong className="text-amber-200">Grand Champion Rotating Trophy</strong> + Pure Gold Medals</span>
+              <span className="leading-snug"><strong className="text-amber-200">Grand Champion Rotating Trophy</strong>  Gold Medals</span>
             </div>
             <div className="flex items-start gap-3 text-xs sm:text-sm text-slate-100">
               <div className="p-1 rounded-full bg-amber-400/20 border border-amber-400/50 flex-shrink-0 mt-0.5 shadow-[0_0_8px_rgba(245,158,11,0.4)]">

@@ -253,7 +253,7 @@ const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | '
         <img
           src={item.image}
           alt={item.title}
-          className="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(0,210,255,0.5)] group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain rounded-xl drop-shadow-[0_0_20px_rgba(0,210,255,0.45)] group-hover:scale-105 transition-transform duration-300"
         />
       ) : (
         <div className="w-full h-full rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold font-mono">
@@ -398,10 +398,9 @@ export const Sponsors: React.FC = () => {
   const { sponsorTagline, items } = siteData.sponsors;
 
   // Use dynamically managed sponsors from admin portal, fallback to defaults
-  const currentItems = Array.isArray(items) && items.length > 0 ? items : DEFAULT_SPONSORS;
+  const currentItems = Array.isArray(items) ? items : DEFAULT_SPONSORS;
 
-  // State management for category filter and detailed modal
-  const [activeCategory, setActiveCategory] = useState<'ALL' | 'TITLE' | 'CLOUD' | 'DATA' | 'COMMUNITY'>('ALL');
+  // State management for detailed modal
   const [selectedPartner, setSelectedPartner] = useState<SponsorItem | null>(null);
 
   // Identify title sponsor (Google Cloud)
@@ -416,46 +415,10 @@ export const Sponsors: React.FC = () => {
     );
   }, [currentItems]);
 
-  // Filter remaining partners
-  const filteredItems = useMemo(() => {
-    return currentItems.filter((item) => {
-      if (activeCategory === 'ALL') return true;
-      if (activeCategory === 'TITLE') {
-        return (
-          item.id === 'sp-google-cloud' ||
-          (item.tag && item.tag.toUpperCase().includes('TITLE'))
-        );
-      }
-      if (activeCategory === 'CLOUD') {
-        return (
-          item.id === 'sp-google-cloud' ||
-          item.id === 'sp-github' ||
-          item.id === 'sp-vercel' ||
-          (item.tag && (item.tag.includes('CLOUD') || item.tag.includes('DEV')))
-        );
-      }
-      if (activeCategory === 'DATA') {
-        return (
-          item.id === 'sp-supabase' ||
-          item.id === 'sp-postman' ||
-          (item.tag && (item.tag.includes('DATA') || item.tag.includes('API')))
-        );
-      }
-      if (activeCategory === 'COMMUNITY') {
-        return (
-          item.id === 'sp-ds-club' ||
-          (item.tag && item.tag.includes('COMMUNITY')) ||
-          (item.tag && item.tag.includes('HOST'))
-        );
-      }
-      return true;
-    });
-  }, [currentItems, activeCategory]);
-
   // Non-title partners for grid
   const gridPartners = useMemo(() => {
-    return filteredItems.filter((sp) => sp.id !== titleSponsor?.id);
-  }, [filteredItems, titleSponsor]);
+    return currentItems.filter((sp) => sp.id !== titleSponsor?.id);
+  }, [currentItems, titleSponsor]);
 
   // Double items array for seamless infinite marquee loop
   const marqueeItems = useMemo(() => {
@@ -503,219 +466,92 @@ export const Sponsors: React.FC = () => {
           {sponsorTagline ||
             'Empowering 24 hours of non-stop intelligence, cloud compute, and transformative software engineering alongside global tech titans.'}
         </p>
-
-        {/* Interactive Category Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-8">
-          {[
-            { key: 'ALL', label: 'All Partners' },
-            { key: 'TITLE', label: 'Title Sponsor' },
-            { key: 'CLOUD', label: 'Cloud & Platforms' },
-            { key: 'DATA', label: 'Data & APIs' },
-            { key: 'COMMUNITY', label: 'Community Host' },
-          ].map((cat) => {
-            const isActive = activeCategory === cat.key;
-            return (
-              <button
-                key={cat.key}
-                onClick={() => setActiveCategory(cat.key as any)}
-                className={`px-4 py-2 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-black shadow-[0_0_20px_rgba(0,210,255,0.5)] scale-105'
-                    : 'bg-[#061226]/80 border border-cyan-500/20 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:bg-cyan-500/5'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
       </motion.div>
 
-      {/* 1. Grand Title Sponsor Spotlight Card (Google Cloud - Cinematic Expansion) */}
-      {titleSponsor && (activeCategory === 'ALL' || activeCategory === 'TITLE' || activeCategory === 'CLOUD') && (
-        <motion.div
-          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 35 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mb-14 sm:mb-20"
-        >
-          <div className="relative rounded-3xl sm:rounded-[32px] p-6 sm:p-10 lg:p-12 bg-gradient-to-b from-[#081835]/95 via-[#040e22]/95 to-[#020713]/98 border-2 border-cyan-400/60 shadow-[0_20px_70px_rgba(0,210,255,0.25)] backdrop-blur-2xl overflow-hidden group">
-            {/* Ambient Background Aura */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
-
-            {/* Corner Cyber Reticles */}
-            <div className="pointer-events-none absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-cyan-400" />
-            <div className="pointer-events-none absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-cyan-400" />
-            <div className="pointer-events-none absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-cyan-400" />
-            <div className="pointer-events-none absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-cyan-400" />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
-              {/* Left Column: Brand Emblem & Identity */}
-              <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-indigo-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-mono font-bold tracking-widest uppercase mb-6 shadow-[0_0_15px_rgba(0,210,255,0.3)]">
-                  <Award className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>★ OFFICIAL TITLE SPONSOR ★</span>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-5">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#09152a] border border-cyan-500/40 flex items-center justify-center p-3 shadow-[0_0_30px_rgba(66,133,244,0.4)] group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
-                    <SponsorEmblem item={titleSponsor} size="lg" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white font-display tracking-tight">
-                      {titleSponsor.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-cyan-400 font-mono font-semibold tracking-wider mt-1">
-                      {titleSponsor.artist || 'Global Cloud & Autonomous AI Ecosystem'}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal max-w-md">
-                  Anchoring the entire computational backbone of DataXscape 2.0 with enterprise-grade cloud sandboxes, Vertex AI infrastructure, and premier hackathon challenge tracks.
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                  <button
-                    onClick={() => setSelectedPartner(titleSponsor)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black text-xs font-mono font-bold tracking-wider uppercase shadow-[0_0_25px_rgba(0,210,255,0.4)] hover:shadow-[0_0_35px_rgba(0,210,255,0.7)] hover:scale-105 transition-all cursor-pointer"
-                  >
-                    <span>Inspect Track Perks</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: Key Offerings Bento Grid */}
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#071326]/90 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-3">
-                    <Cloud className="w-4 h-4" />
-                  </div>
-                  <h4 className="text-sm font-bold text-white tracking-wide mb-1">$10,000+ Vertex AI Credits</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Access Gemini 1.5 Pro, Imagen 3, and dedicated cloud compute sandboxes for all qualified hackathon finalists.
-                  </p>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#071326]/90 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors">
-                  <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-3">
-                    <Rocket className="w-4 h-4" />
-                  </div>
-                  <h4 className="text-sm font-bold text-white tracking-wide mb-1">Dedicated GenAI Track</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Exclusive high-bounty challenge track for autonomous multi-agent swarms and production intelligence systems.
-                  </p>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#071326]/90 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors">
-                  <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 mb-3">
-                    <Terminal className="w-4 h-4" />
-                  </div>
-                  <h4 className="text-sm font-bold text-white tracking-wide mb-1">Architecture Mentorship</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Direct on-site and virtual office hours with Google Cloud technical architects and certified developers.
-                  </p>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#071326]/90 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <h4 className="text-sm font-bold text-white tracking-wide mb-1">Fast-Track Hiring Interviews</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Exceptional performers gain expedited review for associate cloud engineering & technology ecosystem roles.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* 2. Strategic Partners 3D Grid (Diagonal Staggered Matrix Pop) */}
-      {gridPartners.length > 0 && (
-        <div className="mb-16 sm:mb-24">
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55 }}
-            className="flex flex-wrap items-center justify-between gap-2 mb-8 pb-3 border-b border-cyan-500/20"
-          >
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-sm sm:text-base font-bold text-white font-mono tracking-wider uppercase">
-                STRATEGIC & INNOVATION PARTNERS
-              </h3>
-            </div>
-            <span className="text-xs font-mono text-cyan-400/70">
-              {gridPartners.length} Alliances Active
-            </span>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {gridPartners.map((item, idx) => (
-              <motion.div
-                key={item.id}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92, y: 30 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, delay: (idx % 3) * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <CyberSponsorCard
-                  item={item}
-                  onSelect={(selected) => setSelectedPartner(selected)}
-                />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Infinite Holographic Partner Marquee Ticker */}
+      {/* 0. Official Collaboration Spotlight: Hexaware Technologies */}
       <motion.div
-        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7 }}
-        className="relative w-full py-8 sm:py-10 mb-16 sm:mb-20 overflow-hidden rounded-2xl bg-[#030914]/80 border border-cyan-500/20 backdrop-blur-md"
-      >
-        {/* Left & Right Gradient Masking */}
-        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#020617] to-transparent z-10" />
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#020617] to-transparent z-10" />
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 28, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="relative max-w-4xl mx-auto mb-10 sm:mb-14"
+        >
+          <div className="relative rounded-3xl p-6 sm:p-8 lg:p-10 bg-gradient-to-r from-[#071630]/95 via-[#051024]/95 to-[#081a38]/95 border border-cyan-400/50 shadow-[0_15px_55px_rgba(0,210,255,0.22)] backdrop-blur-2xl overflow-hidden">
+            {/* Ambient Glow */}
+            <div className="absolute -top-12 -right-12 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-12 -left-12 w-72 h-72 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="text-center mb-5">
-          <span className="text-[11px] font-mono tracking-widest text-cyan-400/80 uppercase">
-            // LIVE ALLIANCE NETWORK & HACKATHON TOOLS //
-          </span>
-        </div>
-
-        {/* Scrolling Strip */}
-        <div className="animate-sponsor-marquee flex items-center gap-10 sm:gap-14">
-          {marqueeItems.map((item, idx) => (
-            <div
-              key={`${item.id}-${idx}`}
-              onClick={() => setSelectedPartner(item)}
-              className="flex items-center gap-3.5 px-4 py-2 rounded-xl bg-slate-900/60 border border-cyan-500/20 hover:border-cyan-400 hover:bg-cyan-500/10 transition-all cursor-pointer flex-shrink-0 group"
-            >
-              <div className="w-7 h-7 flex items-center justify-center">
-                <SponsorEmblem item={item} size="sm" />
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                  {item.title}
-                </span>
-                <span className="text-[9px] font-mono text-cyan-400/70 truncate max-w-[120px]">
-                  {item.tag || item.year || 'Partner'}
-                </span>
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 text-center md:text-left">
+              <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
+                <div className="w-40 sm:w-48 h-24 sm:h-28 rounded-2xl bg-[#030b1a]/90 border border-cyan-400/40 px-4 py-3 flex items-center justify-center shadow-[0_0_30px_rgba(0,210,255,0.25)] flex-shrink-0">
+                  <img
+                    src="/images/sponsors/sp-hexaware.svg"
+                    alt="Hexaware Technologies"
+                    className="w-full h-full object-contain drop-shadow-[0_0_14px_rgba(0,210,255,0.55)]"
+                  />
+                </div>
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] sm:text-xs font-mono font-bold tracking-widest uppercase mb-2.5">
+                    <span>★ IN COLLABORATION WITH ★</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide font-display">
+                    Hexaware Technologies
+                  </h3>
+                  <p className="text-xs sm:text-sm md:text-base text-slate-300 max-w-2xl mt-2 leading-relaxed">
+                    Official Industry Collaboration Partner — Empowering DataXscape 2K27 with enterprise AI &amp; Data Science mentorship, technical jury evaluation, and career-launching opportunities.
+                  </p>
+                </div>
               </div>
             </div>
+          </div>
+      </motion.div>
+
+      {/* Sponsors Flex Grid (Always centered regardless of count — matching Team Card style) */}
+      {currentItems.length > 0 && (
+        <div className="flex flex-wrap items-stretch justify-center gap-5 sm:gap-7 max-w-5xl mx-auto">
+          {currentItems.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 28, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, delay: (idx % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={prefersReducedMotion ? undefined : { y: -7, scale: 1.02, transition: { duration: 0.25 } }}
+              onClick={() => setSelectedPartner(item)}
+              className="group relative w-full min-[480px]:w-[235px] sm:w-[260px] flex flex-col items-center bg-[#0c182c]/85 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] backdrop-blur-sm transition-all duration-300 text-center overflow-hidden cursor-pointer"
+            >
+              {/* Ambient Hover Glow */}
+              <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/0 via-cyan-500/0 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+              {/* Tier / Tag Pill */}
+              {(item.tag || item.year) && (
+                <span className="mb-4 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase border bg-cyan-500/15 border-cyan-400/40 text-cyan-300">
+                  {item.tag || item.year}
+                </span>
+              )}
+
+              {/* Sponsor Logo inside Sleek Rounded Frame (fits square & wide logos cleanly) */}
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-[2px] bg-gradient-to-tr from-cyan-500/75 via-sky-300/65 to-blue-600/75 shadow-[0_0_22px_rgba(0,210,255,0.35)] group-hover:shadow-[0_0_32px_rgba(0,210,255,0.65)] group-hover:scale-105 transition-all duration-300 mb-4">
+                <div className="w-full h-full rounded-[14px] bg-[#061122] p-3 flex items-center justify-center overflow-hidden">
+                  <SponsorEmblem item={item} size="lg" />
+                </div>
+              </div>
+
+              {/* Sponsor Name */}
+              <h3 className="text-base sm:text-lg font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors mb-1 leading-snug">
+                {item.title}
+              </h3>
+
+              {/* Optional Subtitle */}
+              {item.artist && (
+                <p className="text-xs sm:text-sm text-white/75 font-medium line-clamp-2">
+                  {item.artist}
+                </p>
+              )}
+            </motion.div>
           ))}
         </div>
-      </motion.div>
+      )}
 
       {/* 5. Detailed Partner Dossier Modal */}
       <AnimatePresence>

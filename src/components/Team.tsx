@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Mail } from 'lucide-react';
-import { TEAM_MEMBERS, TEAM_CATEGORIES, TeamCategory, TeamMember } from '../data/teamData';
+import { TEAM_MEMBERS } from '../data/teamData';
 import { useSiteData } from '../context/SiteDataContext';
 
 const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -18,38 +18,12 @@ const DEFAULT_BADGE_STYLE = 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300';
 export const Team: React.FC = () => {
   const { siteData } = useSiteData();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [activeCategory, setActiveCategory] = useState<TeamCategory>('ALL');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const members =
     Array.isArray(siteData.teamMembers) && siteData.teamMembers.length > 0
       ? siteData.teamMembers
       : TEAM_MEMBERS;
-
-  // Build filter tabs dynamically so any custom category written in Admin appears as a filter
-  const categoryTabs = React.useMemo(() => {
-    const knownLabels = new Map(TEAM_CATEGORIES.map((c) => [c.key.toUpperCase(), c.label]));
-    const seen = new Map<string, string>();
-
-    members.forEach((m) => {
-      const raw = (m.category || 'CORE').trim();
-      if (!raw) return;
-      const upper = raw.toUpperCase();
-      if (!seen.has(upper)) {
-        seen.set(upper, knownLabels.get(upper) || raw);
-      }
-    });
-
-    return [
-      { key: 'ALL', label: 'All Members' },
-      ...Array.from(seen.entries()).map(([key, label]) => ({ key, label })),
-    ];
-  }, [members]);
-
-  const filteredMembers =
-    activeCategory === 'ALL'
-      ? members
-      : members.filter((m) => (m.category || 'CORE').trim().toUpperCase() === activeCategory);
 
   return (
     <section
@@ -79,32 +53,11 @@ export const Team: React.FC = () => {
         <p className="text-sm sm:text-base text-white/70 max-w-2xl mx-auto font-normal">
           The student leaders, engineers, and designers of the Data Science Club powering DataXscape 2K27.
         </p>
-
-        {/* Interactive Category Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-8">
-          {categoryTabs.map((cat) => {
-            const isActive = activeCategory === cat.key;
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => setActiveCategory(cat.key)}
-                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-mono font-semibold tracking-wide transition-all duration-200 cursor-pointer border ${
-                  isActive
-                    ? 'bg-cyan-400 text-black border-cyan-300 shadow-[0_0_20px_rgba(0,210,255,0.45)]'
-                    : 'bg-[#081326]/80 text-white/70 border-white/10 hover:border-cyan-400/40 hover:text-cyan-300'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
       </motion.div>
 
       {/* Team Members Grid */}
       <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {filteredMembers.map((member, index) => {
+        {members.map((member, index) => {
           const imageKey = `${member.id}:${member.image || ''}`;
           const showImage = Boolean(member.image && !failedImages[imageKey]);
           return (

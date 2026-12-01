@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSiteData } from '../context/SiteDataContext';
 
 interface NavbarProps {
   onSecretAdminTrigger?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
-  const { siteData } = useSiteData();
-  const communityUrl = siteData.countdown.communityUrl || siteData.communityUrl || 'https://chat.whatsapp.com/';
   const [isVisible, setIsVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -100,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
           />
         </a>
 
-        {/* Center: Navigation Links + Our Community placed near Contact */}
+        {/* Center: Navigation Links */}
         <nav className="hidden lg:flex items-center space-x-4 xl:space-x-6 2xl:space-x-8">
           {navLinks.map((item) => (
             <a
@@ -112,16 +109,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
               {item.label}
             </a>
           ))}
-
-          {/* Our Community Button placed right near Contact */}
-          <a
-            href={communityUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-2 xl:ml-3 px-3.5 xl:px-5 py-1.5 xl:py-2 rounded-full text-xs xl:text-sm font-extrabold text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 transition-all duration-200 shadow-[0_0_15px_rgba(0,210,255,0.4)] hover:shadow-[0_0_28px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap"
-          >
-            Our Community
-          </a>
         </nav>
 
         {/* Right: Data Science Club Branding (Content & Logo moved to the right side) */}
@@ -187,16 +174,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
               {item.label}
             </a>
           ))}
-          {/* Our Community Button in Mobile Menu */}
-          <a
-            href={communityUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block w-full text-center py-2.5 rounded-full text-sm font-extrabold text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 shadow-[0_0_15px_rgba(0,210,255,0.4)] mt-2"
-          >
-            Our Community
-          </a>
         </div>
       )}
     </header>

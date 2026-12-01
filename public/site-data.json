@@ -3,17 +3,17 @@
     "targetDate": "2027-01-09T09:00",
     "targetEpoch": 1799465400000,
     "isLive": true,
-    "isRunning": false,
+    "isRunning": true,
     "hasStarted": false,
-    "remainingSeconds": 3399503,
-    "staticDays": 39,
-    "staticHours": 8,
-    "staticMinutes": 18,
-    "staticSeconds": 23,
+    "remainingSeconds": 3328398,
+    "staticDays": 38,
+    "staticHours": 12,
+    "staticMinutes": 33,
+    "staticSeconds": 18,
     "headline": "COUNTDOWN",
-    "communityUrl": "https://chat.whatsapp.com/",
+    "communityUrl": "https://chat.wh",
     "registrationUrl": "https://forms.google.com/",
-    "animateBirth": false
+    "animateBirth": true
   },
   "gallery": [
     {
@@ -58,7 +58,7 @@
     "https://res.cloudinary.com/k1046cqe/image/upload/v1796057900/dataxscape/about/custom-1795273003755-WhatsApp_Image_2026-11-21_at__1796057900900.jpg",
     "https://res.cloudinary.com/k1046cqe/image/upload/v1796057901/dataxscape/about/custom-1795273115946-gg_1796057902177.jpg"
   ],
-  "aboutIntervalSeconds": 1.5,
+  "aboutIntervalSeconds": 2.5,
   "sponsors": {
     "hudSponsorPrefix": "",
     "hudSponsorName": "",
@@ -67,127 +67,32 @@
     "sponsorTagline": "Empowering 24 hours of non-stop intelligence, cloud compute, and transformative software engineering alongside global tech titans.",
     "items": [
       {
-        "id": "sp-google-cloud",
-        "title": "Google Cloud",
-        "artist": "Global Cloud & AI Ecosystem",
-        "year": "Title Sponsor",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057902/dataxscape/sponsors/sp-google-cloud_1796057903124.svg",
-        "aspect": 0.8,
+        "title": "cybertronium",
         "frame": "black",
-        "mat": true,
-        "drop": 0,
-        "tag": "TITLE SPONSOR",
-        "details": [
-          "Role: Title Sponsor & Cloud Infrastructure",
-          "Offering: $10,000+ Vertex AI Credits & Cloud Sandbox Access",
-          "Tracks: GenAI, Autonomous Agents & Big Data Systems",
-          "Status: Verified Strategic Partner"
-        ]
-      },
-      {
-        "id": "sp-github",
-        "title": "GitHub",
-        "artist": "Global Developer Platform",
-        "year": "Platform Partner",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057904/dataxscape/sponsors/sp-github_1796057905170.svg",
-        "aspect": 0.8,
-        "frame": "black",
-        "mat": true,
-        "drop": 0.05,
-        "tag": "DEV PLATFORM",
-        "details": [
-          "Role: Official Developer Platform Partner",
-          "Offering: GitHub Copilot Subscriptions & Codespaces",
-          "Tracks: Open Source & Code Quality Excellence",
-          "Status: Verified Strategic Partner"
-        ]
-      },
-      {
-        "id": "sp-vercel",
-        "title": "Vercel",
-        "artist": "Frontend Cloud & AI Deployment",
-        "year": "Deployment Partner",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057906/dataxscape/sponsors/sp-vercel_1796057906991.svg",
-        "aspect": 0.8,
-        "frame": "black",
-        "mat": true,
-        "drop": -0.05,
-        "tag": "CLOUD DEPLOYMENT",
-        "details": [
-          "Role: Official Cloud Deployment Partner",
-          "Offering: Instant Edge Deployment & AI SDK Support",
-          "Tracks: Modern Web Apps & Real-time Systems",
-          "Status: Verified Strategic Partner"
-        ]
-      },
-      {
-        "id": "sp-postman",
-        "title": "Postman",
-        "artist": "API Platform for Developers",
-        "year": "API Innovation Partner",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057909/dataxscape/sponsors/sp-postman_1796057909843.svg",
-        "aspect": 0.8,
-        "frame": "black",
-        "mat": true,
-        "drop": 0.08,
-        "tag": "API INNOVATION",
-        "details": [
-          "Role: Official API Innovation Partner",
-          "Offering: Postman Enterprise Workspaces & Testing Suite",
-          "Tracks: Microservices & API Orchestration",
-          "Status: Verified Strategic Partner"
-        ]
-      },
-      {
-        "id": "sp-supabase",
-        "title": "Supabase",
-        "artist": "Open Source Firebase Alternative",
-        "year": "Database Partner",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057911/dataxscape/sponsors/sp-supabase_1796057911670.svg",
-        "aspect": 0.8,
-        "frame": "black",
-        "mat": true,
-        "drop": -0.03,
-        "tag": "DATA & STORAGE",
-        "details": [
-          "Role: Official Data Infrastructure Partner",
-          "Offering: Dedicated Managed Postgres & Vector Storage",
-          "Tracks: High-Scale Databases & Realtime Sync",
-          "Status: Verified Strategic Partner"
-        ]
-      },
-      {
-        "id": "sp-ds-club",
-        "title": "Data Science Club",
-        "artist": "Dept. of AI & DS, Panimalar",
-        "year": "Organizing Host",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057913/dataxscape/sponsors/sp-ds-club_1796057913459.svg",
-        "aspect": 0.8,
-        "frame": "oak",
-        "mat": true,
-        "drop": 0.04,
-        "tag": "HOST & COMMUNITY",
-        "details": [
-          "Role: Lead Organizing Community",
-          "Institution: Panimalar Engineering College",
-          "Mission: Advancing AI, Data Science & Student Innovation",
-          "Edition: DataXscape 2.0 National Level Hackathon"
-        ]
-      },
-      {
-        "title": "jjgjgfd",
-        "artist": "gjfjgbk",
-        "year": "gfgfjgkjgkjgs",
-        "tag": "BJJGKJ",
-        "frame": "black",
-        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057914/dataxscape/sponsors/custom-1795297777205-WhatsApp_Image_2026-11-21_at__1796057915374.jpg",
-        "details": [
-          "fszgsafg"
-        ],
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796135320/dataxscape/sponsors/images__1__1796135319155.jpg",
         "aspect": 0.8,
         "mat": true,
         "drop": 0,
-        "id": "sp-1795297777211"
+        "id": "sp-1796135321159",
+        "year": "Title Sponsor"
+      },
+      {
+        "title": "Bics Global",
+        "frame": "black",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796136968/dataxscape/sponsors/download__1___1__1796136967746.jpg",
+        "aspect": 0.8,
+        "mat": true,
+        "drop": 0,
+        "id": "sp-1796136970165"
+      },
+      {
+        "title": "Notion",
+        "frame": "black",
+        "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796136512/dataxscape/sponsors/WhatsApp_Image_2026-12-01_at_7_46_23_PM_1796136510299.jpg",
+        "aspect": 0.8,
+        "mat": true,
+        "drop": 0,
+        "id": "sp-1796136513073"
       }
     ]
   },
