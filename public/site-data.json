@@ -5,46 +5,56 @@
     "isLive": true,
     "isRunning": true,
     "hasStarted": false,
-    "remainingSeconds": 3328398,
+    "remainingSeconds": 3320696,
     "staticDays": 38,
-    "staticHours": 12,
-    "staticMinutes": 33,
-    "staticSeconds": 18,
+    "staticHours": 10,
+    "staticMinutes": 24,
+    "staticSeconds": 56,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.wh",
     "registrationUrl": "https://forms.google.com/",
-    "animateBirth": true
+    "animateBirth": false
   },
   "gallery": [
     {
-      "title": "ff",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057883/dataxscape/gallery/custom-1795264056945-IMG_0920_JPG_1796057880204.jpg",
-      "id": "g-1795264056956"
+      "id": "g-1796141798805-0",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141797/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_40_55_PM_1796141796430.jpg"
     },
     {
-      "title": "dd",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057885/dataxscape/gallery/custom-1795264068414-IMG_1028_1__JPG_1796057885132.jpg",
-      "id": "g-1795264068421"
+      "id": "g-1796141817668-0",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141810/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_41_10_PM_1796141809643.jpg"
     },
     {
-      "title": "bb",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057887/dataxscape/gallery/custom-1795264080561-IMG_1094_1__JPG_1796057887067.jpg",
-      "id": "g-1795264080568"
+      "id": "g-1796141817668-1",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141812/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_41_29_PM_1796141812516.jpg"
     },
     {
-      "title": "yy",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057889/dataxscape/gallery/custom-1795273242084-WhatsApp_Image_2026-11-21_at__1796057888817.jpg",
-      "id": "g-1795273242090"
+      "id": "g-1796141817668-2",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141812/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_41_41_PM_1796141813526.jpg"
     },
     {
-      "title": "kk",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057891/dataxscape/gallery/custom-1795273251581-WhatsApp_Image_2026-11-21_at__1796057890563.jpg",
-      "id": "g-1795273251585"
+      "id": "g-1796141817668-3",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141813/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_42_09_PM_1796141814273.jpg"
     },
     {
-      "title": "rr",
-      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796057892/dataxscape/gallery/custom-1795273260424-WhatsApp_Image_2026-11-21_at__1796057892721.jpg",
-      "id": "g-1795273260429"
+      "id": "g-1796141817668-4",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141814/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_43_04_PM_1796141815123.jpg"
+    },
+    {
+      "id": "g-1796141817668-5",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141815/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_43_17_PM_1796141816200.jpg"
+    },
+    {
+      "id": "g-1796141817668-6",
+      "title": "",
+      "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141816/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_43_27_PM_1796141816928.jpg"
     }
   ],
   "galleryIntervalSeconds": 2,
@@ -106,7 +116,9 @@
       "initials": "SS",
       "email": "swarna.singaravelan@gmail.com",
       "linkedin": "https://www.linkedin.com/in/swarnalakshmi-s",
-      "github": "https://github.com/Swarna-2006"
+      "github": "https://github.com/Swarna-2006",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796144702/dataxscape/team/Swarnalakshmi_-_Swarnalakshmi_1796144702320.jpg",
+      "order": 1
     },
     {
       "id": "team-vijayakrishnan",
@@ -117,7 +129,8 @@
       "initials": "VN",
       "email": "vijayakrishnan0710@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1RqhbcDF8N39AYLTAjxF90GtRH00SMGIm&sz=w600",
-      "linkedin": "https://www.linkedin.com/in/vijayakrishnan-n-a-2b41632b9"
+      "linkedin": "https://www.linkedin.com/in/vijayakrishnan-n-a-2b41632b9",
+      "order": 2
     },
     {
       "id": "team-kheerthna",
@@ -127,7 +140,8 @@
       "category": "CORE",
       "initials": "KG",
       "email": "kikipec108@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/kheerthna-ganesan"
+      "linkedin": "https://www.linkedin.com/in/kheerthna-ganesan",
+      "order": 3
     },
     {
       "id": "team-dhayanand",
@@ -138,7 +152,8 @@
       "initials": "DT",
       "email": "dhaya241817@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1duD1MimBY2YcssCCryFwpj6698mkdOwD&sz=w600",
-      "linkedin": "https://www.linkedin.com/in/dhayanand-t-0078b1378"
+      "linkedin": "https://www.linkedin.com/in/dhayanand-t-0078b1378",
+      "order": 4
     },
     {
       "id": "team-rakshini",
@@ -149,7 +164,8 @@
       "initials": "RH",
       "email": "rakshinihpec@gmail.com",
       "linkedin": "https://www.linkedin.com/in/rakshini-h",
-      "github": "https://github.com/RakshiniH"
+      "github": "https://github.com/RakshiniH",
+      "order": 5
     },
     {
       "id": "team-saravanan",
@@ -161,7 +177,8 @@
       "email": "saravanan.prasath0713@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1jniPdPyRF7j0vCzkdhITaeAZO1GgC_21&sz=w600",
       "linkedin": "https://www.linkedin.com/in/saravananprasath/",
-      "github": "https://github.com/Saravanan-401"
+      "github": "https://github.com/Saravanan-401",
+      "order": 6
     },
     {
       "id": "team-hariharan",
@@ -172,7 +189,8 @@
       "initials": "HK",
       "email": "hariharank142006@gmail.com",
       "linkedin": "https://www.linkedin.com/in/hari-haran-k-194777338/",
-      "github": "https://github.com/Hariharan142006"
+      "github": "https://github.com/Hariharan142006",
+      "order": 7
     },
     {
       "id": "team-sriram",
@@ -183,7 +201,8 @@
       "initials": "SK",
       "email": "sriramkalaikumar@gmail.com",
       "linkedin": "https://www.linkedin.com/in/sriram-kalaikumar-41b8a6328",
-      "github": "https://github.com/sriramk-ui"
+      "github": "https://github.com/sriramk-ui",
+      "order": 8
     },
     {
       "id": "team-gauthamkumar",
@@ -195,7 +214,8 @@
       "email": "gautham3177@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1UaykAlWYyeoZmuAsRAMI0RyCoWxIfZqy&sz=w600",
       "linkedin": "https://www.linkedin.com/in/u-gautham-kumar-596147314",
-      "github": "https://github.com/TIGERZEONX"
+      "github": "https://github.com/TIGERZEONX",
+      "order": 9
     },
     {
       "id": "team-dinesh",
@@ -205,7 +225,8 @@
       "category": "DESIGN",
       "initials": "DP",
       "email": "dinesh353500@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/dinesh-p-608b43328"
+      "linkedin": "https://www.linkedin.com/in/dinesh-p-608b43328",
+      "order": 10
     },
     {
       "id": "team-gokul",
@@ -216,7 +237,8 @@
       "initials": "GM",
       "email": "gokulmoorthi237@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1Eguh4oG38ZPoRRWdy5bJTsg-UZ9jIlHL&sz=w600",
-      "linkedin": "https://www.linkedin.com/in/gokul-m-28aba5339"
+      "linkedin": "https://www.linkedin.com/in/gokul-m-28aba5339",
+      "order": 11
     },
     {
       "id": "team-tamilarasan",
@@ -227,7 +249,8 @@
       "initials": "TS",
       "email": "tamilarasansdd05@gmail.com",
       "linkedin": "https://www.linkedin.com/in/tamilarasan2005s/",
-      "github": "https://github.com/Tamilofficia"
+      "github": "https://github.com/Tamilofficia",
+      "order": 12
     },
     {
       "id": "team-yogesh",
@@ -238,7 +261,8 @@
       "initials": "YT",
       "email": "yyogesh2905@gmail.com",
       "linkedin": "https://www.linkedin.com/in/yogesh-t-3b381a312",
-      "github": "https://github.com/yyogesh2905"
+      "github": "https://github.com/yyogesh2905",
+      "order": 13
     },
     {
       "id": "team-kalpana",
@@ -249,7 +273,8 @@
       "initials": "KR",
       "email": "Kalpanareddy.ai@gmail.com",
       "linkedin": "https://www.linkedin.com/in/kalpanareddy22",
-      "github": "https://github.com/KalpanaReddy-22"
+      "github": "https://github.com/KalpanaReddy-22",
+      "order": 14
     },
     {
       "id": "team-dharshini",
@@ -260,7 +285,8 @@
       "initials": "DS",
       "email": "dhars0906@gmail.com",
       "linkedin": "https://www.linkedin.com/in/dharshini-s-378833293",
-      "github": "https://github.com/Dhars-19"
+      "github": "https://github.com/Dhars-19",
+      "order": 15
     },
     {
       "id": "team-mohanakumaran",
@@ -271,7 +297,8 @@
       "initials": "MK",
       "email": "mohanakumarank78@gmail.com",
       "linkedin": "https://www.linkedin.com/in/mohanakumaran-k-pm7887",
-      "github": "https://github.com/Mohanakumaran0708K"
+      "github": "https://github.com/Mohanakumaran0708K",
+      "order": 16
     },
     {
       "id": "team-antony",
@@ -282,7 +309,8 @@
       "initials": "AA",
       "email": "jantonyamalatrinita@gmail.com",
       "linkedin": "https://www.linkedin.com/in/antony-amala-trinita",
-      "github": "https://github.com/jantonyamalatrinita"
+      "github": "https://github.com/jantonyamalatrinita",
+      "order": 17
     },
     {
       "id": "team-kalaimagal",
@@ -292,7 +320,8 @@
       "category": "OPERATIONS",
       "initials": "KS",
       "email": "skalaimagal323@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/kalaimagal23"
+      "linkedin": "https://www.linkedin.com/in/kalaimagal23",
+      "order": 18
     },
     {
       "id": "team-abdulfadhil",
@@ -302,7 +331,8 @@
       "category": "OPERATIONS",
       "initials": "AF",
       "email": "abdulfadhilm@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/abdulfadhil"
+      "linkedin": "https://www.linkedin.com/in/abdulfadhil",
+      "order": 19
     },
     {
       "id": "team-aathif",
@@ -312,7 +342,8 @@
       "category": "OPERATIONS",
       "initials": "MA",
       "email": "aathifkhan5382@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/mohammed-aathif06"
+      "linkedin": "https://www.linkedin.com/in/mohammed-aathif06",
+      "order": 20
     },
     {
       "id": "team-bhaddresh",
@@ -322,7 +353,8 @@
       "category": "OPERATIONS",
       "initials": "AB",
       "email": "bhaddreshamudala@gmail.com",
-      "linkedin": "https://www.linkedin.com/in/bhaddresh-amudala-344324328"
+      "linkedin": "https://www.linkedin.com/in/bhaddresh-amudala-344324328",
+      "order": 21
     },
     {
       "id": "team-dhanush",
@@ -333,7 +365,8 @@
       "initials": "GD",
       "email": "dhanushnaidu092@gmail.com",
       "image": "https://drive.google.com/thumbnail?id=1bnaTxX7nTV86vtFHilsQvbK9AzwmF1Ss&sz=w600",
-      "linkedin": "https://www.linkedin.com/in/geattam-dhanush-824632328"
+      "linkedin": "https://www.linkedin.com/in/geattam-dhanush-824632328",
+      "order": 22
     }
   ],
   "communityUrl": "https://chat.whatsapp.com/",

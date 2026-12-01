@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Users, Mail } from 'lucide-react';
 import { TEAM_MEMBERS } from '../data/teamData';
 import { useSiteData } from '../context/SiteDataContext';
+import { normalizeImageUrl } from '../lib/utils';
 
 const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -71,8 +72,9 @@ export const Team: React.FC = () => {
       {/* Team Members Grid */}
       <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {members.map((member, index) => {
-          const imageKey = `${member.id}:${member.image || ''}`;
-          const showImage = Boolean(member.image && !failedImages[imageKey]);
+          const resolvedImage = normalizeImageUrl(member.image);
+          const imageKey = `${member.id}:${resolvedImage}`;
+          const showImage = Boolean(resolvedImage && !failedImages[imageKey]);
           return (
             <motion.div
               key={member.id}
@@ -100,8 +102,9 @@ export const Team: React.FC = () => {
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-cyan-500 via-sky-300 to-blue-600 shadow-[0_0_20px_rgba(0,210,255,0.5)] group-hover:shadow-[0_0_30px_rgba(0,210,255,0.85)] group-hover:scale-105 transition-all duration-300 mb-4">
                 {showImage ? (
                   <img
-                    src={member.image}
+                    src={resolvedImage}
                     alt={member.name}
+                    referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [imageKey]: true }))
                     }

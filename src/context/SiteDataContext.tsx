@@ -401,9 +401,15 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               const m = Math.floor((remSecs % 3600) / 60);
               const s = remSecs % 60;
 
+              const teamMembers =
+                Array.isArray(serverData.teamMembers) && serverData.teamMembers.length > 0
+                  ? serverData.teamMembers
+                  : prev.teamMembers;
+
               return {
                 ...prev,
                 ...serverData,
+                teamMembers,
                 sponsors: {
                   ...prev.sponsors,
                   ...sp,
@@ -445,6 +451,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             gallery: idbData.gallery || prev.gallery,
             aboutPhotos: idbData.aboutPhotos || prev.aboutPhotos,
             sponsors: idbData.sponsors || prev.sponsors,
+            teamMembers:
+              Array.isArray(idbData.teamMembers) && idbData.teamMembers.length > 0
+                ? idbData.teamMembers
+                : prev.teamMembers,
           }));
         }
       } catch (e) {

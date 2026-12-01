@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS } from '../context/SiteDataContext';
 import { TEAM_MEMBERS, TeamMember } from '../data/teamData';
+import { normalizeImageUrl } from '../lib/utils';
 import { Users, Camera, X } from 'lucide-react';
 import {
   Lock,
@@ -2017,7 +2018,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             if (!teamName.trim() || !teamRole.trim()) return;
             setIsUploadingTeam(true);
             try {
-              let finalImage = teamPhotoUrl.trim();
+              let finalImage = normalizeImageUrl(teamPhotoUrl);
               if (teamPhotoFile) {
                 finalImage = await uploadTeamPhotoFile(teamPhotoFile);
               }
@@ -2327,7 +2328,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                               title={`Change photo for ${member.name}`}
                             >
                               {member.image ? (
-                                <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                                <img
+                                  src={normalizeImageUrl(member.image)}
+                                  alt={member.name}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
                               ) : (
                                 <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
                               )}

@@ -1,4 +1,4 @@
-import { uploadToCloudinary } from './_lib/cloudinary';
+import { uploadToCloudinary } from './_lib/cloudinary.js';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');

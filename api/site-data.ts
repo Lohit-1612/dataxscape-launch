@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getSiteDataFromDb, saveSiteDataToDb } from './_lib/mongodb';
+import { getSiteDataFromDb, saveSiteDataToDb } from './_lib/mongodb.js';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
