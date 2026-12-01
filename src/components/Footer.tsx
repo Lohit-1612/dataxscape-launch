@@ -169,6 +169,11 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
                 <li>
+                  <a href="#team" className="hover:text-cyan-400 transition-colors">
+                    Team
+                  </a>
+                </li>
+                <li>
                   <a href="#faq" className="hover:text-cyan-400 transition-colors">
                     FAQ
                   </a>

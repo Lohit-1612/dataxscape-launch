@@ -102,7 +102,7 @@ export const BackgroundMusic: React.FC = () => {
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.5 }}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 select-none"
+        className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 select-none"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >

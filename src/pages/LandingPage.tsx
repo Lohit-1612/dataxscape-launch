@@ -30,7 +30,7 @@ export const LandingPage: React.FC = () => {
       <Navbar />
 
       {/* Main Content Sections */}
-      <main className="relative z-10 flex flex-col">
+      <main className="relative z-10 flex flex-col overflow-x-clip">
         {/* 1. Hero Section (with First Page Countdown) */}
         <Hero />
 

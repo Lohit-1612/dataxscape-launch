@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
           {/* Mobile hamburger menu toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden text-white/80 hover:text-white p-1 sm:p-1.5 rounded-lg bg-white/5 border border-white/10"
+            className="lg:hidden text-white/80 hover:text-white min-w-[38px] min-h-[38px] flex items-center justify-center p-1.5 rounded-lg bg-white/5 border border-white/10"
             aria-label="Toggle Navigation Menu"
           >
             <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
