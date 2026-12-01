@@ -226,6 +226,8 @@ export function VaporCountdown({
     let ch = 0;
     let lastW = 0;
     let lastH = 0;
+    let grainSize = 2.4;
+    let grainHalf = 1.2;
     let raf = 0;
     let last = 0;
     let isInView = true;
@@ -253,7 +255,7 @@ export function VaporCountdown({
             ctx.globalAlpha = 0.94;
             for (let i = 0; i < slot.gc; i++) {
               const o = i * FLOATS;
-              ctx.fillRect(g[o] - 1.2, g[o + 1] - 1.2, 2.4, 2.4);
+              ctx.fillRect(g[o] - grainHalf, g[o + 1] - grainHalf, grainSize, grainSize);
             }
           }
           continue;
@@ -292,7 +294,7 @@ export function VaporCountdown({
 
           const speed = Math.hypot(vx, vy);
           ctx.globalAlpha = 0.5 + 0.5 * Math.min(1, speed / 500);
-          ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+          ctx.fillRect(x - grainHalf, y - grainHalf, grainSize, grainSize);
         }
 
         // vapor grains: curl-noise wind, biased upward, alpha fade over life
@@ -339,7 +341,7 @@ export function VaporCountdown({
           const speed = Math.hypot(vx, vy);
           ctx.globalAlpha =
             (1 - age / life) * (0.5 + 0.5 * Math.min(1, speed / 500));
-          ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+          ctx.fillRect(x - grainHalf, y - grainHalf, grainSize, grainSize);
           j++;
         }
         if (slot.vc > 0) settled = false;
@@ -658,8 +660,10 @@ export function VaporCountdown({
       octx.textBaseline = "middle";
       octx.fillStyle = "#ffffff";
 
-      // Use high-density sampling on mobile glyphs so small digits remain solid and sharp
+      // Use proportional fine dot-matrix sampling on compact mobile glyphs
       const stride = isCompact ? 2 : SAMPLE_STRIDE;
+      grainSize = isCompact ? 1.55 : 2.4;
+      grainHalf = grainSize / 2;
       const maxGrainsForView = isCompact ? 900 : MAX_GRAINS;
       glyphs = [];
       for (let d = 0; d < 10; d++) {
@@ -904,14 +908,14 @@ export function VaporCountdown({
       ref={rootRef}
       className={`relative w-full flex flex-wrap items-center justify-center select-none max-w-full ${className}`}
       style={{
-        fontSize: "clamp(2.45rem, 7.6vw, 5.75rem)",
+        fontSize: "clamp(1.95rem, 8.2vw, 5.75rem)",
       }}
     >
       {/* Screen-reader truth element: visible static under reduced motion */}
       <time
         ref={timeRef}
         aria-live="off"
-        className="grid grid-cols-2 min-[520px]:flex min-[520px]:flex-wrap items-center justify-center gap-x-8 min-[400px]:gap-x-10 gap-y-5 sm:gap-x-10 md:gap-x-14"
+        className="flex flex-nowrap items-center justify-center gap-3 min-[380px]:gap-4 min-[480px]:gap-6 sm:gap-10 md:gap-14"
       >
         {Array.from({ length: numGroups }).map((_, groupIdx) => {
           const label = actualLabels?.[groupIdx];
@@ -922,8 +926,8 @@ export function VaporCountdown({
               className="flex flex-col items-center justify-center gap-1.5 sm:gap-3"
             >
               <span className="flex items-center justify-center font-bold leading-none tracking-tight text-[#38e8ff] opacity-0 tabular-nums motion-reduce:opacity-100">
-                <span data-vc-digit className="inline-block w-[0.66em] text-center">0</span>
-                <span data-vc-digit className="inline-block w-[0.66em] text-center">0</span>
+                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
+                <span data-vc-digit className="inline-block w-[0.62em] text-center">0</span>
               </span>
 
               {label && (
@@ -935,7 +939,7 @@ export function VaporCountdown({
                     pointerEvents: isVisible ? "auto" : "none",
                     transition: "opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
-                  className="text-center font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.18em] sm:tracking-[0.25em] text-cyan-200/90 font-extrabold uppercase"
+                  className="text-center font-mono text-[8.5px] min-[380px]:text-[9.5px] sm:text-xs md:text-sm tracking-[0.12em] sm:tracking-[0.25em] text-cyan-200/90 font-extrabold uppercase"
                 >
                   {label}
                 </span>
