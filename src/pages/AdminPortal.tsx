@@ -51,7 +51,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [teamName, setTeamName] = useState('');
   const [teamRole, setTeamRole] = useState('');
   const [teamDepartment, setTeamDepartment] = useState('Dept. of AI & DS');
-  const [teamCategory, setTeamCategory] = useState<string>('CORE');
   const [teamOrderInput, setTeamOrderInput] = useState<string>('');
   const [teamOrderDrafts, setTeamOrderDrafts] = useState<Record<string, string>>({});
   const [teamPhotoFile, setTeamPhotoFile] = useState<File | null>(null);
@@ -1906,16 +1905,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               ? siteData.teamMembers
               : TEAM_MEMBERS;
 
-          const categorySuggestions = Array.from(
-            new Set([
-              'CORE',
-              'TECH',
-              'DESIGN',
-              'OPERATIONS',
-              ...activeMembers.map((m) => (m.category || '').trim()).filter(Boolean),
-            ])
-          );
-
           const computeInitials = (name: string) =>
             name
               .trim()
@@ -1929,7 +1918,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             setTeamName('');
             setTeamRole('');
             setTeamDepartment('Dept. of AI & DS');
-            setTeamCategory('CORE');
             setTeamOrderInput('');
             setTeamPhotoFile(null);
             setTeamPhotoUrl('');
@@ -1944,7 +1932,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             setTeamName(member.name);
             setTeamRole(member.role);
             setTeamDepartment(member.department || 'Dept. of AI & DS');
-            setTeamCategory(member.category);
             setTeamOrderInput(String(currentIndex + 1));
             setTeamPhotoFile(null);
             setTeamPhotoUrl(member.image || '');
@@ -2033,7 +2020,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   name: teamName.trim(),
                   role: teamRole.trim(),
                   department: teamDepartment.trim() || 'Dept. of AI & DS',
-                  category: teamCategory.trim() || 'CORE',
                   initials: computeInitials(teamName),
                   ...(validOrder !== undefined ? { order: validOrder } : {}),
                   image: finalImage || undefined,
@@ -2048,7 +2034,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   name: teamName.trim(),
                   role: teamRole.trim(),
                   department: teamDepartment.trim() || 'Dept. of AI & DS',
-                  category: teamCategory.trim() || 'CORE',
+                  category: 'CORE',
                   initials: computeInitials(teamName),
                   ...(validOrder !== undefined ? { order: validOrder } : {}),
                   ...(finalImage ? { image: finalImage } : {}),
@@ -2143,41 +2129,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       placeholder="Dept. of AI & DS"
                       className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-white/60 mb-1.5">
-                      Category * (Type any custom category or pick a preset)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      list="team-category-suggestions"
-                      value={teamCategory}
-                      onChange={(e) => setTeamCategory(e.target.value)}
-                      placeholder="e.g. CORE, TECH, FACULTY, MENTORS, MEDIA"
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
-                    />
-                    <datalist id="team-category-suggestions">
-                      {categorySuggestions.map((cat) => (
-                        <option key={cat} value={cat} />
-                      ))}
-                    </datalist>
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {categorySuggestions.map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setTeamCategory(preset)}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition ${
-                            teamCategory.trim().toUpperCase() === preset.toUpperCase()
-                              ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
-                              : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25'
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      ))}
-                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-white/60 mb-1.5">Upload Photo (Cloudinary)</label>
@@ -2357,9 +2308,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                             <div className="min-w-0">
                               <div className="text-sm font-bold text-white truncate">{member.name}</div>
                               <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
-                              <div className="text-[10px] font-mono text-white/40 uppercase">
-                                {isUpdatingThisPhoto ? 'Uploading photo...' : member.category}
-                              </div>
+                              {isUpdatingThisPhoto && (
+                                <div className="text-[10px] font-mono text-cyan-300 uppercase">
+                                  Uploading photo...
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>

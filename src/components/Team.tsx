@@ -7,15 +7,6 @@ import { normalizeImageUrl } from '../lib/utils';
 
 const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-const CATEGORY_BADGE_STYLES: Record<string, string> = {
-  CORE: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300',
-  TECH: 'bg-sky-500/15 border-sky-400/40 text-sky-300',
-  DESIGN: 'bg-blue-500/15 border-blue-400/40 text-blue-300',
-  OPERATIONS: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300',
-};
-
-const DEFAULT_BADGE_STYLE = 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300';
-
 export const Team: React.FC = () => {
   const { siteData } = useSiteData();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -88,15 +79,6 @@ export const Team: React.FC = () => {
             >
               {/* Ambient Hover Glow */}
               <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/0 via-cyan-500/0 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              {/* Category Pill */}
-              <span
-                className={`mb-4 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase border ${
-                  CATEGORY_BADGE_STYLES[(member.category || 'CORE').trim().toUpperCase()] || DEFAULT_BADGE_STYLE
-                }`}
-              >
-                {member.category || 'CORE'}
-              </span>
 
               {/* Avatar with Electric Cyan Metallic Ring */}
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-cyan-500 via-sky-300 to-blue-600 shadow-[0_0_20px_rgba(0,210,255,0.5)] group-hover:shadow-[0_0_30px_rgba(0,210,255,0.85)] group-hover:scale-105 transition-all duration-300 mb-4">
