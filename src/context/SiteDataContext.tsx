@@ -258,6 +258,7 @@ interface SiteContextType {
   clearBirthAnimation: () => void;
   addGalleryPhoto: (photo: Omit<GalleryPhoto, 'id'>) => void;
   uploadPhotoFile: (file: File, title: string) => Promise<void>;
+  uploadMultipleGalleryPhotos: (files: FileList | File[]) => Promise<number>;
   removeGalleryPhoto: (id: string) => void;
   reorderGalleryPhotos: (newGallery: GalleryPhoto[]) => void;
   updateGalleryInterval: (seconds: number) => void;
@@ -274,6 +275,7 @@ interface SiteContextType {
   addTeamMember: (member: Omit<TeamMember, 'id'>) => void;
   updateTeamMember: (id: string, updated: Partial<TeamMember>) => void;
   removeTeamMember: (id: string) => void;
+  reorderTeamMembers: (newMembers: TeamMember[]) => void;
   uploadTeamPhotoFile: (file: File) => Promise<string>;
   resetTeamToDefault: () => void;
   restoreVideoDefaults: () => Promise<void>;
@@ -1067,8 +1069,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
-  // Upload an image file, save to disk, and add to gallery
-  const uploadPhotoFile = async (file: File, title: string) => {
+  // Shared image compression + Cloudinary upload helper with local DataURL fallback
+  const uploadCompressedPhoto = async (
+    file: File,
+    folder?: 'about' | 'gallery'
+  ): Promise<string> => {
     const compressedDataUrl = await compressImage(file, 1400, 900, 0.88);
     try {
       const res = await fetch('/api/upload-photo', {
@@ -1077,21 +1082,61 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         body: JSON.stringify({
           dataUrl: compressedDataUrl,
           filename: file.name,
+          ...(folder ? { folder } : {}),
         }),
       });
 
       if (res.ok) {
         const result = await res.json();
         if (result.url) {
-          addGalleryPhoto({ title, url: result.url });
-          return;
+          return result.url;
         }
       }
     } catch (err) {
       console.warn('Server upload error, falling back to local persistent store:', err);
     }
 
-    addGalleryPhoto({ title, url: compressedDataUrl });
+    return compressedDataUrl;
+  };
+
+  // Upload an image file, save to disk, and add to gallery
+  const uploadPhotoFile = async (file: File, title: string) => {
+    const url = await uploadCompressedPhoto(file);
+    addGalleryPhoto({ title, url });
+  };
+
+  // Upload multiple photos for the 3D Gallery at once without needing titles
+  const uploadMultipleGalleryPhotos = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    const uploadedUrls: string[] = [];
+
+    for (const file of fileArray) {
+      try {
+        const url = await uploadCompressedPhoto(file, 'gallery');
+        uploadedUrls.push(url);
+      } catch (err) {
+        console.warn('Gallery multi-upload error for file:', file.name, err);
+      }
+    }
+
+    if (uploadedUrls.length > 0) {
+      const baseTs = Date.now();
+      const newEntries: GalleryPhoto[] = uploadedUrls.map((url, idx) => ({
+        id: `g-${baseTs}-${idx}`,
+        title: '',
+        url,
+      }));
+      setSiteData((prev) => {
+        const updated = {
+          ...prev,
+          gallery: [...prev.gallery, ...newEntries],
+        };
+        persistToServer(updated);
+        return updated;
+      });
+    }
+
+    return uploadedUrls.length;
   };
 
   const removeGalleryPhoto = (id: string) => {
@@ -1123,25 +1168,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     for (const file of fileArray) {
       try {
-        const compressed = await compressImage(file, 1400, 900, 0.88);
-        const res = await fetch('/api/upload-photo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            dataUrl: compressed,
-            filename: file.name,
-            folder: 'about',
-          }),
-        });
-
-        if (res.ok) {
-          const result = await res.json();
-          if (result.url) {
-            uploadedUrls.push(result.url);
-            continue;
-          }
-        }
-        uploadedUrls.push(compressed);
+        const url = await uploadCompressedPhoto(file, 'about');
+        uploadedUrls.push(url);
       } catch (err) {
         console.warn('Upload error for file:', file.name, err);
       }
@@ -1336,6 +1364,9 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const withNormalizedOrder = (list: TeamMember[]): TeamMember[] =>
+    list.map((m, idx) => ({ ...m, order: idx + 1 }));
+
   const addTeamMember = (member: Omit<TeamMember, 'id'>) => {
     const newMember: TeamMember = {
       ...member,
@@ -1344,11 +1375,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSiteData((prev) => {
       const currentMembers =
         Array.isArray(prev.teamMembers) && prev.teamMembers.length > 0
-          ? prev.teamMembers
-          : TEAM_MEMBERS;
+          ? [...prev.teamMembers]
+          : [...TEAM_MEMBERS];
+
+      if (typeof member.order === 'number' && !Number.isNaN(member.order)) {
+        const targetIdx = Math.max(0, Math.min(currentMembers.length, Math.round(member.order) - 1));
+        currentMembers.splice(targetIdx, 0, newMember);
+      } else {
+        currentMembers.push(newMember);
+      }
+
       const updated = {
         ...prev,
-        teamMembers: [...currentMembers, newMember],
+        teamMembers: withNormalizedOrder(currentMembers),
       };
       persistToServer(updated);
       return updated;
@@ -1361,11 +1400,22 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         Array.isArray(prev.teamMembers) && prev.teamMembers.length > 0
           ? prev.teamMembers
           : TEAM_MEMBERS;
+      let nextMembers = currentMembers.map((m) =>
+        m.id === id ? { ...m, ...updatedFields } : m
+      );
+
+      if (typeof updatedFields.order === 'number' && !Number.isNaN(updatedFields.order)) {
+        const currentIdx = nextMembers.findIndex((m) => m.id === id);
+        if (currentIdx !== -1) {
+          const [moved] = nextMembers.splice(currentIdx, 1);
+          const targetIdx = Math.max(0, Math.min(nextMembers.length, Math.round(updatedFields.order) - 1));
+          nextMembers.splice(targetIdx, 0, moved);
+        }
+      }
+
       const updated = {
         ...prev,
-        teamMembers: currentMembers.map((m) =>
-          m.id === id ? { ...m, ...updatedFields } : m
-        ),
+        teamMembers: withNormalizedOrder(nextMembers),
       };
       persistToServer(updated);
       return updated;
@@ -1380,7 +1430,18 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           : TEAM_MEMBERS;
       const updated = {
         ...prev,
-        teamMembers: currentMembers.filter((m) => m.id !== id),
+        teamMembers: withNormalizedOrder(currentMembers.filter((m) => m.id !== id)),
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
+  const reorderTeamMembers = (newMembers: TeamMember[]) => {
+    setSiteData((prev) => {
+      const updated = {
+        ...prev,
+        teamMembers: withNormalizedOrder(newMembers),
       };
       persistToServer(updated);
       return updated;
@@ -1446,6 +1507,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         clearBirthAnimation,
         addGalleryPhoto,
         uploadPhotoFile,
+        uploadMultipleGalleryPhotos,
         removeGalleryPhoto,
         reorderGalleryPhotos,
         updateGalleryInterval,
@@ -1462,6 +1524,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addTeamMember,
         updateTeamMember,
         removeTeamMember,
+        reorderTeamMembers,
         uploadTeamPhotoFile,
         resetTeamToDefault,
         restoreVideoDefaults,

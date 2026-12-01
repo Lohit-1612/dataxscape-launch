@@ -51,6 +51,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [teamRole, setTeamRole] = useState('');
   const [teamDepartment, setTeamDepartment] = useState('Dept. of AI & DS');
   const [teamCategory, setTeamCategory] = useState<string>('CORE');
+  const [teamOrderInput, setTeamOrderInput] = useState<string>('');
+  const [teamOrderDrafts, setTeamOrderDrafts] = useState<Record<string, string>>({});
   const [teamPhotoFile, setTeamPhotoFile] = useState<File | null>(null);
   const [teamPhotoUrl, setTeamPhotoUrl] = useState('');
   const [teamLinkedin, setTeamLinkedin] = useState('');
@@ -64,6 +66,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [isUploadingGalleryMulti, setIsUploadingGalleryMulti] = useState(false);
+  const galleryMultiInputRef = useRef<HTMLInputElement | null>(null);
 
   // Multiple photos state for About slideshow (no titles needed)
   const [aboutFiles, setAboutFiles] = useState<File[]>([]);
@@ -82,6 +87,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     rearmCountdown,
     addGalleryPhoto,
     uploadPhotoFile,
+    uploadMultipleGalleryPhotos,
     removeGalleryPhoto,
     reorderGalleryPhotos,
     updateGalleryInterval,
@@ -98,6 +104,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     addTeamMember,
     updateTeamMember,
     removeTeamMember,
+    reorderTeamMembers,
     uploadTeamPhotoFile,
     resetTeamToDefault,
     restoreVideoDefaults,
@@ -295,6 +302,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
       alert('Failed to save photo: ' + String(err));
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleGalleryMultiFilesSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setGalleryFiles(Array.from(e.target.files));
+    }
+  };
+
+  const handleUploadMultipleGalleryPhotos = async () => {
+    if (galleryFiles.length === 0) {
+      alert('Please choose at least one photo first.');
+      return;
+    }
+    setIsUploadingGalleryMulti(true);
+    try {
+      const count = await uploadMultipleGalleryPhotos(galleryFiles);
+      setGalleryFiles([]);
+      if (galleryMultiInputRef.current) {
+        galleryMultiInputRef.current.value = '';
+      }
+      showToast(`${count} photo(s) added to 3D Gallery!`);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to upload photos: ' + String(err));
+    } finally {
+      setIsUploadingGalleryMulti(false);
     }
   };
 
@@ -1220,11 +1254,86 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               </div>
             </div>
 
-            {/* Add New Photo Form */}
+            {/* Bulk Multi-Photo Upload (No Titles Required) */}
+            <div className="bg-[#121212] border border-cyan-500/25 p-6 sm:p-8 rounded-2xl">
+              <div className="mb-5">
+                <h3 className="text-xl font-bold text-cyan-400 mb-1">
+                  Bulk Upload Photos to 3D Gallery (No Name Required)
+                </h3>
+                <p className="text-xs sm:text-sm text-white/60">
+                  Select multiple images at once from your device — no caption or title needed.
+                </p>
+              </div>
+
+              <div className="bg-black/50 border-2 border-dashed border-cyan-500/30 hover:border-cyan-500/60 transition-colors p-6 sm:p-8 rounded-xl text-center">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  ref={galleryMultiInputRef}
+                  onChange={handleGalleryMultiFilesSelect}
+                  className="hidden"
+                  id="gallery-multi-upload"
+                />
+                <label
+                  htmlFor="gallery-multi-upload"
+                  className="inline-flex flex-col items-center justify-center cursor-pointer group"
+                >
+                  <div className="w-14 h-14 rounded-full bg-cyan-500/10 group-hover:bg-cyan-500/20 text-cyan-400 flex items-center justify-center mb-3 transition">
+                    <Upload className="w-7 h-7" />
+                  </div>
+                  <span className="text-sm font-bold text-white group-hover:text-cyan-400 transition">
+                    Click to Choose Multiple Gallery Photos
+                  </span>
+                  <span className="text-xs text-white/50 mt-1">
+                    Select 1 or more images at once (PNG, JPG, WebP) — No names or titles required
+                  </span>
+                </label>
+
+                {galleryFiles.length > 0 && (
+                  <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="text-left">
+                      <span className="text-xs text-emerald-400 font-semibold block">
+                        ✓ {galleryFiles.length} photo(s) selected:
+                      </span>
+                      <span className="text-[11px] text-white/50 truncate max-w-md block">
+                        {galleryFiles.map((f) => f.name).join(', ')}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGalleryFiles([]);
+                          if (galleryMultiInputRef.current) galleryMultiInputRef.current.value = '';
+                        }}
+                        className="px-3 py-2 text-xs text-white/60 hover:text-white transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isUploadingGalleryMulti}
+                        onClick={handleUploadMultipleGalleryPhotos}
+                        className="px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 disabled:opacity-50 text-black font-bold text-xs sm:text-sm rounded-xl flex items-center gap-2 transition shadow-lg shadow-cyan-500/20 cursor-pointer"
+                      >
+                        <Upload className="w-4 h-4" />
+                        {isUploadingGalleryMulti
+                          ? 'Uploading & Saving...'
+                          : `Upload ${galleryFiles.length} Photos Now`}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Add Single Photo / URL Form */}
             <div className="bg-[#121212] border border-white/10 p-6 sm:p-8 rounded-2xl">
-              <h3 className="text-xl font-bold text-cyan-400 mb-1">Add Photo to 3D Gallery</h3>
+              <h3 className="text-xl font-bold text-cyan-400 mb-1">Add Photo by URL or With Caption</h3>
               <p className="text-xs sm:text-sm text-white/60 mb-6">
-                Upload an image or supply an image URL to add a new card to the 3D coverflow carousel.
+                Optionally add a single photo with a custom caption or paste an image URL.
               </p>
 
               <form onSubmit={handleAddPhoto} className="space-y-4">
@@ -1299,7 +1408,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       <div className="w-full h-40 rounded-lg overflow-hidden mb-2 bg-neutral-900 border border-white/5">
                         <img
                           src={img.url}
-                          alt={img.title}
+                          alt={img.title || `Gallery slide ${idx + 1}`}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
@@ -1308,7 +1417,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                           Slide #{idx + 1}
                         </span>
                         <span className="text-[11px] text-white/50 truncate max-w-[150px]">
-                          {img.title}
+                          {img.title?.trim() || 'No caption'}
                         </span>
                       </div>
                     </div>
@@ -1339,7 +1448,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm(`Delete "${img.title}" from the gallery?`)) {
+                          const label = img.title?.trim()
+                            ? `"${img.title}"`
+                            : `Slide #${idx + 1}`;
+                          if (window.confirm(`Delete ${label} from the gallery?`)) {
                             removeGalleryPhoto(img.id);
                             showToast('Photo removed from gallery');
                           }
@@ -1817,6 +1929,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             setTeamRole('');
             setTeamDepartment('Dept. of AI & DS');
             setTeamCategory('CORE');
+            setTeamOrderInput('');
             setTeamPhotoFile(null);
             setTeamPhotoUrl('');
             setTeamLinkedin('');
@@ -1825,12 +1938,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
           };
 
-          const startEditingTeamMember = (member: TeamMember) => {
+          const startEditingTeamMember = (member: TeamMember, currentIndex: number) => {
             setEditingTeamId(member.id);
             setTeamName(member.name);
             setTeamRole(member.role);
             setTeamDepartment(member.department || 'Dept. of AI & DS');
             setTeamCategory(member.category);
+            setTeamOrderInput(String(currentIndex + 1));
             setTeamPhotoFile(null);
             setTeamPhotoUrl(member.image || '');
             setTeamLinkedin(member.linkedin || '');
@@ -1838,6 +1952,45 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
             setTeamEmail(member.email || '');
             if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
             window.scrollTo({ top: 320, behavior: 'smooth' });
+          };
+
+          const moveTeamMemberStep = (idx: number, direction: 'up' | 'down') => {
+            const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+            if (targetIdx < 0 || targetIdx >= activeMembers.length) return;
+            const list = [...activeMembers];
+            const temp = list[idx];
+            list[idx] = list[targetIdx];
+            list[targetIdx] = temp;
+            reorderTeamMembers(list);
+            setTeamOrderDrafts({});
+            showToast(`Moved ${temp.name} to position #${targetIdx + 1}`);
+          };
+
+          const moveTeamMemberToPosition = (member: TeamMember, rawValue: string) => {
+            const parsed = parseInt(rawValue, 10);
+            if (isNaN(parsed)) return;
+            const clampedPos = Math.max(1, Math.min(activeMembers.length, parsed));
+            updateTeamMember(member.id, { order: clampedPos });
+            setTeamOrderDrafts({});
+            showToast(`Placed ${member.name} at position #${clampedPos}`);
+          };
+
+          const applyAllTeamNumberOrders = () => {
+            const withSortKeys = activeMembers.map((m, idx) => {
+              const raw = teamOrderDrafts[m.id];
+              const parsed = raw !== undefined && raw.trim() !== '' ? Number(raw) : idx + 1;
+              return {
+                member: m,
+                sortVal: Number.isFinite(parsed) ? parsed : idx + 1,
+                origIdx: idx,
+              };
+            });
+            withSortKeys.sort((a, b) =>
+              a.sortVal !== b.sortVal ? a.sortVal - b.sortVal : a.origIdx - b.origIdx
+            );
+            reorderTeamMembers(withSortKeys.map((entry) => entry.member));
+            setTeamOrderDrafts({});
+            showToast('Team member cards sorted by assigned numbers!');
           };
 
           const handleQuickTeamPhotoChange = async (member: TeamMember, file: File) => {
@@ -1868,6 +2021,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               if (teamPhotoFile) {
                 finalImage = await uploadTeamPhotoFile(teamPhotoFile);
               }
+              const parsedOrder = teamOrderInput.trim() ? parseInt(teamOrderInput.trim(), 10) : undefined;
+              const validOrder =
+                typeof parsedOrder === 'number' && !isNaN(parsedOrder) && parsedOrder >= 1
+                  ? parsedOrder
+                  : undefined;
+
               if (editingTeamId) {
                 updateTeamMember(editingTeamId, {
                   name: teamName.trim(),
@@ -1875,11 +2034,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   department: teamDepartment.trim() || 'Dept. of AI & DS',
                   category: teamCategory.trim() || 'CORE',
                   initials: computeInitials(teamName),
+                  ...(validOrder !== undefined ? { order: validOrder } : {}),
                   image: finalImage || undefined,
                   linkedin: teamLinkedin.trim() || undefined,
                   github: teamGithub.trim() || undefined,
                   email: teamEmail.trim() || undefined,
                 });
+                setTeamOrderDrafts({});
                 showToast(`Updated ${teamName.trim()} in the Team section!`);
               } else {
                 addTeamMember({
@@ -1888,11 +2049,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   department: teamDepartment.trim() || 'Dept. of AI & DS',
                   category: teamCategory.trim() || 'CORE',
                   initials: computeInitials(teamName),
+                  ...(validOrder !== undefined ? { order: validOrder } : {}),
                   ...(finalImage ? { image: finalImage } : {}),
                   ...(teamLinkedin.trim() ? { linkedin: teamLinkedin.trim() } : {}),
                   ...(teamGithub.trim() ? { github: teamGithub.trim() } : {}),
                   ...(teamEmail.trim() ? { email: teamEmail.trim() } : {}),
                 });
+                setTeamOrderDrafts({});
                 showToast(`Added ${teamName.trim()} to the Team section!`);
               }
               resetTeamForm();
@@ -2071,6 +2234,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                       className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">
+                      Card Position # (Optional — 1 to {activeMembers.length + (editingTeamId ? 0 : 1)})
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={activeMembers.length + (editingTeamId ? 0 : 1)}
+                      value={teamOrderInput}
+                      onChange={(e) => setTeamOrderInput(e.target.value)}
+                      placeholder={`Leave blank for #${activeMembers.length + 1}`}
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white font-mono"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -2100,104 +2277,185 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
               {/* Current Team Members List */}
               <div className="bg-[#0b1320] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 shadow-xl">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                    Active Team Members ({activeMembers.length})
-                  </h4>
-                  <span className="text-xs font-mono text-cyan-300/80">
-                    Click the camera button or Edit icon on any member to change their photo
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                      Active Team Members ({activeMembers.length})
+                    </h4>
+                    <span className="text-xs font-mono text-cyan-300/80 block mt-0.5">
+                      Assign a card number (1–{activeMembers.length}) or use ↑/↓ arrows to arrange order on the live site
+                    </span>
+                  </div>
+                  {Object.keys(teamOrderDrafts).length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setTeamOrderDrafts({})}
+                        className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white/70 transition"
+                      >
+                        Reset Numbers
+                      </button>
+                      <button
+                        type="button"
+                        onClick={applyAllTeamNumberOrders}
+                        className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 text-black text-xs font-mono font-bold hover:brightness-110 transition shadow-lg shadow-cyan-500/20"
+                      >
+                        Apply Number Order
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {activeMembers.map((member) => {
+                  {activeMembers.map((member, idx) => {
                     const isUpdatingThisPhoto = updatingPhotoMemberId === member.id;
                     const isEditingThis = editingTeamId === member.id;
+                    const draftVal = teamOrderDrafts[member.id] ?? String(idx + 1);
                     return (
                       <div
                         key={member.id}
-                        className={`flex items-center justify-between gap-3 p-4 rounded-xl bg-black/40 border transition ${
+                        className={`flex flex-col justify-between gap-3 p-4 rounded-xl bg-black/40 border transition ${
                           isEditingThis ? 'border-cyan-400/70 bg-cyan-950/20' : 'border-white/10'
                         }`}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <label
-                            className="relative w-12 h-12 rounded-full bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center overflow-hidden flex-shrink-0 cursor-pointer group"
-                            title={`Change photo for ${member.name}`}
-                          >
-                            {member.image ? (
-                              <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
-                            ) : (
-                              <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
-                            )}
-                            <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Camera className="w-4 h-4 text-cyan-300" />
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-mono font-bold flex-shrink-0">
+                              #{idx + 1}
                             </span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              disabled={isUpdatingThisPhoto}
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  handleQuickTeamPhotoChange(member, file);
-                                }
-                                e.currentTarget.value = '';
-                              }}
-                              className="sr-only"
-                            />
-                          </label>
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-white truncate">{member.name}</div>
-                            <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
-                            <div className="text-[10px] font-mono text-white/40 uppercase">
-                              {isUpdatingThisPhoto ? 'Uploading photo...' : member.category}
+                            <label
+                              className="relative w-12 h-12 rounded-full bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center overflow-hidden flex-shrink-0 cursor-pointer group"
+                              title={`Change photo for ${member.name}`}
+                            >
+                              {member.image ? (
+                                <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
+                              )}
+                              <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                <Camera className="w-4 h-4 text-cyan-300" />
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                disabled={isUpdatingThisPhoto}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    handleQuickTeamPhotoChange(member, file);
+                                  }
+                                  e.currentTarget.value = '';
+                                }}
+                                className="sr-only"
+                              />
+                            </label>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-white truncate">{member.name}</div>
+                              <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
+                              <div className="text-[10px] font-mono text-white/40 uppercase">
+                                {isUpdatingThisPhoto ? 'Uploading photo...' : member.category}
+                              </div>
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <label
-                            className={`p-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-300 transition cursor-pointer ${
-                              isUpdatingThisPhoto ? 'opacity-50 pointer-events-none' : ''
-                            }`}
-                            title="Upload / Change Photo"
-                          >
-                            <Camera className="w-4 h-4" />
+
+                        {/* Order & Action Controls */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] font-mono text-white/50 uppercase">Order</span>
                             <input
-                              type="file"
-                              accept="image/*"
-                              disabled={isUpdatingThisPhoto}
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  handleQuickTeamPhotoChange(member, file);
-                                }
-                                e.currentTarget.value = '';
-                              }}
-                              className="sr-only"
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => startEditingTeamMember(member)}
-                            className="p-2 rounded-lg bg-sky-950/60 hover:bg-sky-900 border border-sky-500/30 text-sky-300 transition"
-                            title="Edit Member Details & Photo"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (window.confirm(`Remove ${member.name} from the Team section?`)) {
-                                removeTeamMember(member.id);
-                                if (editingTeamId === member.id) resetTeamForm();
-                                showToast(`Removed ${member.name} from Team.`);
+                              type="number"
+                              min={1}
+                              max={activeMembers.length}
+                              value={draftVal}
+                              onChange={(e) =>
+                                setTeamOrderDrafts((prev) => ({
+                                  ...prev,
+                                  [member.id]: e.target.value,
+                                }))
                               }
-                            }}
-                            className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition"
-                            title="Remove Team Member"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  moveTeamMemberToPosition(member, draftVal);
+                                }
+                              }}
+                              aria-label={`Order number for ${member.name}`}
+                              className="w-14 px-2 py-1 rounded-md bg-black/70 border border-cyan-500/30 focus:border-cyan-400 outline-none text-xs font-mono text-white text-center"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => moveTeamMemberToPosition(member, draftVal)}
+                              className="px-2 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/30 text-[10px] font-mono font-bold text-cyan-300 transition"
+                              title="Place card at this number"
+                            >
+                              Set
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveTeamMemberStep(idx, 'up')}
+                              disabled={idx === 0}
+                              className="p-1 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white transition"
+                              title="Move Earlier"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveTeamMemberStep(idx, 'down')}
+                              disabled={idx === activeMembers.length - 1}
+                              className="p-1 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white transition"
+                              title="Move Later"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            <label
+                              className={`p-1.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-300 transition cursor-pointer ${
+                                isUpdatingThisPhoto ? 'opacity-50 pointer-events-none' : ''
+                              }`}
+                              title="Upload / Change Photo"
+                            >
+                              <Camera className="w-3.5 h-3.5" />
+                              <input
+                                type="file"
+                                accept="image/*"
+                                disabled={isUpdatingThisPhoto}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    handleQuickTeamPhotoChange(member, file);
+                                  }
+                                  e.currentTarget.value = '';
+                                }}
+                                className="sr-only"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => startEditingTeamMember(member, idx)}
+                              className="p-1.5 rounded-lg bg-sky-950/60 hover:bg-sky-900 border border-sky-500/30 text-sky-300 transition"
+                              title="Edit Member Details & Photo"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Remove ${member.name} from the Team section?`)) {
+                                  removeTeamMember(member.id);
+                                  setTeamOrderDrafts({});
+                                  if (editingTeamId === member.id) resetTeamForm();
+                                  showToast(`Removed ${member.name} from Team.`);
+                                }
+                              }}
+                              className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition"
+                              title="Remove Team Member"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );

@@ -20,10 +20,23 @@ export const Team: React.FC = () => {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const members =
+  const rawMembers =
     Array.isArray(siteData.teamMembers) && siteData.teamMembers.length > 0
       ? siteData.teamMembers
       : TEAM_MEMBERS;
+
+  const members = React.useMemo(
+    () =>
+      rawMembers
+        .map((m, idx) => ({ m, idx }))
+        .sort((a, b) => {
+          const ao = typeof a.m.order === 'number' ? a.m.order : a.idx + 1;
+          const bo = typeof b.m.order === 'number' ? b.m.order : b.idx + 1;
+          return ao !== bo ? ao - bo : a.idx - b.idx;
+        })
+        .map((entry) => entry.m),
+    [rawMembers]
+  );
 
   return (
     <section

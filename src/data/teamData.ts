@@ -7,6 +7,7 @@ export interface TeamMember {
   department: string;
   category: string;
   initials: string;
+  order?: number;
   image?: string;
   linkedin?: string;
   github?: string;
