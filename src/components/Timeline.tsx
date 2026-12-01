@@ -1,14 +1,38 @@
-import React from 'react';
-import { Sparkles, Orbit, ArrowRight, Zap } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Sparkles, ArrowRight, Zap } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import RadialOrbitalTimeline from '@/components/ui/radial-orbital-timeline';
-import { RADIAL_TIMELINE_DATA } from '../data/timelineData';
+import VerticalTimeline from '@/components/ui/vertical-timeline';
+import { VERTICAL_TIMELINE_DATA } from '../data/timelineData';
 import { useSiteData } from '../context/SiteDataContext';
 
 export const Timeline: React.FC = () => {
   const { siteData } = useSiteData();
   const registrationUrl = siteData.countdown.registrationUrl || siteData.registrationUrl || 'https://forms.google.com/';
   const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const timelinePhases = useMemo(() => {
+    const rawDate = siteData.countdown.targetDate;
+    const kickoffDate = rawDate ? new Date(rawDate) : null;
+    if (!kickoffDate || isNaN(kickoffDate.getTime())) {
+      return VERTICAL_TIMELINE_DATA;
+    }
+
+    const finaleDate = new Date(kickoffDate.getTime() + 24 * 60 * 60 * 1000);
+    const fmtDate = (d: Date) =>
+      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const fmtTime = (d: Date) =>
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+    return VERTICAL_TIMELINE_DATA.map((phase) => {
+      if (phase.id === 'phase-4') {
+        return { ...phase, when: `${fmtDate(kickoffDate)} · ${fmtTime(kickoffDate)}` };
+      }
+      if (phase.id === 'phase-5') {
+        return { ...phase, when: `${fmtDate(finaleDate)} · 5:00 PM` };
+      }
+      return phase;
+    });
+  }, [siteData.countdown.targetDate]);
 
   return (
     <section id="timeline" className="relative py-16 sm:py-24 px-3 sm:px-6 lg:px-8 max-w-6xl xl:max-w-7xl mx-auto z-10 scroll-mt-20 overflow-visible">
@@ -42,22 +66,12 @@ export const Timeline: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-xs sm:text-sm md:text-base text-white/70 max-w-xl mx-auto font-normal leading-relaxed"
         >
-          Interactive Orbital Roadmap — Hover or click any phase node along the orbit to explore schedule details.
+          Follow the event from registration on <span className="text-cyan-300 font-semibold">Nov 30</span>, Prelims on <span className="text-cyan-300 font-semibold">Dec 15</span>, and Shortlist on <span className="text-cyan-300 font-semibold">Dec 18</span> to the final award. Select any phase to see its schedule.
         </motion.p>
       </div>
 
-      {/* Radial Orbital Timeline Component */}
-      <div className="relative w-full bg-transparent overflow-visible">
-        <RadialOrbitalTimeline timelineData={RADIAL_TIMELINE_DATA} />
-
-        {/* Footer Interaction Guide */}
-        <div className="mt-2 text-center pb-3">
-          <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-cyan-400/80 font-mono">
-            <Orbit className="w-3.5 h-3.5 text-cyan-400 animate-spin" style={{ animationDuration: '8s' }} />
-            Hover any orbit node to preview details • Click to lock and center
-          </span>
-        </div>
-      </div>
+      {/* Scroll-Reactive Vertical Timeline */}
+      <VerticalTimeline items={timelinePhases} />
 
       {/* Bottom Roadmap Action Card */}
       <motion.div
@@ -65,19 +79,19 @@ export const Timeline: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.65 }}
-        className="mt-10 sm:mt-14 relative rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-cyan-500/10 via-sky-500/15 to-blue-600/10 border border-cyan-400/40 text-center backdrop-blur-xl shadow-xl overflow-hidden"
+        className="mt-8 sm:mt-12 relative rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-cyan-500/10 via-sky-500/15 to-blue-600/10 border border-cyan-400/40 text-center backdrop-blur-xl shadow-xl overflow-hidden"
       >
-        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-left">
+        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-2">
               <Zap className="w-3 h-3 text-cyan-400" />
-              <span>CHALLENGE AWAITS</span>
+              <span>REGISTRATIONS OPEN NOV 30</span>
             </div>
             <h4 className="text-lg sm:text-xl font-bold font-display text-white">
               Ready to Join DataXscape 2.0?
             </h4>
             <p className="text-xs sm:text-sm text-slate-300 font-normal mt-1 max-w-xl">
-              Registrations are currently open. Team submissions and domain selections are reviewed on a rolling basis.
+              Registration starts Nov 30, followed by Prelims on Dec 15 and Shortlisted Teams announcement on Dec 18.
             </p>
           </div>
 

@@ -31,9 +31,9 @@ export const Prizes: React.FC = () => {
   };
 
   return (
-    <section id="prizes" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20">
+    <section id="prizes" className="relative py-14 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10 scroll-mt-20 overflow-hidden">
       {/* Background Radial Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] md:w-[900px] h-[450px] bg-gradient-to-r from-amber-500/5 via-cyan-500/10 to-blue-500/5 rounded-full blur-[110px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[900px] h-[320px] sm:h-[450px] bg-gradient-to-r from-amber-500/5 via-cyan-500/10 to-blue-500/5 rounded-full blur-[110px] pointer-events-none" />
 
       {/* Header with Olympic Flare Reveal */}
       <motion.div
@@ -251,7 +251,7 @@ export const Prizes: React.FC = () => {
               2ND RUNNER UP
             </h3>
             <div className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-300 to-amber-400 font-mono tracking-tight drop-shadow-[0_2px_15px_rgba(249,115,22,0.3)]">
-              ₹25,000
+              ₹30,000
             </div>
             <span className="text-[11px] text-orange-300/80 font-medium tracking-wide">Direct Cash Award</span>
           </div>

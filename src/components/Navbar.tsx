@@ -92,11 +92,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
     >
       <div className="max-w-[96%] xl:max-w-[1440px] mx-auto px-2.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Panimalar Engineering College Official Logo */}
-        <a href="#" className="flex items-center group flex-shrink-0">
+        <a href="#" className="flex items-center group flex-shrink min-w-0">
           <img
             src="/images/panimalar-logo.png"
             alt="Panimalar Engineering College - An Autonomous Institution"
-            className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto max-w-[220px] sm:max-w-[280px] md:max-w-none object-contain group-hover:scale-105 transition-transform duration-200"
+            className="h-9 min-[380px]:h-10 sm:h-12 md:h-14 lg:h-16 w-auto max-w-[155px] min-[380px]:max-w-[195px] sm:max-w-[260px] md:max-w-none object-contain group-hover:scale-105 transition-transform duration-200"
           />
         </a>
 
@@ -161,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSecretAdminTrigger }) => {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#020617]/95 backdrop-blur-xl border-b border-cyan-500/25 px-6 py-4 space-y-3">
+        <div className="lg:hidden bg-[#020617]/95 backdrop-blur-xl border-b border-cyan-500/25 px-5 sm:px-6 py-4 space-y-2.5 max-h-[calc(100vh-4.5rem)] overflow-y-auto">
           <div className="flex items-center gap-3 pb-3 border-b border-white/10">
             <img
               src="/images/ds-club-logo.png"

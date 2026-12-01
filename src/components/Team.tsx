@@ -6,12 +6,14 @@ import { useSiteData } from '../context/SiteDataContext';
 
 const EXPO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-const CATEGORY_BADGE_STYLES: Record<TeamMember['category'], string> = {
+const CATEGORY_BADGE_STYLES: Record<string, string> = {
   CORE: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300',
   TECH: 'bg-sky-500/15 border-sky-400/40 text-sky-300',
   DESIGN: 'bg-blue-500/15 border-blue-400/40 text-blue-300',
   OPERATIONS: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300',
 };
+
+const DEFAULT_BADGE_STYLE = 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300';
 
 export const Team: React.FC = () => {
   const { siteData } = useSiteData();
@@ -24,10 +26,30 @@ export const Team: React.FC = () => {
       ? siteData.teamMembers
       : TEAM_MEMBERS;
 
+  // Build filter tabs dynamically so any custom category written in Admin appears as a filter
+  const categoryTabs = React.useMemo(() => {
+    const knownLabels = new Map(TEAM_CATEGORIES.map((c) => [c.key.toUpperCase(), c.label]));
+    const seen = new Map<string, string>();
+
+    members.forEach((m) => {
+      const raw = (m.category || 'CORE').trim();
+      if (!raw) return;
+      const upper = raw.toUpperCase();
+      if (!seen.has(upper)) {
+        seen.set(upper, knownLabels.get(upper) || raw);
+      }
+    });
+
+    return [
+      { key: 'ALL', label: 'All Members' },
+      ...Array.from(seen.entries()).map(([key, label]) => ({ key, label })),
+    ];
+  }, [members]);
+
   const filteredMembers =
     activeCategory === 'ALL'
       ? members
-      : members.filter((m) => m.category === activeCategory);
+      : members.filter((m) => (m.category || 'CORE').trim().toUpperCase() === activeCategory);
 
   return (
     <section
@@ -60,7 +82,7 @@ export const Team: React.FC = () => {
 
         {/* Interactive Category Filter Pills */}
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-8">
-          {TEAM_CATEGORIES.map((cat) => {
+          {categoryTabs.map((cat) => {
             const isActive = activeCategory === cat.key;
             return (
               <button
@@ -81,9 +103,10 @@ export const Team: React.FC = () => {
       </motion.div>
 
       {/* Team Members Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {filteredMembers.map((member, index) => {
-          const showImage = Boolean(member.image && !failedImages[member.id]);
+          const imageKey = `${member.id}:${member.image || ''}`;
+          const showImage = Boolean(member.image && !failedImages[imageKey]);
           return (
             <motion.div
               key={member.id}
@@ -101,10 +124,10 @@ export const Team: React.FC = () => {
               {/* Category Pill */}
               <span
                 className={`mb-4 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase border ${
-                  CATEGORY_BADGE_STYLES[member.category]
+                  CATEGORY_BADGE_STYLES[(member.category || 'CORE').trim().toUpperCase()] || DEFAULT_BADGE_STYLE
                 }`}
               >
-                {member.category}
+                {member.category || 'CORE'}
               </span>
 
               {/* Avatar with Electric Cyan Metallic Ring */}
@@ -114,7 +137,7 @@ export const Team: React.FC = () => {
                     src={member.image}
                     alt={member.name}
                     onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [member.id]: true }))
+                      setFailedImages((prev) => ({ ...prev, [imageKey]: true }))
                     }
                     className="w-full h-full object-cover rounded-full bg-[#061122]"
                   />

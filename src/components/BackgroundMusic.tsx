@@ -102,14 +102,14 @@ export const BackgroundMusic: React.FC = () => {
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.5 }}
-        className="fixed bottom-6 right-6 z-50 select-none"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 select-none"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         <button
           onClick={toggleBgm}
           aria-label={isPlaying ? 'Mute Background Music' : 'Play Background Music'}
-          className={`group relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-full backdrop-blur-xl border transition-all duration-300 shadow-2xl cursor-pointer ${
+          className={`group relative flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-full backdrop-blur-xl border transition-all duration-300 shadow-2xl cursor-pointer ${
             isPlaying
               ? 'bg-[#031528]/90 border-cyan-400/60 shadow-[0_0_25px_rgba(0,210,255,0.4)] hover:border-cyan-300 hover:shadow-[0_0_35px_rgba(0,210,255,0.65)] hover:scale-105'
               : 'bg-[#050e1c]/80 border-white/15 text-slate-400 hover:border-cyan-400/40 hover:text-white hover:bg-[#07172c]/90'

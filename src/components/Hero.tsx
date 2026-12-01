@@ -21,13 +21,13 @@ export const Hero: React.FC = () => {
   }, [siteData.countdown.targetDate]);
 
   return (
-    <section id="home" className="relative min-h-[85vh] flex flex-col items-center justify-center pt-24 sm:pt-32 pb-10 sm:pb-14 px-3 sm:px-6 text-center z-10 overflow-hidden">
+    <section id="home" className="relative min-h-[82vh] sm:min-h-[85vh] flex flex-col items-center justify-center pt-20 min-[400px]:pt-24 sm:pt-32 pb-8 sm:pb-14 px-3 sm:px-6 text-center z-10 overflow-hidden">
       {/* Luxury Floating Pill Badge */}
       <motion.div
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, ease: EXPO_EASE }}
-        className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/10 via-sky-400/20 to-blue-500/10 border border-cyan-400/30 text-cyan-300 text-[10px] sm:text-xs font-semibold tracking-widest uppercase backdrop-blur-md mb-4 sm:mb-6 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:border-cyan-400/60 transition-colors"
+        className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-[94vw] px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/10 via-sky-400/20 to-blue-500/10 border border-cyan-400/30 text-cyan-300 text-[10px] sm:text-xs font-semibold tracking-wider sm:tracking-widest uppercase backdrop-blur-md mb-4 sm:mb-6 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:border-cyan-400/60 transition-colors"
       >
         <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-spin" style={{ animationDuration: '10s' }} />
         <span>National Level 24-Hour Hackathon • {eventDateShort}</span>

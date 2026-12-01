@@ -1,11 +1,18 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
+      rotate: {
+        8: '8deg',
+      },
+      spacing: {
+        25: '6.25rem',
+      },
       colors: {
         background: '#020617',
         card: 'rgba(15, 23, 42, 0.85)',

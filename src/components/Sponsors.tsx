@@ -559,8 +559,8 @@ export const Sponsors: React.FC = () => {
                   <span>★ OFFICIAL TITLE SPONSOR ★</span>
                 </div>
 
-                <div className="flex items-center gap-6 mb-5">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#09152a] border border-cyan-500/40 flex items-center justify-center p-3 shadow-[0_0_30px_rgba(66,133,244,0.4)] group-hover:scale-105 transition-transform duration-300">
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-5">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#09152a] border border-cyan-500/40 flex items-center justify-center p-3 shadow-[0_0_30px_rgba(66,133,244,0.4)] group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
                     <SponsorEmblem item={titleSponsor} size="lg" />
                   </div>
                   <div>
@@ -577,7 +577,7 @@ export const Sponsors: React.FC = () => {
                   Anchoring the entire computational backbone of DataXscape 2.0 with enterprise-grade cloud sandboxes, Vertex AI infrastructure, and premier hackathon challenge tracks.
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
                   <button
                     onClick={() => setSelectedPartner(titleSponsor)}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black text-xs font-mono font-bold tracking-wider uppercase shadow-[0_0_25px_rgba(0,210,255,0.4)] hover:shadow-[0_0_35px_rgba(0,210,255,0.7)] hover:scale-105 transition-all cursor-pointer"
@@ -643,7 +643,7 @@ export const Sponsors: React.FC = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55 }}
-            className="flex items-center justify-between mb-8 pb-3 border-b border-cyan-500/20"
+            className="flex flex-wrap items-center justify-between gap-2 mb-8 pb-3 border-b border-cyan-500/20"
           >
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-cyan-400" />
@@ -735,7 +735,7 @@ export const Sponsors: React.FC = () => {
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative w-full max-w-xl rounded-3xl bg-[#061226] border-2 border-cyan-400/60 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,210,255,0.35)] z-10 text-left overflow-hidden"
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#061226] border-2 border-cyan-400/60 p-5 sm:p-8 shadow-[0_25px_70px_rgba(0,210,255,0.35)] z-10 text-left"
             >
               {/* Corner Cyber Accents */}
               <div className="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-cyan-400" />

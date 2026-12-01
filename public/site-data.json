@@ -1,19 +1,19 @@
 {
   "countdown": {
-    "targetDate": "2027-01-19T09:00",
-    "targetEpoch": 1800329400000,
+    "targetDate": "2027-01-09T09:00",
+    "targetEpoch": 1799465400000,
     "isLive": true,
-    "isRunning": true,
-    "hasStarted": true,
-    "remainingSeconds": 4301307,
-    "staticDays": 49,
-    "staticHours": 18,
-    "staticMinutes": 48,
-    "staticSeconds": 27,
+    "isRunning": false,
+    "hasStarted": false,
+    "remainingSeconds": 3399503,
+    "staticDays": 39,
+    "staticHours": 8,
+    "staticMinutes": 18,
+    "staticSeconds": 23,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.whatsapp.com/",
     "registrationUrl": "https://forms.google.com/",
-    "animateBirth": true
+    "animateBirth": false
   },
   "gallery": [
     {
@@ -191,6 +191,108 @@
       }
     ]
   },
+  "teamMembers": [
+    {
+      "id": "team-1",
+      "name": "Hariharan S",
+      "role": "Technical member",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "HS",
+      "linkedin": "https://linkedin.com",
+      "github": "https://github.com",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796062448/dataxscape/team/WhatsApp_Image_2026-02-02_at_8_57_15_PM__1796062447951.jpg"
+    },
+    {
+      "name": "Gautham Kumar U",
+      "role": "Technical member",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "GK",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796063090/dataxscape/team/Gauthamkumar_U_1796063090456.jpg",
+      "id": "team-1796063092429"
+    },
+    {
+      "name": "Sriram K",
+      "role": "Technical Member",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "SK",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796063196/dataxscape/team/IMG-20260123-WA0032_1__-_Sriram_Kalaikum_1796063196271.jpg",
+      "id": "team-1796063197990"
+    },
+    {
+      "name": "Saravanan P",
+      "role": "Chief Technical Lead",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "SP",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796063329/dataxscape/team/IMG-20260404-WA0014_1__-_Saravanan_Prasa_1796063329338.jpg",
+      "id": "team-1796063331479"
+    },
+    {
+      "name": "Mohan Raj K",
+      "role": "Technical Member",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "MR",
+      "id": "team-1796064227450"
+    },
+    {
+      "name": "Lohit S",
+      "role": "Technical Member",
+      "department": "Dept. of AI & DS",
+      "category": "TECH",
+      "initials": "LS",
+      "id": "team-1796064248131",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796064945/dataxscape/team/WhatsApp_Image_2026-12-01_at_12_24_51_AM_1796064945401.jpg"
+    },
+    {
+      "name": "Swarnalakshmi S",
+      "role": "Chair Person",
+      "department": "Dept. of AI & DS",
+      "category": "CHAIR PERSON",
+      "initials": "SS",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796064758/dataxscape/team/Swarnalakshmi_-_Swarnalakshmi_1796064758171.jpg",
+      "id": "team-1796064759855"
+    },
+    {
+      "name": "Vijayakrishnan N A",
+      "role": "Vice Chairperson",
+      "department": "Dept. of AI & DS",
+      "category": "VICE CHAIRPERSON",
+      "initials": "VN",
+      "id": "team-1796065182592",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796065210/dataxscape/team/IMG-20260408-WA0001_-_Vijay_1796065210350.jpg"
+    },
+    {
+      "name": "Dhayanand T",
+      "role": "Secretary",
+      "department": "Dept. of AI & DS",
+      "category": "SECRETARY",
+      "initials": "DT",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796065354/dataxscape/team/IMG_20260118_193930_-_Dhayanand_2418_1796065354963.jpg",
+      "id": "team-1796065356638"
+    },
+    {
+      "name": "Kheerthana G",
+      "role": "Secretary",
+      "department": "Dept. of AI & DS",
+      "category": "SECRETARY",
+      "initials": "KG",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796065431/dataxscape/team/IMG_20260323_165121_098_-_Kheerthna_G_1796065431722.jpg",
+      "id": "team-1796065433956"
+    },
+    {
+      "name": "Rakshini H",
+      "role": "Treasurer",
+      "department": "Dept. of AI & DS",
+      "category": "TREASURER",
+      "initials": "RH",
+      "image": "https://res.cloudinary.com/k1046cqe/image/upload/v1796065536/dataxscape/team/Rakshini_-_Rakshini_H_1796065536479.jpg",
+      "id": "team-1796065538634"
+    }
+  ],
   "communityUrl": "https://chat.whatsapp.com/",
   "registrationUrl": "https://forms.google.com/"
 }

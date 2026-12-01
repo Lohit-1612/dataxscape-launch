@@ -12,11 +12,14 @@ export const Gallery3D: React.FC = () => {
   const intervalSeconds = siteData.galleryIntervalSeconds ?? 4;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(390);
 
   // Responsive screen detection
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
+      const w = window.innerWidth;
+      setIsMobile(w < 640);
+      setViewportWidth(w);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -115,12 +118,14 @@ export const Gallery3D: React.FC = () => {
 
           if (!isVisible) return null;
 
-          // Responsive 3D transform styles
-          const stepX = isMobile ? 80 : 180;
+          // Responsive 3D transform styles scaled automatically to phone width
+          const mobileCardW = Math.min(240, Math.max(170, Math.round(viewportWidth * 0.56)));
+          const mobileCardH = Math.round(mobileCardW * 0.7);
+          const stepX = isMobile ? Math.round(viewportWidth * 0.21) : 180;
           const translateX = offset * stepX;
-          const translateZ = isActive ? (isMobile ? 60 : 110) : (isMobile ? -80 : -130);
-          const rotateY = isActive ? 0 : isLeft ? (isMobile ? 28 : 38) : (isMobile ? -28 : -38);
-          const scale = isActive ? (isMobile ? 1.05 : 1.1) : (isMobile ? 0.78 : 0.85);
+          const translateZ = isActive ? (isMobile ? 45 : 110) : (isMobile ? -75 : -130);
+          const rotateY = isActive ? 0 : isLeft ? (isMobile ? 26 : 38) : (isMobile ? -26 : -38);
+          const scale = isActive ? (isMobile ? 1.04 : 1.1) : (isMobile ? 0.76 : 0.85);
           const zIndex = 20 - Math.abs(offset) * 5;
           const opacity = Math.abs(offset) >= 2 ? 0.25 : isActive ? 1 : 0.65;
 
@@ -132,8 +137,9 @@ export const Gallery3D: React.FC = () => {
                 transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
                 zIndex,
                 opacity,
+                ...(isMobile ? { width: `${mobileCardW}px`, height: `${mobileCardH}px` } : {}),
               }}
-              className={`absolute w-[210px] sm:w-[330px] md:w-[390px] h-[145px] sm:h-[225px] md:h-[265px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-700 ease-out bg-black/90 shadow-2xl reflect-below select-none ${
+              className={`absolute sm:w-[330px] md:w-[390px] sm:h-[225px] md:h-[265px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-700 ease-out bg-black/90 shadow-2xl reflect-below select-none ${
                 isActive
                   ? 'border-2 border-cyan-400 shadow-[0_0_40px_rgba(0,210,255,0.45)]'
                   : 'border border-white/20'

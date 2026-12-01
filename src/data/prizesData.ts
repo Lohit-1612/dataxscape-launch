@@ -26,7 +26,7 @@ export const PRIZES: Prize[] = [
   },
   {
     tier: '2ND RUNNER UP',
-    amount: '25,000',
+    amount: '30,000',
     badgeType: 'silver-blue',
     isCenter: false,
     borderClass: 'border-blue-500/40',

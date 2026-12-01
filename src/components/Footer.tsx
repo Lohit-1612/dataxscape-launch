@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.75, ease: EXPO_EASE }}
-      className="relative w-full z-10 border-t border-cyan-500/15 bg-[#020617] text-white scroll-mt-20"
+      className="relative w-full z-10 border-t border-cyan-500/15 bg-[#020617] text-white scroll-mt-20 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-14 pb-8">
         {/* Main Content Grid with Staggered Columns */}

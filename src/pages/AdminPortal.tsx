@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS } from '../context/SiteDataContext';
 import { TEAM_MEMBERS, TeamMember } from '../data/teamData';
-import { Users } from 'lucide-react';
+import { Users, Camera, X } from 'lucide-react';
 import {
   Lock,
   Clock,
@@ -45,16 +45,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'countdown' | 'about' | 'gallery' | 'sponsors' | 'team'>('countdown');
 
   // Team member form state
+  const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
+  const [updatingPhotoMemberId, setUpdatingPhotoMemberId] = useState<string | null>(null);
   const [teamName, setTeamName] = useState('');
   const [teamRole, setTeamRole] = useState('');
   const [teamDepartment, setTeamDepartment] = useState('Dept. of AI & DS');
-  const [teamCategory, setTeamCategory] = useState<TeamMember['category']>('CORE');
+  const [teamCategory, setTeamCategory] = useState<string>('CORE');
   const [teamPhotoFile, setTeamPhotoFile] = useState<File | null>(null);
   const [teamPhotoUrl, setTeamPhotoUrl] = useState('');
   const [teamLinkedin, setTeamLinkedin] = useState('');
   const [teamGithub, setTeamGithub] = useState('');
   const [teamEmail, setTeamEmail] = useState('');
   const [isUploadingTeam, setIsUploadingTeam] = useState(false);
+  const teamPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   // New photo form state for 3D gallery
   const [newPhotoTitle, setNewPhotoTitle] = useState('');
@@ -93,6 +96,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     uploadSponsorLogoFile,
     resetSponsorsToDefault,
     addTeamMember,
+    updateTeamMember,
     removeTeamMember,
     uploadTeamPhotoFile,
     resetTeamToDefault,
@@ -1773,6 +1777,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               ? siteData.teamMembers
               : TEAM_MEMBERS;
 
+          const categorySuggestions = Array.from(
+            new Set([
+              'CORE',
+              'TECH',
+              'DESIGN',
+              'OPERATIONS',
+              ...activeMembers.map((m) => (m.category || '').trim()).filter(Boolean),
+            ])
+          );
+
           const computeInitials = (name: string) =>
             name
               .trim()
@@ -1781,7 +1795,55 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               .map((part) => part[0]?.toUpperCase() || '')
               .join('') || 'TM';
 
-          const handleAddTeamSubmit = async (e: React.FormEvent) => {
+          const resetTeamForm = () => {
+            setEditingTeamId(null);
+            setTeamName('');
+            setTeamRole('');
+            setTeamDepartment('Dept. of AI & DS');
+            setTeamCategory('CORE');
+            setTeamPhotoFile(null);
+            setTeamPhotoUrl('');
+            setTeamLinkedin('');
+            setTeamGithub('');
+            setTeamEmail('');
+            if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
+          };
+
+          const startEditingTeamMember = (member: TeamMember) => {
+            setEditingTeamId(member.id);
+            setTeamName(member.name);
+            setTeamRole(member.role);
+            setTeamDepartment(member.department || 'Dept. of AI & DS');
+            setTeamCategory(member.category);
+            setTeamPhotoFile(null);
+            setTeamPhotoUrl(member.image || '');
+            setTeamLinkedin(member.linkedin || '');
+            setTeamGithub(member.github || '');
+            setTeamEmail(member.email || '');
+            if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
+            window.scrollTo({ top: 320, behavior: 'smooth' });
+          };
+
+          const handleQuickTeamPhotoChange = async (member: TeamMember, file: File) => {
+            setUpdatingPhotoMemberId(member.id);
+            try {
+              const uploadedUrl = await uploadTeamPhotoFile(file);
+              updateTeamMember(member.id, { image: uploadedUrl });
+              if (editingTeamId === member.id) {
+                setTeamPhotoUrl(uploadedUrl);
+                setTeamPhotoFile(null);
+                if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
+              }
+              showToast(`Updated photo for ${member.name}!`);
+            } catch (err) {
+              console.error('Failed to update member photo:', err);
+              showToast('Error updating photo. Please try again.');
+            } finally {
+              setUpdatingPhotoMemberId(null);
+            }
+          };
+
+          const handleTeamSubmit = async (e: React.FormEvent) => {
             e.preventDefault();
             if (!teamName.trim() || !teamRole.trim()) return;
             setIsUploadingTeam(true);
@@ -1790,30 +1852,37 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
               if (teamPhotoFile) {
                 finalImage = await uploadTeamPhotoFile(teamPhotoFile);
               }
-              addTeamMember({
-                name: teamName.trim(),
-                role: teamRole.trim(),
-                department: teamDepartment.trim() || 'Dept. of AI & DS',
-                category: teamCategory,
-                initials: computeInitials(teamName),
-                ...(finalImage ? { image: finalImage } : {}),
-                ...(teamLinkedin.trim() ? { linkedin: teamLinkedin.trim() } : {}),
-                ...(teamGithub.trim() ? { github: teamGithub.trim() } : {}),
-                ...(teamEmail.trim() ? { email: teamEmail.trim() } : {}),
-              });
-              showToast(`Added ${teamName.trim()} to the Team section!`);
-              setTeamName('');
-              setTeamRole('');
-              setTeamDepartment('Dept. of AI & DS');
-              setTeamCategory('CORE');
-              setTeamPhotoFile(null);
-              setTeamPhotoUrl('');
-              setTeamLinkedin('');
-              setTeamGithub('');
-              setTeamEmail('');
+              if (editingTeamId) {
+                updateTeamMember(editingTeamId, {
+                  name: teamName.trim(),
+                  role: teamRole.trim(),
+                  department: teamDepartment.trim() || 'Dept. of AI & DS',
+                  category: teamCategory.trim() || 'CORE',
+                  initials: computeInitials(teamName),
+                  image: finalImage || undefined,
+                  linkedin: teamLinkedin.trim() || undefined,
+                  github: teamGithub.trim() || undefined,
+                  email: teamEmail.trim() || undefined,
+                });
+                showToast(`Updated ${teamName.trim()} in the Team section!`);
+              } else {
+                addTeamMember({
+                  name: teamName.trim(),
+                  role: teamRole.trim(),
+                  department: teamDepartment.trim() || 'Dept. of AI & DS',
+                  category: teamCategory.trim() || 'CORE',
+                  initials: computeInitials(teamName),
+                  ...(finalImage ? { image: finalImage } : {}),
+                  ...(teamLinkedin.trim() ? { linkedin: teamLinkedin.trim() } : {}),
+                  ...(teamGithub.trim() ? { github: teamGithub.trim() } : {}),
+                  ...(teamEmail.trim() ? { email: teamEmail.trim() } : {}),
+                });
+                showToast(`Added ${teamName.trim()} to the Team section!`);
+              }
+              resetTeamForm();
             } catch (err) {
-              console.error('Failed to add team member:', err);
-              showToast('Error adding team member. Please try again.');
+              console.error('Failed to save team member:', err);
+              showToast('Error saving team member. Please try again.');
             } finally {
               setIsUploadingTeam(false);
             }
@@ -1821,32 +1890,45 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
 
           return (
             <div className="space-y-8">
-              {/* Add Team Member Form */}
+              {/* Add / Edit Team Member Form */}
               <form
-                onSubmit={handleAddTeamSubmit}
+                onSubmit={handleTeamSubmit}
                 className="bg-[#0b1320] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
                   <div>
                     <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
-                      <Users className="w-5 h-5" /> Add Organizing Team Member
+                      <Users className="w-5 h-5" />{' '}
+                      {editingTeamId ? 'Edit Team Member & Photo' : 'Add Organizing Team Member'}
                     </h3>
                     <p className="text-xs sm:text-sm text-white/60 mt-1">
                       Uploaded photos are stored in Cloudinary and team members are synced to MongoDB Atlas.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm('Reset team members back to defaults?')) {
-                        resetTeamToDefault();
-                        showToast('Team reset to defaults.');
-                      }
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white/70 flex items-center gap-1.5 transition"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {editingTeamId && (
+                      <button
+                        type="button"
+                        onClick={resetTeamForm}
+                        className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white/80 flex items-center gap-1.5 transition"
+                      >
+                        <X className="w-3.5 h-3.5" /> Cancel Edit
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm('Reset team members back to defaults?')) {
+                          resetTeamToDefault();
+                          resetTeamForm();
+                          showToast('Team reset to defaults.');
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white/70 flex items-center gap-1.5 transition"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1883,21 +1965,44 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-white/60 mb-1.5">Category</label>
-                    <select
+                    <label className="block text-xs font-mono text-white/60 mb-1.5">
+                      Category * (Type any custom category or pick a preset)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      list="team-category-suggestions"
                       value={teamCategory}
-                      onChange={(e) => setTeamCategory(e.target.value as TeamMember['category'])}
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/70 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
-                    >
-                      <option value="CORE">CORE — Core Leads</option>
-                      <option value="TECH">TECH — Tech &amp; AI</option>
-                      <option value="DESIGN">DESIGN — Design &amp; Media</option>
-                      <option value="OPERATIONS">OPERATIONS — Operations</option>
-                    </select>
+                      onChange={(e) => setTeamCategory(e.target.value)}
+                      placeholder="e.g. CORE, TECH, FACULTY, MENTORS, MEDIA"
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                    />
+                    <datalist id="team-category-suggestions">
+                      {categorySuggestions.map((cat) => (
+                        <option key={cat} value={cat} />
+                      ))}
+                    </datalist>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {categorySuggestions.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setTeamCategory(preset)}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition ${
+                            teamCategory.trim().toUpperCase() === preset.toUpperCase()
+                              ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
+                              : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-white/60 mb-1.5">Upload Photo (Cloudinary)</label>
                     <input
+                      ref={teamPhotoInputRef}
                       type="file"
                       accept="image/*"
                       onChange={(e) => setTeamPhotoFile(e.target.files?.[0] || null)}
@@ -1906,13 +2011,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-white/60 mb-1.5">Or Photo URL (Optional)</label>
-                    <input
-                      type="url"
-                      value={teamPhotoUrl}
-                      onChange={(e) => setTeamPhotoUrl(e.target.value)}
-                      placeholder="https://res.cloudinary.com/..."
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        value={teamPhotoUrl}
+                        onChange={(e) => setTeamPhotoUrl(e.target.value)}
+                        placeholder="https://res.cloudinary.com/..."
+                        className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
+                      />
+                      {teamPhotoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTeamPhotoUrl('');
+                            setTeamPhotoFile(null);
+                            if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = '';
+                          }}
+                          className="px-3 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-300 text-xs whitespace-nowrap"
+                          title="Clear Photo"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-white/60 mb-1.5">LinkedIn URL (Optional)</label>
@@ -1936,56 +2057,135 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isUploadingTeam}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-sm flex items-center gap-2 hover:brightness-110 transition disabled:opacity-50"
-                >
-                  <Plus className="w-4 h-4" />
-                  {isUploadingTeam ? 'Uploading & Saving...' : 'Add Team Member'}
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={isUploadingTeam}
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-sm flex items-center gap-2 hover:brightness-110 transition disabled:opacity-50"
+                  >
+                    {editingTeamId ? <CheckCircle className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    {isUploadingTeam
+                      ? 'Uploading & Saving...'
+                      : editingTeamId
+                      ? 'Save Changes'
+                      : 'Add Team Member'}
+                  </button>
+                  {editingTeamId && (
+                    <button
+                      type="button"
+                      onClick={resetTeamForm}
+                      className="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white/80 font-semibold text-sm transition"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </form>
 
               {/* Current Team Members List */}
               <div className="bg-[#0b1320] border border-cyan-500/20 rounded-2xl p-6 sm:p-8 shadow-xl">
-                <h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  Active Team Members ({activeMembers.length})
-                </h4>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                    Active Team Members ({activeMembers.length})
+                  </h4>
+                  <span className="text-xs font-mono text-cyan-300/80">
+                    Click the camera button or Edit icon on any member to change their photo
+                  </span>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {activeMembers.map((member) => (
-                    <div
-                      key={member.id}
-                      className="flex items-center justify-between gap-3 p-4 rounded-xl bg-black/40 border border-white/10"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-full bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center overflow-hidden flex-shrink-0">
-                          {member.image ? (
-                            <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
-                          )}
+                  {activeMembers.map((member) => {
+                    const isUpdatingThisPhoto = updatingPhotoMemberId === member.id;
+                    const isEditingThis = editingTeamId === member.id;
+                    return (
+                      <div
+                        key={member.id}
+                        className={`flex items-center justify-between gap-3 p-4 rounded-xl bg-black/40 border transition ${
+                          isEditingThis ? 'border-cyan-400/70 bg-cyan-950/20' : 'border-white/10'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <label
+                            className="relative w-12 h-12 rounded-full bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center overflow-hidden flex-shrink-0 cursor-pointer group"
+                            title={`Change photo for ${member.name}`}
+                          >
+                            {member.image ? (
+                              <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-sm font-bold text-cyan-300 font-mono">{member.initials}</span>
+                            )}
+                            <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                              <Camera className="w-4 h-4 text-cyan-300" />
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={isUpdatingThisPhoto}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  handleQuickTeamPhotoChange(member, file);
+                                }
+                                e.currentTarget.value = '';
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-white truncate">{member.name}</div>
+                            <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
+                            <div className="text-[10px] font-mono text-white/40 uppercase">
+                              {isUpdatingThisPhoto ? 'Uploading photo...' : member.category}
+                            </div>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-white truncate">{member.name}</div>
-                          <div className="text-xs text-cyan-300/80 truncate">{member.role}</div>
-                          <div className="text-[10px] font-mono text-white/40 uppercase">{member.category}</div>
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <label
+                            className={`p-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-300 transition cursor-pointer ${
+                              isUpdatingThisPhoto ? 'opacity-50 pointer-events-none' : ''
+                            }`}
+                            title="Upload / Change Photo"
+                          >
+                            <Camera className="w-4 h-4" />
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={isUpdatingThisPhoto}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  handleQuickTeamPhotoChange(member, file);
+                                }
+                                e.currentTarget.value = '';
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => startEditingTeamMember(member)}
+                            className="p-2 rounded-lg bg-sky-950/60 hover:bg-sky-900 border border-sky-500/30 text-sky-300 transition"
+                            title="Edit Member Details & Photo"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Remove ${member.name} from the Team section?`)) {
+                                removeTeamMember(member.id);
+                                if (editingTeamId === member.id) resetTeamForm();
+                                showToast(`Removed ${member.name} from Team.`);
+                              }
+                            }}
+                            className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition"
+                            title="Remove Team Member"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm(`Remove ${member.name} from the Team section?`)) {
-                            removeTeamMember(member.id);
-                            showToast(`Removed ${member.name} from Team.`);
-                          }
-                        }}
-                        className="p-2 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition flex-shrink-0"
-                        title="Remove Team Member"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

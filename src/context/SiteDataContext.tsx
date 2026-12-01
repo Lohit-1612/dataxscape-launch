@@ -272,6 +272,7 @@ interface SiteContextType {
   uploadSponsorLogoFile: (file: File) => Promise<string>;
   resetSponsorsToDefault: () => void;
   addTeamMember: (member: Omit<TeamMember, 'id'>) => void;
+  updateTeamMember: (id: string, updated: Partial<TeamMember>) => void;
   removeTeamMember: (id: string) => void;
   uploadTeamPhotoFile: (file: File) => Promise<string>;
   resetTeamToDefault: () => void;
@@ -1354,6 +1355,23 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const updateTeamMember = (id: string, updatedFields: Partial<TeamMember>) => {
+    setSiteData((prev) => {
+      const currentMembers =
+        Array.isArray(prev.teamMembers) && prev.teamMembers.length > 0
+          ? prev.teamMembers
+          : TEAM_MEMBERS;
+      const updated = {
+        ...prev,
+        teamMembers: currentMembers.map((m) =>
+          m.id === id ? { ...m, ...updatedFields } : m
+        ),
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
   const removeTeamMember = (id: string) => {
     setSiteData((prev) => {
       const currentMembers =
@@ -1442,6 +1460,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         uploadSponsorLogoFile,
         resetSponsorsToDefault,
         addTeamMember,
+        updateTeamMember,
         removeTeamMember,
         uploadTeamPhotoFile,
         resetTeamToDefault,

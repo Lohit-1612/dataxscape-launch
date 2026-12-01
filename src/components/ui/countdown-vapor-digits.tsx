@@ -875,14 +875,14 @@ export function VaporCountdown({
       ref={rootRef}
       className={`relative flex flex-wrap items-center justify-center select-none max-w-full ${className}`}
       style={{
-        fontSize: "clamp(1.75rem, 6.4vw, 6rem)",
+        fontSize: "clamp(1.65rem, 7.2vw, 6rem)",
       }}
     >
       {/* Screen-reader truth element: visible static under reduced motion */}
       <time
         ref={timeRef}
         aria-live="off"
-        className="flex flex-wrap items-center justify-center gap-x-6 gap-y-5 sm:gap-x-10 md:gap-x-14"
+        className="flex flex-wrap items-center justify-center gap-x-3.5 min-[400px]:gap-x-5 gap-y-4 sm:gap-x-10 md:gap-x-14"
       >
         {Array.from({ length: numGroups }).map((_, groupIdx) => {
           const label = actualLabels?.[groupIdx];

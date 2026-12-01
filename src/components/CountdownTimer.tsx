@@ -76,7 +76,7 @@ export const CountdownTimer: React.FC = () => {
 
       {/* Dynamic Event Date & Time Badge */}
       <div
-        className={`relative inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-cyan-950/50 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-mono tracking-wider mb-4 sm:mb-5 shadow-[0_0_20px_rgba(0,210,255,0.2)] backdrop-blur-md transition-all duration-700 ${
+        className={`relative inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 max-w-[94vw] px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-cyan-950/50 border border-cyan-400/40 text-cyan-300 text-[11px] sm:text-sm font-mono tracking-wider mb-4 sm:mb-5 shadow-[0_0_20px_rgba(0,210,255,0.2)] backdrop-blur-md transition-all duration-700 ${
           isDormant ? 'opacity-0 pointer-events-none -translate-y-2' : 'opacity-100 translate-y-0'
         }`}
       >
@@ -119,14 +119,14 @@ export const CountdownTimer: React.FC = () => {
             delay: animateBirth ? 0 : 0.2,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative z-20 flex flex-wrap items-center justify-center gap-3.5 sm:gap-5 mt-6 sm:mt-8 px-3 pointer-events-auto"
+          className="relative z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-5 sm:mt-8 px-2 sm:px-3 pointer-events-auto"
         >
           {/* Our Community Button */}
           <a
             href={communityUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center gap-2.5 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-300 hover:text-white bg-[#031326]/85 hover:bg-cyan-950/90 border border-cyan-400/50 hover:border-cyan-300 backdrop-blur-md transition-all duration-300 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_35px_rgba(0,210,255,0.55)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
+            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-300 hover:text-white bg-[#031326]/85 hover:bg-cyan-950/90 border border-cyan-400/50 hover:border-cyan-300 backdrop-blur-md transition-all duration-300 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_35px_rgba(0,210,255,0.55)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
           >
             <Users className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
             <span>Our Community</span>
@@ -138,7 +138,7 @@ export const CountdownTimer: React.FC = () => {
             href={registrationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center gap-2.5 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:via-sky-300 hover:to-blue-400 transition-all duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_40px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
+            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-8 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:via-sky-300 hover:to-blue-400 transition-all duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_40px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-black group-hover:rotate-12 transition-transform" />
             <span>Registration</span>

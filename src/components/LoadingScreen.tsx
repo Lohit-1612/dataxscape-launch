@@ -156,17 +156,17 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
           </div>
 
           {/* Brand Title Lockup */}
-          <div className="text-center px-4 mb-6 relative z-10">
-            <div className="text-[10px] sm:text-xs font-mono tracking-[0.35em] text-cyan-400/80 uppercase mb-2">
+          <div className="text-center px-4 mb-6 relative z-10 max-w-[94vw]">
+            <div className="text-[9px] min-[380px]:text-[10px] sm:text-xs font-mono tracking-[0.22em] sm:tracking-[0.35em] text-cyan-400/80 uppercase mb-2">
               PANIMALAR ENGINEERING COLLEGE • DEPT. OF AI &amp; DS
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-[0.18em] font-display text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-sky-400 drop-shadow-[0_0_25px_rgba(0,210,255,0.45)]">
+            <h1 className="text-xl min-[380px]:text-2xl sm:text-4xl font-black tracking-[0.14em] sm:tracking-[0.18em] font-display text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-sky-400 drop-shadow-[0_0_25px_rgba(0,210,255,0.45)]">
               DATAXSCAPE <span className="text-cyan-400">2K27</span>
             </h1>
           </div>
 
           {/* Progress Bar & Telemetry Status */}
-          <div className="w-64 sm:w-80 px-2 relative z-10">
+          <div className="w-[82vw] max-w-[20rem] px-2 relative z-10">
             <div className="flex items-center justify-between text-[11px] font-mono mb-2">
               <span className="text-cyan-300/90 tracking-wider truncate pr-2">
                 {BOOT_MESSAGES[messageIndex]}

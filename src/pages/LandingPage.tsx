@@ -16,7 +16,7 @@ import { LoadingScreen } from '../components/LoadingScreen';
 
 export const LandingPage: React.FC = () => {
   return (
-    <div className="relative min-h-screen bg-[#020617] text-white selection:bg-cyan-500 selection:text-black">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#020617] text-white selection:bg-cyan-500 selection:text-black">
       {/* Futuristic DataXscape Preloader */}
       <LoadingScreen />
 

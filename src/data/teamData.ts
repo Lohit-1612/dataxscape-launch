@@ -1,11 +1,11 @@
-export type TeamCategory = 'ALL' | 'CORE' | 'TECH' | 'DESIGN' | 'OPERATIONS';
+export type TeamCategory = string;
 
 export interface TeamMember {
   id: string;
   name: string;
   role: string;
   department: string;
-  category: Exclude<TeamCategory, 'ALL'>;
+  category: string;
   initials: string;
   image?: string;
   linkedin?: string;

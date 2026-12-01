@@ -74,17 +74,17 @@ export const Patrons: React.FC = () => {
   return (
     <section className="relative py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
       {/* 1. PATRONS */}
-      <div className="mb-16">
+      <div className="mb-14 sm:mb-16">
         {renderSectionHeader('PATRONS')}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {PATRONS.map((p, i) => renderCard(p, i))}
         </div>
       </div>
 
       {/* 2. CO-PATRONS */}
-      <div className="mb-16">
+      <div className="mb-14 sm:mb-16">
         {renderSectionHeader('CO-PATRONS')}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto">
           {CO_PATRONS.map((p, i) => renderCard(p, i))}
         </div>
       </div>

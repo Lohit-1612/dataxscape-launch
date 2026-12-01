@@ -90,7 +90,7 @@ export const Faq: React.FC = () => {
   );
 
   return (
-    <section id="faq" className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto z-10 scroll-mt-20">
+    <section id="faq" className="relative py-16 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto z-10 scroll-mt-20 overflow-x-clip">
       {/* Header with Spring Expansion */}
       <motion.div
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 22 }}
