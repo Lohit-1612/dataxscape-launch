@@ -22,10 +22,15 @@ export const CountdownTimer: React.FC = () => {
   }, [animateBirth, clearBirthAnimation]);
 
   const targetDateForVapor = countdown.targetDate || '2027-01-21T09:00:00';
-  const targetEpoch = countdown.targetEpoch || new Date(targetDateForVapor).getTime();
-  const remainingSeconds = countdown.remainingSeconds !== undefined
-    ? countdown.remainingSeconds
-    : Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+  const parsedTargetEpoch = new Date(targetDateForVapor).getTime();
+  const targetEpoch =
+    countdown.isLive !== false && !isNaN(parsedTargetEpoch)
+      ? parsedTargetEpoch
+      : countdown.targetEpoch || parsedTargetEpoch;
+  const remainingSeconds =
+    countdown.isLive === false && countdown.remainingSeconds !== undefined
+      ? countdown.remainingSeconds
+      : Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
 
   // Formatted event date & time strings that update dynamically when targetDate changes
   const { eventDateStr, eventTimeStr } = useMemo(() => {

@@ -12,6 +12,7 @@ class CountdownSyncService {
   private isConnecting = false;
   private currentBrokerIdx = 0;
   private lastHandledActionId = '';
+  private pendingPublish: SyncPayload | null = null;
   public isConnected = false;
   private clientId =
     'dataxscape_' +
@@ -68,6 +69,11 @@ class CountdownSyncService {
         this.client?.subscribe(MQTT_SYNC_TOPIC, { qos: 1 }, (err) => {
           if (err) console.warn('[CountdownSync] Subscribe error:', err);
         });
+        if (this.pendingPublish) {
+          const queued = this.pendingPublish;
+          this.pendingPublish = null;
+          this.client?.publish(MQTT_SYNC_TOPIC, JSON.stringify(queued), { qos: 1, retain: true });
+        }
       });
 
       this.client.on('message', (_topic, message) => {
@@ -121,19 +127,17 @@ class CountdownSyncService {
     const actionId =
       payload.id || `${payload.type}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     payload.id = actionId;
-    payload.sentAt = Date.now();
+    payload.sentAt = payload.sentAt || Date.now();
     this.lastHandledActionId = actionId;
 
     const json = JSON.stringify(payload);
     if (this.client?.connected) {
+      this.pendingPublish = null;
       this.client.publish(MQTT_SYNC_TOPIC, json, { qos: 1, retain: true });
     } else {
+      // Queue latest payload so it reliably publishes even if MQTT connect takes >1s
+      this.pendingPublish = { ...payload };
       this.connect();
-      setTimeout(() => {
-        if (this.client?.connected) {
-          this.client.publish(MQTT_SYNC_TOPIC, json, { qos: 1, retain: true });
-        }
-      }, 1000);
     }
   }
 }

@@ -1,95 +1,166 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowLeft,
+  Sparkles,
+} from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import confetti from 'canvas-confetti';
 import { ParticleBackground } from '@/components/organisms/ParticleBackground';
 import { CountdownTimer } from '@/components/organisms/CountdownSection';
 import { useSiteData } from '@/app/providers/SiteDataProvider';
-import { LaunchSequenceOverlays } from './LaunchSequenceOverlays';
-import { LAUNCH_LOGO_SRC, useLaunchSequence } from './useLaunchSequence';
+import { DataLaunchOverlay } from './DataLaunchOverlay';
+import { LogoShatterOverlay } from './LogoShatterOverlay';
+import { LogoParticleRevealOverlay } from './LogoParticleRevealOverlay';
 
 interface TimerPageProps {
   onBackToSite: () => void;
 }
 
+const LAUNCH_LOGO_SRC = '/assets/images/branding/dataxscape-launch-logo.png?v=2';
+const LOGO_2K27_SRC = '/assets/images/branding/dataxscape-2k27-logo.png';
+
+const DATA_LAYERS = [
+  { label: 'DATA INGESTION', metric: '1.2M RECORDS/S' },
+  { label: 'FEATURE PIPELINE', metric: '256-D EMBEDDINGS' },
+  { label: 'NEURAL INFERENCE', metric: 'ATTENTION HEADS x16' },
+  { label: 'SYSTEM CONVERGED', metric: '100% SYNCHRONIZED' },
+];
+
 export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const { siteData, startCountdown } = useSiteData();
-  const {
-    launchPhase,
-    activeLayerIdx,
-    progressPct,
-    shatterRect,
-    reveal2k27Duration,
-    isAnimating,
-    triggerLaunchSequence,
-  } = useLaunchSequence();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [launchPhase, setLaunchPhase] = useState<'idle' | 'shattering' | 'launching' | 'logo2k27'>('idle');
   const [didLaunch, setDidLaunch] = useState(false);
+  const [activeLayerIdx, setActiveLayerIdx] = useState(0);
+  const [progressPct, setProgressPct] = useState(0);
+  const [shatterRect, setShatterRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
-  const prevIsRunningRef = useRef<boolean>(Boolean(siteData.countdown.isRunning));
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const isRunning = Boolean(siteData.countdown.isRunning);
   const isCondensing = Boolean(siteData.countdown.animateBirth);
+  const isAnimating = launchPhase !== 'idle';
 
-  // Trigger the full animation if countdown is started remotely from /admin or /remote
   useEffect(() => {
-    const wasRunning = prevIsRunningRef.current;
-    prevIsRunningRef.current = isRunning;
+    const preload = new Image();
+    preload.src = LOGO_2K27_SRC;
 
-    if (!wasRunning && isRunning && isCondensing && !didLaunch && !isAnimating) {
-      const rect = logoImgRef.current?.getBoundingClientRect();
-      triggerLaunchSequence({
-        originRect: rect
-          ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-          : null,
-        onComplete: () => {
-          setDidLaunch(true);
-        },
-      });
-    }
-
-    if (!isRunning) {
-      setDidLaunch(false);
-    }
-  }, [isRunning, isCondensing, didLaunch, isAnimating, triggerLaunchSequence]);
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
+    };
+  }, []);
 
   // After full countdown finishes revealing (DAYS+HOURS+MINUTES+SECONDS visible), wait 3s and return to main page
   useEffect(() => {
-    if (!didLaunch || !isRunning || isAnimating || isCondensing) return;
+    if (!didLaunch || !isRunning || launchPhase !== 'idle' || isCondensing) return;
 
     const redirectTimer = setTimeout(() => {
       onBackToSite();
     }, 3000);
 
     return () => clearTimeout(redirectTimer);
-  }, [didLaunch, isRunning, isAnimating, isCondensing, onBackToSite]);
+  }, [didLaunch, isRunning, launchPhase, isCondensing, onBackToSite]);
 
   const handleStartSequence = () => {
-    if (isAnimating) return;
+    if (launchPhase !== 'idle') return;
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+
+    // Capture exact logo position so pieces split seamlessly from where it sits
     const rect = logoImgRef.current?.getBoundingClientRect();
-    triggerLaunchSequence({
-      originRect: rect
-        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-        : null,
-      onComplete: async () => {
+    if (rect) {
+      setShatterRect({
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      });
+    }
+
+    setLaunchPhase('shattering');
+    setActiveLayerIdx(0);
+    setProgressPct(18);
+
+    const shatterDuration = prefersReducedMotion ? 250 : 900;
+    const stepDelay = prefersReducedMotion ? 200 : 1050;
+    const reveal2k27Duration = prefersReducedMotion ? 650 : 2850;
+    const dataCompleteAt = shatterDuration + stepDelay * 4;
+
+    timersRef.current.push(
+      setTimeout(() => {
+        setLaunchPhase('launching');
+      }, shatterDuration),
+      setTimeout(() => {
+        setActiveLayerIdx(1);
+        setProgressPct(46);
+      }, shatterDuration + stepDelay),
+      setTimeout(() => {
+        setActiveLayerIdx(2);
+        setProgressPct(78);
+      }, shatterDuration + stepDelay * 2),
+      setTimeout(() => {
+        setActiveLayerIdx(3);
+        setProgressPct(100);
+      }, shatterDuration + stepDelay * 3),
+      setTimeout(() => {
+        setLaunchPhase('logo2k27');
+      }, dataCompleteAt),
+      setTimeout(async () => {
+        try {
+          confetti({
+            particleCount: 110,
+            spread: 90,
+            origin: { y: 0.55 },
+            colors: ['#00D2FF', '#38BDF8', '#3B82F6', '#FFFFFF'],
+            disableForReducedMotion: true,
+          });
+        } catch {}
+
         await startCountdown();
         setDidLaunch(true);
-      },
-    });
+        setLaunchPhase('idle');
+      }, dataCompleteAt + reveal2k27Duration)
+    );
   };
-
-  const pendingRemoteSequence = isRunning && isCondensing && !didLaunch;
-  const showLiveCountdown = isRunning && !isAnimating && !pendingRemoteSequence;
 
   return (
     <div className="relative min-h-screen w-full bg-[#020617] text-white flex flex-col justify-between overflow-x-clip select-none selection:bg-cyan-500 selection:text-black">
       <ParticleBackground />
 
-      <LaunchSequenceOverlays
-        launchPhase={launchPhase}
-        activeLayerIdx={activeLayerIdx}
-        progressPct={progressPct}
-        shatterRect={shatterRect}
-        reveal2k27Duration={reveal2k27Duration}
-      />
+      {/* 1A. Logo Shatter & Zoom-In Pieces Overlay */}
+      <AnimatePresence>
+        {launchPhase === 'shattering' && (
+          <LogoShatterOverlay logoSrc={LAUNCH_LOGO_SRC} originRect={shatterRect} />
+        )}
+      </AnimatePresence>
+
+      {/* 1B. Full-Page Data Layers Launch Overlay */}
+      <AnimatePresence>
+        {launchPhase === 'launching' && (
+          <DataLaunchOverlay
+            activeLayerIdx={activeLayerIdx}
+            layerLabel={DATA_LAYERS[activeLayerIdx]?.label || 'DATA INGESTION'}
+            layerMetric={DATA_LAYERS[activeLayerIdx]?.metric || ''}
+            progressPct={progressPct}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* 1C. 2K27 Logo Reveal -> Particle Disintegration Overlay */}
+      <AnimatePresence>
+        {launchPhase === 'logo2k27' && (
+          <LogoParticleRevealOverlay
+            logoSrc={LOGO_2K27_SRC}
+            durationMs={prefersReducedMotion ? 650 : 2850}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Top Stage Header */}
       <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-5 sm:pt-7 flex items-center justify-between gap-3">
@@ -137,7 +208,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
 
         <AnimatePresence mode="wait">
           {/* 1. STOPPED STATE: Uploaded DataXscape Logo as Interactive Start Trigger */}
-          {!isRunning && !isAnimating && (
+          {!isRunning && launchPhase === 'idle' && (
             <motion.div
               key="timer-start-gate"
               initial={{ opacity: 0, scale: 0.9 }}
@@ -173,7 +244,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
           )}
 
           {/* 3. RUNNING STATE: Show Live Countdown */}
-          {showLiveCountdown && (
+          {isRunning && launchPhase === 'idle' && (
             <motion.div
               key="timer-live-countdown"
               initial={{ opacity: 0, scale: 0.94, y: 18 }}

@@ -1,9 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS, DEFAULT_REGISTRATION_URL, resolveRegistrationUrl } from '@/app/providers/SiteDataProvider';
 import { TEAM_MEMBERS, TeamMember } from '@/features/team';
 import { normalizeImageUrl } from '@/utils/cn';
-import { LaunchSequenceOverlays } from '@/pages/timer/LaunchSequenceOverlays';
-import { useLaunchSequence } from '@/pages/timer/useLaunchSequence';
 import { Users, Camera, X } from 'lucide-react';
 import {
   Lock,
@@ -80,15 +78,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   // Success toast notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const {
-    launchPhase,
-    activeLayerIdx,
-    progressPct,
-    shatterRect,
-    reveal2k27Duration,
-    isAnimating,
-    triggerLaunchSequence,
-  } = useLaunchSequence();
 
   const {
     siteData,
@@ -121,17 +110,36 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     restoreVideoDefaults,
   } = useSiteData();
 
+  const toDateTimeLocalValue = (dateStr?: string): string => {
+    if (!dateStr) return '';
+    // Keep naive local YYYY-MM-DDTHH:mm strings verbatim; convert timezone-aware ISO strings to local clock
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(dateStr)) {
+      return dateStr.slice(0, 16);
+    }
+    const parsed = new Date(dateStr);
+    if (isNaN(parsed.getTime())) return '';
+    return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+
   // Admin date & time controller state
   const [adminTargetInput, setAdminTargetInput] = useState(() =>
-    siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : ''
+    toDateTimeLocalValue(siteData.countdown.targetDate)
   );
 
+  useEffect(() => {
+    const formatted = toDateTimeLocalValue(siteData.countdown.targetDate);
+    if (formatted) {
+      setAdminTargetInput(formatted);
+    }
+  }, [siteData.countdown.targetDate]);
+
   const handleSetTargetDate = (dateStr: string) => {
-    if (!dateStr) return;
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dateStr)) return;
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return;
-    setAdminTargetInput(dateStr.slice(0, 16));
-    updateCountdown({ targetDate: dateStr, isRunning: true, hasStarted: true });
+    if (isNaN(d.getTime()) || d.getFullYear() < 2024 || d.getFullYear() > 2100) return;
+    const localFormatted = toDateTimeLocalValue(dateStr);
+    setAdminTargetInput(localFormatted);
+    updateCountdown({ targetDate: localFormatted, isLive: true, isRunning: true, hasStarted: true });
     showToast('✅ Target Date & Countdown automatically updated on live website!');
   };
 
@@ -141,7 +149,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     d.setHours(hours, minutes, 0, 0);
     const isoLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     setAdminTargetInput(isoLocal);
-    updateCountdown({ targetDate: d.toISOString(), isRunning: true, hasStarted: true });
+    updateCountdown({ targetDate: isoLocal, isLive: true, isRunning: true, hasStarted: true });
     showToast(`✅ Set to ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — Live on website!`);
   };
 
@@ -457,13 +465,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   // Authenticated Admin Dashboard
   return (
     <div className="min-h-screen bg-[#070707] text-white p-4 sm:p-8 font-sans">
-      <LaunchSequenceOverlays
-        launchPhase={launchPhase}
-        activeLayerIdx={activeLayerIdx}
-        progressPct={progressPct}
-        shatterRect={shatterRect}
-        reveal2k27Duration={reveal2k27Duration}
-      />
       <div className="max-w-6xl mx-auto">
         {/* Toast Alert */}
         {toastMessage && (
@@ -627,15 +628,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     type="button"
                     onClick={async () => {
                       await startCountdown();
-                      triggerLaunchSequence({
-                        onComplete: () => {
-                          showToast('▶ Stage Countdown STARTED on screen!');
-                        },
-                      });
+                      showToast('▶ Stage Countdown STARTED on screen!');
                     }}
-                    disabled={isRunning || isAnimating}
+                    disabled={isRunning}
                     className={`py-4 px-6 rounded-xl font-extrabold text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-3 transition-all ${
-                      isRunning || isAnimating
+                      isRunning
                         ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/5 opacity-50'
                         : 'bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 text-black shadow-[0_0_30px_rgba(0,210,255,0.5)] active:scale-95 cursor-pointer border border-cyan-300'
                     }`}
@@ -744,17 +741,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <input
                       type="datetime-local"
-                      value={adminTargetInput || (siteData.countdown.targetDate ? siteData.countdown.targetDate.slice(0, 16) : '')}
+                      value={adminTargetInput}
                       onChange={(e) => {
-                        setAdminTargetInput(e.target.value);
-                        handleSetTargetDate(e.target.value);
-                      }}
-                      onInput={(e) => {
-                        const val = (e.target as HTMLInputElement).value;
-                        if (val) {
-                          setAdminTargetInput(val);
-                          handleSetTargetDate(val);
-                        }
+                        const val = e.target.value;
+                        setAdminTargetInput(val);
+                        handleSetTargetDate(val);
                       }}
                       className="flex-1 bg-black/80 border border-white/20 focus:border-cyan-400 rounded-lg px-4 py-2.5 text-white font-mono text-sm focus:outline-none"
                     />
@@ -796,8 +787,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     <button
                       type="button"
                       onClick={() => {
-                        const officialDate = '2027-01-21T09:00:00';
-                        setAdminTargetInput('2027-01-21T09:00');
+                        const officialDate = '2027-01-21T09:00';
+                        setAdminTargetInput(officialDate);
                         handleSetTargetDate(officialDate);
                       }}
                       className="px-2.5 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-mono text-[11px] border border-cyan-500/40 transition cursor-pointer"

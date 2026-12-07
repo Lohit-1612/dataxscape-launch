@@ -123,8 +123,20 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (saved || customDate) {
         const parsed = saved ? JSON.parse(saved) : {};
         const cd = parsed.countdown || {};
-        const activeTargetDate = customDate || cd.targetDate || DEFAULT_TARGET_DATE;
-        const targetEpoch = cd.targetEpoch || new Date(activeTargetDate).getTime();
+        const customPendingAt = (() => {
+          try {
+            return Number(localStorage.getItem('dataxscape_custom_target_pending_at') || '0');
+          } catch {
+            return 0;
+          }
+        })();
+        const activeTargetDate =
+          (customPendingAt > 0 && customDate) || cd.targetDate || customDate || DEFAULT_TARGET_DATE;
+        const parsedEpoch = new Date(activeTargetDate).getTime();
+        const targetEpoch =
+          cd.isLive !== false && !isNaN(parsedEpoch)
+            ? parsedEpoch
+            : cd.targetEpoch || (!isNaN(parsedEpoch) ? parsedEpoch : DEFAULT_TARGET_EPOCH);
         const remSecs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
         const d = Math.floor(remSecs / 86400);
         const h = Math.floor((remSecs % 86400) / 3600);
@@ -166,22 +178,37 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   const isInitialMount = useRef(true);
+  const latestSiteDataRef = useRef<SiteData>(siteData);
+  latestSiteDataRef.current = siteData;
+  const mountTimeRef = useRef<number>(Date.now());
+  const lastMutationAtRef = useRef<number>(0);
+  const serverUpdatedAtRef = useRef<number>(siteData.countdown.updatedAt || 0);
 
   // 1. On mount: Fetch persistent site-data.json from server and IndexedDB
   useEffect(() => {
     let isCancelled = false;
 
     async function loadData() {
+      const loadStartedAt = Date.now();
+
       // Step A: First fetch authoritative live countdown status from server
       try {
         const statusRes = await fetch('/api/countdown/status');
         if (statusRes.ok) {
           const status = await statusRes.json();
-          if (status && !isCancelled) {
+          if (status && !isCancelled && lastMutationAtRef.current <= loadStartedAt) {
             setSiteData((prev) => {
               const isRunning = typeof status.isRunning === 'boolean' ? status.isRunning : prev.countdown.isRunning;
               const hasStarted = typeof status.hasStarted === 'boolean' ? status.hasStarted : prev.countdown.hasStarted;
               const remainingSeconds = typeof status.remainingSeconds === 'number' ? status.remainingSeconds : prev.countdown.remainingSeconds;
+              const nextTargetDate =
+                typeof status.targetDate === 'string' && status.targetDate.length > 0
+                  ? status.targetDate
+                  : prev.countdown.targetDate;
+              const nextEpoch =
+                typeof status.targetEpoch === 'number' && status.targetEpoch > 0
+                  ? status.targetEpoch
+                  : prev.countdown.targetEpoch;
               return {
                 ...prev,
                 countdown: {
@@ -190,7 +217,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   hasStarted,
                   animateBirth: false, // Never re-trigger birth on refresh
                   remainingSeconds,
-                  targetEpoch: status.targetEpoch,
+                  targetDate: nextTargetDate,
+                  targetEpoch: nextEpoch,
                 },
               };
             });
@@ -208,7 +236,30 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
         if (res.ok) {
           const serverData = await res.json();
-          if (serverData && !isCancelled) {
+          if (serverData && !isCancelled && lastMutationAtRef.current <= loadStartedAt) {
+            const serverUpdatedAt = Number(serverData.countdown?.updatedAt || 0);
+            serverUpdatedAtRef.current = Math.max(serverUpdatedAtRef.current, serverUpdatedAt);
+
+            let customTarget = '';
+            let customPendingAt = 0;
+            try {
+              customTarget = localStorage.getItem('dataxscape_custom_target_date') || '';
+              customPendingAt = Number(localStorage.getItem('dataxscape_custom_target_pending_at') || '0');
+            } catch {}
+
+            const serverTargetDate = serverData.countdown?.targetDate;
+            const keepPendingLocal = Boolean(
+              customPendingAt > 0 && customTarget && customPendingAt > serverUpdatedAt
+            );
+
+            // Sync local cache to authoritative server targetDate whenever server wins
+            if (serverTargetDate && !keepPendingLocal) {
+              try {
+                localStorage.setItem('dataxscape_custom_target_date', serverTargetDate);
+                localStorage.removeItem('dataxscape_custom_target_pending_at');
+              } catch {}
+            }
+
             setSiteData((prev) => {
               const sp = serverData.sponsors || {};
               const sponsorItems = Array.isArray(sp.items)
@@ -217,14 +268,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 ? prev.sponsors.items
                 : DEFAULT_SPONSORS;
 
-              let customTarget = '';
-              try {
-                customTarget = localStorage.getItem('dataxscape_custom_target_date') || '';
-              } catch {}
-
-              const activeTargetDate = customTarget || prev.countdown.targetDate || serverData.countdown?.targetDate || DEFAULT_TARGET_DATE;
-              const targetEpoch = new Date(activeTargetDate).getTime();
-              const remSecs = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+              const activeTargetDate = keepPendingLocal
+                ? customTarget
+                : serverTargetDate || customTarget || prev.countdown.targetDate || DEFAULT_TARGET_DATE;
+              const isLive = serverData.countdown?.isLive ?? prev.countdown.isLive;
+              const parsedEpoch = new Date(activeTargetDate).getTime();
+              const targetEpoch =
+                isLive !== false && !isNaN(parsedEpoch)
+                  ? parsedEpoch
+                  : serverData.countdown?.targetEpoch || (!isNaN(parsedEpoch) ? parsedEpoch : prev.countdown.targetEpoch);
+              const remSecs =
+                isLive === false && typeof serverData.countdown?.remainingSeconds === 'number'
+                  ? serverData.countdown.remainingSeconds
+                  : Math.max(0, Math.ceil(((targetEpoch || 0) - Date.now()) / 1000));
               const d = Math.floor(remSecs / 86400);
               const h = Math.floor((remSecs % 86400) / 3600);
               const m = Math.floor((remSecs % 3600) / 60);
@@ -246,16 +302,20 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 },
                 countdown: {
                   ...prev.countdown,
+                  ...(serverData.countdown || {}),
                   headline: serverData.countdown?.headline ?? prev.countdown.headline,
                   targetDate: activeTargetDate,
                   targetEpoch,
-                  isRunning: true,
-                  hasStarted: true,
+                  isLive,
+                  isRunning: serverData.countdown?.isRunning ?? true,
+                  hasStarted: serverData.countdown?.hasStarted ?? true,
+                  animateBirth: false,
                   remainingSeconds: remSecs,
                   staticDays: d,
                   staticHours: h,
                   staticMinutes: m,
                   staticSeconds: s,
+                  updatedAt: Math.max(serverUpdatedAt, prev.countdown.updatedAt || 0),
                   communityUrl: serverData.countdown?.communityUrl ?? serverData.communityUrl ?? prev.countdown.communityUrl,
                   registrationUrl: resolveRegistrationUrl(serverData.countdown?.registrationUrl ?? serverData.registrationUrl ?? prev.countdown.registrationUrl),
                 },
@@ -295,16 +355,36 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     // Step D: Cloud Real-time MQTT synchronization (ultra-fast, cross-device, works on Vercel)
     const unsubscribeSync = countdownSync.subscribe((payload: SyncPayload) => {
+      const msgSentAt = Number(payload.sentAt || 0);
+      const baselineAt = Math.max(
+        lastMutationAtRef.current,
+        serverUpdatedAtRef.current,
+        mountTimeRef.current - 15000
+      );
+      if (msgSentAt > 0 && msgSentAt < baselineAt) {
+        return;
+      }
+
+      if (payload.targetDate) {
+        try {
+          localStorage.setItem('dataxscape_custom_target_date', payload.targetDate);
+          localStorage.removeItem('dataxscape_custom_target_pending_at');
+        } catch {}
+      }
+
       console.log('[SiteDataContext] Real-time cloud sync received:', payload);
       setSiteData((prev) => {
         const isRunning = payload.isRunning;
         const hasStarted = payload.hasStarted;
         const targetDate = payload.targetDate ?? prev.countdown.targetDate;
-        const targetEpoch = payload.targetEpoch ?? (targetDate ? new Date(targetDate).getTime() : prev.countdown.targetEpoch);
+        const parsedFromDate = targetDate ? new Date(targetDate).getTime() : NaN;
+        const targetEpoch =
+          payload.targetEpoch ??
+          (!isNaN(parsedFromDate) ? parsedFromDate : prev.countdown.targetEpoch);
 
         // Animate birth only if action is START and triggered recently (<15 seconds ago)
         const isRecent = Boolean(payload.sentAt && Math.abs(Date.now() - payload.sentAt) < 15000);
-        const animateBirth = payload.type === 'START' && isRecent;
+        const animateBirth = payload.type === 'START' && isRecent && !prev.countdown.isRunning;
 
         let remSecs: number = typeof payload.remainingSeconds === 'number'
           ? payload.remainingSeconds
@@ -408,6 +488,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         try {
           const payload = JSON.parse(event.data);
           if (payload && (typeof payload.isRunning === 'boolean' || typeof payload.hasStarted === 'boolean')) {
+            if (Date.now() - lastMutationAtRef.current < 3000) return;
+
             setSiteData((prev) => {
               const newRemaining = typeof payload.remainingSeconds === 'number'
                 ? payload.remainingSeconds
@@ -419,13 +501,21 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 : (isRunning ? true : Boolean(prev.countdown.hasStarted));
               
               const animateBirth = payload.type === 'START';
+              const nextTargetDate = payload.targetDate || prev.countdown.targetDate;
+              const nextEpoch =
+                typeof payload.targetEpoch === 'number' && payload.targetEpoch > 0
+                  ? payload.targetEpoch
+                  : isRunning
+                  ? prev.countdown.targetEpoch
+                  : undefined;
 
               if (
                 prev.countdown.isRunning === isRunning &&
                 prev.countdown.hasStarted === hasStarted &&
                 !animateBirth &&
                 Math.abs((prev.countdown.remainingSeconds || 0) - (newRemaining || 0)) <= 1 &&
-                prev.countdown.targetEpoch === payload.targetEpoch
+                prev.countdown.targetEpoch === nextEpoch &&
+                prev.countdown.targetDate === nextTargetDate
               ) {
                 return prev;
               }
@@ -437,8 +527,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   hasStarted,
                   animateBirth,
                   remainingSeconds: newRemaining,
-                  targetEpoch: payload.targetEpoch,
-                  ...(payload.targetDate ? { targetDate: payload.targetDate } : {}),
+                  targetEpoch: nextEpoch,
+                  targetDate: nextTargetDate,
                 },
               };
             });
@@ -451,9 +541,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       console.warn('EventSource connection note:', err);
     }
 
-    // Step G: Polling fallback every 2s
+    // Step G: Polling fallback every 5s
     const pollInterval = setInterval(async () => {
       try {
+        if (Date.now() - lastMutationAtRef.current < 6000) return;
         const res = await fetch('/api/countdown/status');
         if (res.ok) {
           const contentType = res.headers.get('content-type') || '';
@@ -465,6 +556,13 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               const hasStarted = typeof status.hasStarted === 'boolean'
                 ? status.hasStarted
                 : (isRunning ? true : Boolean(prev.countdown.hasStarted));
+              const nextTargetDate = status.targetDate || prev.countdown.targetDate;
+              const nextEpoch =
+                typeof status.targetEpoch === 'number' && status.targetEpoch > 0
+                  ? status.targetEpoch
+                  : isRunning
+                  ? prev.countdown.targetEpoch
+                  : undefined;
 
               if (
                 prev.countdown.isRunning === isRunning &&
@@ -472,10 +570,17 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 !prev.countdown.animateBirth
               ) {
                 if (isRunning) {
-                  if (status.targetEpoch && prev.countdown.targetEpoch !== status.targetEpoch) {
+                  if (
+                    (nextEpoch && prev.countdown.targetEpoch !== nextEpoch) ||
+                    nextTargetDate !== prev.countdown.targetDate
+                  ) {
                     return {
                       ...prev,
-                      countdown: { ...prev.countdown, targetEpoch: status.targetEpoch },
+                      countdown: {
+                        ...prev.countdown,
+                        targetEpoch: nextEpoch,
+                        targetDate: nextTargetDate,
+                      },
                     };
                   }
                   return prev;
@@ -486,7 +591,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 if (
                   typeof prev.countdown.remainingSeconds === 'number' &&
                   typeof newRemaining === 'number' &&
-                  Math.abs(prev.countdown.remainingSeconds - newRemaining) < 1
+                  Math.abs(prev.countdown.remainingSeconds - newRemaining) < 1 &&
+                  nextTargetDate === prev.countdown.targetDate
                 ) {
                   return prev;
                 }
@@ -503,7 +609,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   isRunning,
                   hasStarted,
                   remainingSeconds: newRemaining,
-                  targetEpoch: status.targetEpoch,
+                  targetEpoch: nextEpoch,
+                  targetDate: nextTargetDate,
                 },
               };
             });
@@ -539,140 +646,174 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [siteData]);
 
-  // Explicit helper to save content changes to disk without triggering loops
-  const persistToServer = (updatedData: SiteData) => {
-    fetch('/api/site-data/save', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedData),
-    }).catch((err) => {
+  // Explicit helper to save content changes to server without triggering state loops
+  const persistToServer = async (updatedData: SiteData): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/site-data/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedData),
+      });
+      return res.ok;
+    } catch (err) {
       console.warn('Server save background note:', err);
-    });
+      return false;
+    }
   };
 
   const updateCountdown = (newCountdown: Partial<CountdownSettings>) => {
-    setSiteData((prev) => {
-      let targetDate = newCountdown.targetDate !== undefined ? newCountdown.targetDate : prev.countdown.targetDate;
-      let isLive = newCountdown.isLive !== undefined ? newCountdown.isLive : prev.countdown.isLive;
-      let isRunning = newCountdown.isRunning !== undefined ? newCountdown.isRunning : prev.countdown.isRunning;
-      let hasStarted = newCountdown.hasStarted !== undefined ? newCountdown.hasStarted : prev.countdown.hasStarted;
-      let targetEpoch = newCountdown.targetEpoch !== undefined ? newCountdown.targetEpoch : prev.countdown.targetEpoch;
-      let remainingSeconds = newCountdown.remainingSeconds !== undefined ? newCountdown.remainingSeconds : prev.countdown.remainingSeconds;
-      let staticDays = newCountdown.staticDays !== undefined ? newCountdown.staticDays : prev.countdown.staticDays;
-      let staticHours = newCountdown.staticHours !== undefined ? newCountdown.staticHours : prev.countdown.staticHours;
-      let staticMinutes = newCountdown.staticMinutes !== undefined ? newCountdown.staticMinutes : prev.countdown.staticMinutes;
-      let staticSeconds = newCountdown.staticSeconds !== undefined ? newCountdown.staticSeconds : prev.countdown.staticSeconds;
+    const prev = latestSiteDataRef.current;
+    const now = Date.now();
+    lastMutationAtRef.current = now;
 
-      // 1. If targetDate is modified (e.g. from datetime-local input), recalculate all remaining seconds, epoch, and static numbers!
-      if (newCountdown.targetDate !== undefined && newCountdown.targetDate !== '') {
-        const targetMs = new Date(newCountdown.targetDate).getTime();
-        if (!isNaN(targetMs)) {
-          const diffSecs = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
-          targetEpoch = targetMs;
-          remainingSeconds = diffSecs;
-          staticDays = Math.floor(diffSecs / 86400);
-          staticHours = Math.floor((diffSecs % 86400) / 3600);
-          staticMinutes = Math.floor((diffSecs % 3600) / 60);
-          staticSeconds = diffSecs % 60;
-          isRunning = true;
-          hasStarted = true;
-          try {
-            localStorage.setItem('dataxscape_custom_target_date', newCountdown.targetDate);
-          } catch {}
-        }
-      }
-      // 2. If static numbers were directly changed (Days/Hours/Mins/Secs inputs in admin)
-      else if (
-        newCountdown.staticDays !== undefined ||
-        newCountdown.staticHours !== undefined ||
-        newCountdown.staticMinutes !== undefined ||
-        newCountdown.staticSeconds !== undefined
-      ) {
-        const d = newCountdown.staticDays !== undefined ? newCountdown.staticDays : staticDays;
-        const h = newCountdown.staticHours !== undefined ? newCountdown.staticHours : staticHours;
-        const m = newCountdown.staticMinutes !== undefined ? newCountdown.staticMinutes : staticMinutes;
-        const s = newCountdown.staticSeconds !== undefined ? newCountdown.staticSeconds : staticSeconds;
-        const totalSecs = (d * 86400) + (h * 3600) + (m * 60) + s;
-        remainingSeconds = totalSecs;
-        targetEpoch = Date.now() + totalSecs * 1000;
-        targetDate = new Date(targetEpoch).toISOString();
-        staticDays = d;
-        staticHours = h;
-        staticMinutes = m;
-        staticSeconds = s;
+    let targetDate = newCountdown.targetDate !== undefined ? newCountdown.targetDate : prev.countdown.targetDate;
+    const isLive = newCountdown.isLive !== undefined ? newCountdown.isLive : prev.countdown.isLive;
+    let isRunning = newCountdown.isRunning !== undefined ? newCountdown.isRunning : prev.countdown.isRunning;
+    let hasStarted = newCountdown.hasStarted !== undefined ? newCountdown.hasStarted : prev.countdown.hasStarted;
+    let targetEpoch = newCountdown.targetEpoch !== undefined ? newCountdown.targetEpoch : prev.countdown.targetEpoch;
+    let remainingSeconds = newCountdown.remainingSeconds !== undefined ? newCountdown.remainingSeconds : prev.countdown.remainingSeconds;
+    let staticDays = newCountdown.staticDays !== undefined ? newCountdown.staticDays : prev.countdown.staticDays;
+    let staticHours = newCountdown.staticHours !== undefined ? newCountdown.staticHours : prev.countdown.staticHours;
+    let staticMinutes = newCountdown.staticMinutes !== undefined ? newCountdown.staticMinutes : prev.countdown.staticMinutes;
+    let staticSeconds = newCountdown.staticSeconds !== undefined ? newCountdown.staticSeconds : prev.countdown.staticSeconds;
+    let dateModified = false;
+
+    // 1. If targetDate is modified (e.g. from datetime-local input), recalculate all remaining seconds, epoch, and static numbers!
+    if (newCountdown.targetDate !== undefined && newCountdown.targetDate !== '') {
+      const targetMs = new Date(newCountdown.targetDate).getTime();
+      if (!isNaN(targetMs)) {
+        const diffSecs = Math.max(0, Math.ceil((targetMs - now) / 1000));
+        targetEpoch = targetMs;
+        remainingSeconds = diffSecs;
+        staticDays = Math.floor(diffSecs / 86400);
+        staticHours = Math.floor((diffSecs % 86400) / 3600);
+        staticMinutes = Math.floor((diffSecs % 3600) / 60);
+        staticSeconds = diffSecs % 60;
         isRunning = true;
         hasStarted = true;
+        dateModified = true;
+      }
+    }
+    // 2. If static numbers were directly changed (Days/Hours/Mins/Secs inputs in admin)
+    else if (
+      newCountdown.staticDays !== undefined ||
+      newCountdown.staticHours !== undefined ||
+      newCountdown.staticMinutes !== undefined ||
+      newCountdown.staticSeconds !== undefined
+    ) {
+      const d = newCountdown.staticDays !== undefined ? newCountdown.staticDays : staticDays;
+      const h = newCountdown.staticHours !== undefined ? newCountdown.staticHours : staticHours;
+      const m = newCountdown.staticMinutes !== undefined ? newCountdown.staticMinutes : staticMinutes;
+      const s = newCountdown.staticSeconds !== undefined ? newCountdown.staticSeconds : staticSeconds;
+      const totalSecs = d * 86400 + h * 3600 + m * 60 + s;
+      remainingSeconds = totalSecs;
+      targetEpoch = now + totalSecs * 1000;
+      targetDate = new Date(targetEpoch).toISOString();
+      staticDays = d;
+      staticHours = h;
+      staticMinutes = m;
+      staticSeconds = s;
+      isRunning = true;
+      hasStarted = true;
+      dateModified = true;
+    }
+
+    const updatedCountdown: CountdownSettings = {
+      ...prev.countdown,
+      ...newCountdown,
+      targetDate,
+      isLive,
+      isRunning,
+      hasStarted,
+      targetEpoch,
+      remainingSeconds,
+      staticDays,
+      staticHours,
+      staticMinutes,
+      staticSeconds,
+      updatedAt: now,
+    };
+
+    const updated: SiteData = {
+      ...prev,
+      countdown: updatedCountdown,
+    };
+
+    latestSiteDataRef.current = updated;
+    serverUpdatedAtRef.current = now;
+    setSiteData(updated);
+
+    if (dateModified) {
+      try {
+        localStorage.setItem('dataxscape_custom_target_date', targetDate);
+        localStorage.setItem('dataxscape_custom_target_pending_at', String(now));
+      } catch {}
+    }
+
+    const syncPayload: SyncPayload = {
+      type: isRunning ? 'START' : 'STOP',
+      hasStarted: Boolean(hasStarted),
+      isRunning: Boolean(isRunning),
+      remainingSeconds,
+      targetEpoch,
+      targetDate,
+      sentAt: now,
+    };
+
+    countdownSync.publish(syncPayload);
+
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('dataxscape_countdown_sync');
+        bc.postMessage(syncPayload);
+        bc.close();
+      }
+    } catch {}
+
+    persistToServer(updated).then((ok) => {
+      if (ok && dateModified) {
         try {
-          localStorage.setItem('dataxscape_custom_target_date', targetDate);
+          const currentPending = Number(localStorage.getItem('dataxscape_custom_target_pending_at') || '0');
+          if (currentPending <= now) {
+            localStorage.removeItem('dataxscape_custom_target_pending_at');
+          }
         } catch {}
       }
-
-      const updatedCountdown: CountdownSettings = {
-        ...prev.countdown,
-        ...newCountdown,
-        targetDate,
-        isLive,
-        isRunning,
-        hasStarted,
-        targetEpoch,
-        remainingSeconds,
-        staticDays,
-        staticHours,
-        staticMinutes,
-        staticSeconds,
-      };
-
-      const updated = {
-        ...prev,
-        countdown: updatedCountdown,
-      };
-
-      // Broadcast changes across cloud MQTT so mobile remotes and stage displays update instantly
-      const syncPayload: SyncPayload = {
-        type: isRunning ? 'START' : 'STOP',
-        hasStarted: Boolean(hasStarted),
-        isRunning: Boolean(isRunning),
-        remainingSeconds,
-        targetEpoch,
-        targetDate,
-        sentAt: Date.now(),
-      };
-
-      countdownSync.publish(syncPayload);
-
-      try {
-        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-          const bc = new BroadcastChannel('dataxscape_countdown_sync');
-          bc.postMessage(syncPayload);
-          bc.close();
-        }
-      } catch {}
-
-      persistToServer(updated);
-      return updated;
     });
   };
 
   // Remote trigger: Start countdown
   const startCountdown = async () => {
-    let startFrom = siteData.countdown.remainingSeconds;
-    if (siteData.countdown.targetDate) {
-      const targetMs = new Date(siteData.countdown.targetDate).getTime();
-      if (!isNaN(targetMs) && targetMs > Date.now()) {
-        startFrom = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
+    const cd = latestSiteDataRef.current.countdown;
+    const now = Date.now();
+    lastMutationAtRef.current = now;
+
+    let startFrom = cd.remainingSeconds;
+    let targetEpoch = 0;
+
+    if (cd.targetDate && cd.isLive !== false) {
+      const targetMs = new Date(cd.targetDate).getTime();
+      if (!isNaN(targetMs)) {
+        targetEpoch = targetMs;
+        startFrom = Math.max(0, Math.ceil((targetMs - now) / 1000));
       }
     }
-    if (typeof startFrom !== 'number' || startFrom <= 0) {
-      startFrom =
-        (siteData.countdown.staticDays || 0) * 86400 +
-        (siteData.countdown.staticHours || 0) * 3600 +
-        (siteData.countdown.staticMinutes || 0) * 60 +
-        (siteData.countdown.staticSeconds || 0);
+
+    if (!targetEpoch) {
+      if (typeof startFrom !== 'number' || startFrom <= 0) {
+        startFrom =
+          (cd.staticDays || 0) * 86400 +
+          (cd.staticHours || 0) * 3600 +
+          (cd.staticMinutes || 0) * 60 +
+          (cd.staticSeconds || 0);
+      }
+      if (startFrom <= 0) {
+        startFrom = 53 * 86400;
+      }
+      targetEpoch = now + startFrom * 1000;
     }
-    if (startFrom <= 0) {
-      startFrom = 53 * 86400;
-    }
-    const targetEpoch = Date.now() + startFrom * 1000;
+
+    const activeTargetDate = cd.targetDate;
 
     // 1. Local state update
     setSiteData((prev) => ({
@@ -684,6 +825,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         animateBirth: true,
         remainingSeconds: startFrom,
         targetEpoch,
+        targetDate: activeTargetDate,
+        updatedAt: now,
       },
     }));
 
@@ -694,8 +837,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       animateBirth: true,
       remainingSeconds: startFrom,
       targetEpoch,
-      targetDate: siteData.countdown.targetDate,
-      sentAt: Date.now(),
+      targetDate: activeTargetDate,
+      sentAt: now,
     };
 
     // 2. Publish to cloud MQTT sync
@@ -715,7 +858,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const res = await fetch('/api/countdown/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ remainingSeconds: startFrom, targetEpoch, targetDate: siteData.countdown.targetDate }),
+        body: JSON.stringify({ remainingSeconds: startFrom, targetEpoch, targetDate: activeTargetDate }),
       });
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
@@ -730,7 +873,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 hasStarted: true,
                 animateBirth: true,
                 remainingSeconds: data.remainingSeconds,
-                targetEpoch: data.targetEpoch || targetEpoch,
+                targetEpoch:
+                  typeof data.targetEpoch === 'number' && data.targetEpoch > 0
+                    ? data.targetEpoch
+                    : targetEpoch,
+                targetDate: data.targetDate || prev.countdown.targetDate,
               },
             }));
           }
@@ -756,15 +903,18 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Remote trigger: Stop/Pause countdown
   const stopCountdown = async (currentSecondsRemaining?: number) => {
+    const cd = latestSiteDataRef.current.countdown;
+    lastMutationAtRef.current = Date.now();
+
     let remainingSecs = typeof currentSecondsRemaining === 'number'
       ? currentSecondsRemaining
-      : siteData.countdown.remainingSeconds;
+      : cd.remainingSeconds;
 
     if (typeof remainingSecs !== 'number' || remainingSecs <= 0) {
-      if (siteData.countdown.targetEpoch) {
-        remainingSecs = Math.max(0, Math.ceil((siteData.countdown.targetEpoch - Date.now()) / 1000));
-      } else if (siteData.countdown.targetDate) {
-        const targetMs = new Date(siteData.countdown.targetDate).getTime();
+      if (cd.targetEpoch) {
+        remainingSecs = Math.max(0, Math.ceil((cd.targetEpoch - Date.now()) / 1000));
+      } else if (cd.targetDate) {
+        const targetMs = new Date(cd.targetDate).getTime();
         if (!isNaN(targetMs)) {
           remainingSecs = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
         }
@@ -773,10 +923,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (typeof remainingSecs !== 'number' || remainingSecs <= 0) {
       remainingSecs =
-        (siteData.countdown.staticDays || 0) * 86400 +
-        (siteData.countdown.staticHours || 0) * 3600 +
-        (siteData.countdown.staticMinutes || 0) * 60 +
-        (siteData.countdown.staticSeconds || 0);
+        (cd.staticDays || 0) * 86400 +
+        (cd.staticHours || 0) * 3600 +
+        (cd.staticMinutes || 0) * 60 +
+        (cd.staticSeconds || 0);
     }
 
     const d = Math.floor(remainingSecs / 86400);
@@ -807,7 +957,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       isRunning: false,
       animateBirth: false,
       remainingSeconds: remainingSecs,
-      targetDate: siteData.countdown.targetDate,
+      targetDate: cd.targetDate,
       sentAt: Date.now(),
     };
 

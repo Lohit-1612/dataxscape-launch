@@ -16,6 +16,10 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Invalid site data payload' });
     }
 
+    if (isPlainObject(body.countdown) && !body.countdown.updatedAt) {
+      body.countdown.updatedAt = Date.now();
+    }
+
     const saved = await saveSiteDataToDb(body);
     if (!saved) {
       return res.status(500).json({ error: 'MONGODB_URI is not configured' });

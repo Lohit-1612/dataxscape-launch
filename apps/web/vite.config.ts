@@ -11,6 +11,7 @@ function backendApiPlugin(): Plugin {
   let authoritativeHasStarted = false;
   let authoritativeRemainingSeconds = 41 * 86400 + 21 * 3600 + 20 * 60 + 47;
   let authoritativeTargetEpoch = 0;
+  let authoritativeTargetDate = '';
 
   function readSiteData(): any {
     try {
@@ -60,7 +61,14 @@ function backendApiPlugin(): Plugin {
     if (initData?.countdown) {
       authoritativeIsRunning = Boolean(initData.countdown.isRunning);
       authoritativeHasStarted = Boolean(initData.countdown.hasStarted);
-      if (typeof initData.countdown.targetEpoch === 'number' && initData.countdown.targetEpoch > Date.now()) {
+      if (typeof initData.countdown.targetDate === 'string' && initData.countdown.targetDate) {
+        authoritativeTargetDate = initData.countdown.targetDate;
+      }
+      const parsedDateEpoch = authoritativeTargetDate ? new Date(authoritativeTargetDate).getTime() : NaN;
+      if (!isNaN(parsedDateEpoch) && initData.countdown.isLive !== false) {
+        authoritativeTargetEpoch = parsedDateEpoch;
+        authoritativeRemainingSeconds = Math.max(0, Math.ceil((authoritativeTargetEpoch - Date.now()) / 1000));
+      } else if (typeof initData.countdown.targetEpoch === 'number' && initData.countdown.targetEpoch > Date.now()) {
         authoritativeTargetEpoch = initData.countdown.targetEpoch;
         authoritativeRemainingSeconds = Math.max(0, Math.ceil((authoritativeTargetEpoch - Date.now()) / 1000));
       } else if (typeof initData.countdown.remainingSeconds === 'number' && initData.countdown.remainingSeconds > 0) {
@@ -109,6 +117,7 @@ function backendApiPlugin(): Plugin {
               hasStarted: authoritativeHasStarted,
               remainingSeconds: currentSecs,
               targetEpoch: authoritativeTargetEpoch,
+              ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
               serverTime: Date.now(),
             })}\n\n`
           );
@@ -118,46 +127,90 @@ function backendApiPlugin(): Plugin {
         }
 
         if (req.url === '/api/countdown/start' && req.method === 'POST') {
-          let startFrom = getCurrentRemainingSeconds();
-          if (startFrom <= 0) {
-            startFrom = 41 * 86400 + 21 * 3600 + 20 * 60 + 47;
-          }
-          authoritativeHasStarted = true;
-          authoritativeRemainingSeconds = startFrom;
-          authoritativeTargetEpoch = Date.now() + startFrom * 1000;
-          authoritativeIsRunning = true;
+          let body = '';
+          req.on('data', (chunk) => (body += chunk));
+          req.on('end', () => {
+            let parsedBody: any = {};
+            try {
+              if (body) parsedBody = JSON.parse(body);
+            } catch {}
 
-          const currentData = readSiteData() || {};
-          if (!currentData.countdown) currentData.countdown = {};
-          currentData.countdown.isRunning = true;
-          currentData.countdown.hasStarted = true;
-          currentData.countdown.remainingSeconds = startFrom;
-          currentData.countdown.targetEpoch = authoritativeTargetEpoch;
-          writeSiteData(currentData);
+            let startFrom = getCurrentRemainingSeconds();
+            let targetEpoch = 0;
 
-          broadcastCountdown({
-            type: 'START',
-            isRunning: true,
-            hasStarted: true,
-            animateBirth: true,
-            remainingSeconds: startFrom,
-            targetEpoch: authoritativeTargetEpoch,
-            serverTime: Date.now(),
-          });
+            if (typeof parsedBody?.targetDate === 'string' && parsedBody.targetDate) {
+              authoritativeTargetDate = parsedBody.targetDate;
+              const t = new Date(parsedBody.targetDate).getTime();
+              if (!isNaN(t)) {
+                targetEpoch = t;
+                startFrom = Math.max(0, Math.ceil((t - Date.now()) / 1000));
+              }
+            }
+            if (!targetEpoch && typeof parsedBody?.targetEpoch === 'number' && parsedBody.targetEpoch > 0) {
+              targetEpoch = parsedBody.targetEpoch;
+              startFrom = Math.max(0, Math.ceil((targetEpoch - Date.now()) / 1000));
+            }
+            if (!targetEpoch && typeof parsedBody?.remainingSeconds === 'number' && parsedBody.remainingSeconds >= 0) {
+              startFrom = Math.round(parsedBody.remainingSeconds);
+              targetEpoch = Date.now() + startFrom * 1000;
+            }
+            if (!targetEpoch) {
+              if (startFrom <= 0) {
+                startFrom = 41 * 86400 + 21 * 3600 + 20 * 60 + 47;
+              }
+              targetEpoch = Date.now() + startFrom * 1000;
+            }
 
-          res.setHeader('Content-Type', 'application/json');
-          res.setHeader('Access-Control-Allow-Origin', '*');
-          res.end(
-            JSON.stringify({
-              success: true,
+            authoritativeHasStarted = true;
+            authoritativeRemainingSeconds = startFrom;
+            authoritativeTargetEpoch = targetEpoch;
+            authoritativeIsRunning = true;
+
+            const currentData = readSiteData() || {};
+            if (!currentData.countdown) currentData.countdown = {};
+            currentData.countdown.isRunning = true;
+            currentData.countdown.hasStarted = true;
+            currentData.countdown.remainingSeconds = startFrom;
+            currentData.countdown.targetEpoch = authoritativeTargetEpoch;
+            if (authoritativeTargetDate) {
+              currentData.countdown.targetDate = authoritativeTargetDate;
+            }
+            currentData.countdown.updatedAt = Date.now();
+            writeSiteData(currentData);
+
+            const env = loadEnv('development', process.cwd(), '');
+            if (resolveMongoUri(env)) {
+              saveSiteDataToDb(currentData, env).catch((err) => {
+                console.warn('MongoDB startCountdown sync note:', err);
+              });
+            }
+
+            broadcastCountdown({
+              type: 'START',
               isRunning: true,
               hasStarted: true,
               animateBirth: true,
               remainingSeconds: startFrom,
               targetEpoch: authoritativeTargetEpoch,
+              ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
               serverTime: Date.now(),
-            })
-          );
+            });
+
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.end(
+              JSON.stringify({
+                success: true,
+                isRunning: true,
+                hasStarted: true,
+                animateBirth: true,
+                remainingSeconds: startFrom,
+                targetEpoch: authoritativeTargetEpoch,
+                ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
+                serverTime: Date.now(),
+              })
+            );
+          });
           return;
         }
 
@@ -254,12 +307,14 @@ function backendApiPlugin(): Plugin {
               hasStarted: authoritativeHasStarted,
               remainingSeconds: currentSecs,
               targetEpoch: authoritativeTargetEpoch,
+              ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
               serverTime: Date.now(),
               countdown: {
                 isRunning: authoritativeIsRunning,
                 hasStarted: authoritativeHasStarted,
                 remainingSeconds: currentSecs,
                 targetEpoch: authoritativeTargetEpoch,
+                ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
               },
             })
           );
@@ -270,17 +325,20 @@ function backendApiPlugin(): Plugin {
           (async () => {
             try {
               const env = loadEnv('development', process.cwd(), '');
+              const localData = readSiteData();
               if (resolveMongoUri(env)) {
                 const dbData = await getSiteDataFromDb(env);
                 if (dbData) {
+                  const dbUpdatedAt = Number(dbData?.countdown?.updatedAt || 0);
+                  const localUpdatedAt = Number(localData?.countdown?.updatedAt || 0);
+                  const chosen = localUpdatedAt > dbUpdatedAt && localData ? localData : dbData;
                   res.setHeader('Content-Type', 'application/json');
                   res.setHeader('Cache-Control', 'no-store');
-                  res.end(JSON.stringify(dbData));
+                  res.end(JSON.stringify(chosen));
                   return;
                 }
               }
 
-              const localData = readSiteData();
               if (localData) {
                 if (resolveMongoUri(env)) {
                   saveSiteDataToDb(localData, env).catch((err) => {
@@ -319,6 +377,7 @@ function backendApiPlugin(): Plugin {
               const parsed = JSON.parse(body);
               if (parsed && parsed.countdown) {
                 if (parsed.countdown.targetDate) {
+                  authoritativeTargetDate = parsed.countdown.targetDate;
                   const targetMs = new Date(parsed.countdown.targetDate).getTime();
                   if (!isNaN(targetMs)) {
                     const diffSecs = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
@@ -339,6 +398,9 @@ function backendApiPlugin(): Plugin {
                 }
                 if (typeof parsed.countdown.isRunning === 'boolean') {
                   authoritativeIsRunning = parsed.countdown.isRunning;
+                }
+                if (!parsed.countdown.updatedAt) {
+                  parsed.countdown.updatedAt = Date.now();
                 }
               }
               fs.writeFileSync(filePath, JSON.stringify(parsed, null, 2), 'utf8');

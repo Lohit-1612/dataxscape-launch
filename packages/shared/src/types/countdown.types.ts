@@ -13,6 +13,7 @@ export interface CountdownSettings {
   headline: string;
   communityUrl?: string;
   registrationUrl?: string;
+  updatedAt?: number;
 }
 
 export type SyncEventType = 'START' | 'STOP' | 'REARM' | 'INIT' | 'HEARTBEAT';
