@@ -1,0 +1,17 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/api/save-site-data",
+      "destination": "/api/site-data/save"
+    },
+    {
+      "source": "/api/upload-photo",
+      "destination": "/api/uploads/photo"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

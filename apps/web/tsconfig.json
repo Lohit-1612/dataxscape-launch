@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@dataxscape/shared": ["../../packages/shared/src/index.ts"],
+      "@dataxscape/shared/*": ["../../packages/shared/src/*"],
+      "@dataxscape/ui": ["../../packages/ui/src/index.ts"],
+      "@dataxscape/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src"]
+}

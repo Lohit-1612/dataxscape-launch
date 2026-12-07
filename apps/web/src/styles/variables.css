@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark;
+  --ns-muted: #0284c7;
+  --foreground: #00d2ff;
+  --border: rgba(0, 210, 255, 0.25);
+  --accent: rgba(56, 189, 248, 0.15);
+}
+
+.dark {
+  --ns-muted: #38bdf8;
+  --foreground: #00d2ff;
+}

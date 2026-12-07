@@ -1,0 +1,42 @@
+{
+  "name": "@dataxscape/web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node -e \"try { const fs=require('fs'); const p=require.resolve('rollup/dist/native.js'); if(fs.existsSync(p)){ let c=fs.readFileSync(p,'utf8'); if(!c.includes('@rollup/wasm-node')){ c=c.replace('const nativeModule = requireWithFriendlyError(','let nativeModule; try { nativeModule = requireWithFriendlyError(').replace(');\\n\\nconst { parse', '); } catch(e) { nativeModule = require(\\'@rollup/wasm-node/dist/native.js\\'); }\\n\\nconst { parse'); fs.writeFileSync(p,c); } } } catch(e){}\" && tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dataxscape/shared": "*",
+    "@dataxscape/ui": "*",
+    "@lottiefiles/dotlottie-react": "^0.22.3",
+    "@rollup/wasm-node": "^4.68.8",
+    "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.43.0",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.16.0",
+    "mongodb": "^7.9.1",
+    "motion": "^14.14.0",
+    "mqtt": "^5.16.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.0.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.7"
+  }
+}

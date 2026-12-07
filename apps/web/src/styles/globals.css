@@ -1,0 +1,104 @@
+@import './variables.css';
+@import './typography.css';
+@import './animations.css';
+@import './responsive.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  body {
+    background-color: #020617;
+    color: #ffffff;
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Hide all scrollbars while preserving full smooth scrolling */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+}
+
+/* Spline 3D Web Component Styling - Pure Transparent Sphere */
+spline-viewer {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  mix-blend-mode: screen !important;
+}
+
+spline-viewer::part(logo) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+/* 3D Reflection Utility */
+.reflect-below {
+  -webkit-box-reflect: below 8px linear-gradient(to bottom, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Animated Shimmer / Sheen Button Effect (Electric Blue Theme) */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #00d2ff 0%, #2563eb 100%);
+  box-shadow: 0 0 25px rgba(0, 210, 255, 0.4);
+  transition: all 0.25s ease;
+}
+
+.btn-shimmer:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 35px rgba(0, 210, 255, 0.65);
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: rotate(25deg);
+  animation: shimmerSweep 3.2s infinite;
+}
+
+/* GPU Hardware Layer Acceleration for Ultra-Smooth 60fps */
+.gpu-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}

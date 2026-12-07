@@ -1,14 +1,27 @@
 {
-  "name": "dataxscape-2k26",
+  "name": "dataxscape-launch",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "node -e \"try { const fs=require('fs'); const p='node_modules/rollup/dist/native.js'; if(fs.existsSync(p)){ let c=fs.readFileSync(p,'utf8'); if(!c.includes('@rollup/wasm-node')){ c=c.replace('const nativeModule = requireWithFriendlyError(','let nativeModule; try { nativeModule = requireWithFriendlyError(').replace(');\\n\\nconst { parse', '); } catch(e) { nativeModule = require(\\'@rollup/wasm-node/dist/native.js\\'); }\\n\\nconst { parse'); fs.writeFileSync(p,c); } } } catch(e){}\" && tsc && vite build",
-    "preview": "vite preview"
+    "dev": "npm run dev --workspace=@dataxscape/web",
+    "dev:admin": "npm run dev --workspace=@dataxscape/admin",
+    "build": "node scripts/build.mjs",
+    "build:web": "npm run build --workspace=@dataxscape/web",
+    "preview": "npm run preview --workspace=@dataxscape/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "clean": "node scripts/clean.mjs",
+    "validate": "node scripts/validate.mjs",
+    "check-env": "node scripts/check-env.mjs"
   },
   "dependencies": {
+    "@lottiefiles/dotlottie-react": "^0.22.3",
     "@rollup/wasm-node": "^4.68.8",
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
@@ -20,12 +33,14 @@
     "mqtt": "^5.16.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^3.0.2"
+    "tailwind-merge": "^3.0.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",

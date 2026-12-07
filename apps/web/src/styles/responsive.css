@@ -1,0 +1,8 @@
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-spin,
+  .animate-orbit-counter,
+  .animate-sponsor-marquee,
+  .animate-rec-blink {
+    animation: none !important;
+  }
+}
