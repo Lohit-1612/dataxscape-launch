@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
-import { useSiteData, resolveRegistrationUrl } from '@/app/providers/SiteDataProvider';
+import { useSiteData } from '@/app/providers/SiteDataProvider';
 import { VaporCountdown } from '@/components/atoms/CountdownDigit';
-import { Sparkles, ExternalLink, Calendar, Clock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Calendar, Clock } from 'lucide-react';
 
 export const CountdownTimer: React.FC = () => {
   const { siteData, clearBirthAnimation } = useSiteData();
@@ -51,8 +50,6 @@ export const CountdownTimer: React.FC = () => {
       return { eventDateStr: 'JAN 21, 2027', eventTimeStr: '09:00 AM' };
     }
   }, [targetDateForVapor]);
-
-  const registrationUrl = resolveRegistrationUrl(countdown.registrationUrl || siteData.registrationUrl);
 
   return (
     <div
@@ -104,35 +101,6 @@ export const CountdownTimer: React.FC = () => {
           className="text-[#38e8ff] font-display"
         />
       </div>
-
-      {/* Action Links: Our Community & Registration (Revealed when timer is on) */}
-      {!isDormant && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{
-            opacity: animateBirth ? 0 : 1,
-            y: animateBirth ? 16 : 0,
-          }}
-          transition={{
-            duration: 0.65,
-            delay: animateBirth ? 0 : 0.2,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="relative z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-4 sm:mt-8 px-4 sm:px-3 pointer-events-auto w-full"
-        >
-          {/* Registration Button */}
-          <a
-            href={registrationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-[280px] sm:w-auto sm:max-w-none px-6 sm:px-8 py-3 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-black bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:via-sky-300 hover:to-blue-400 transition-transform duration-300 shadow-[0_0_25px_rgba(0,210,255,0.45)] hover:shadow-[0_0_40px_rgba(0,210,255,0.8)] hover:scale-105 active:scale-95 whitespace-nowrap cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 text-black group-hover:rotate-12 transition-transform" />
-            <span>Registration</span>
-            <ExternalLink className="w-3.5 h-3.5 text-black/80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </a>
-        </motion.div>
-      )}
     </div>
   );
 };
