@@ -11,10 +11,14 @@ const AdminPortal = lazy(() =>
 const MobileRemote = lazy(() =>
   import('@/pages/mobile-remote').then((m) => ({ default: m.MobileRemote }))
 );
+const TimerPage = lazy(() =>
+  import('@/pages/timer').then((m) => ({ default: m.TimerPage }))
+);
 
 function resolveCurrentRoute(): AppRoute {
-  const p = window.location.pathname;
+  const p = window.location.pathname.replace(/\/+$/, '') || '/';
   const h = window.location.hash;
+  if (p === '/timer' || h === '#timer') return 'timer';
   if (p === '/remote' || h === '#remote') return 'remote';
   if (p === '/admin' || h === '#admin') return 'admin';
   return 'site';
@@ -53,6 +57,14 @@ export const AppRouter: React.FC = () => {
     }
     setCurrentRoute('site');
   };
+
+  if (currentRoute === 'timer') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
+        <TimerPage onBackToSite={handleBackToSite} />
+      </Suspense>
+    );
+  }
 
   if (currentRoute === 'remote') {
     return (

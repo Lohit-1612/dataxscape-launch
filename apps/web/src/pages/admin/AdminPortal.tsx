@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { useSiteData, GalleryPhoto, SponsorItem, DEFAULT_SPONSORS, DEFAULT_REGISTRATION_URL, resolveRegistrationUrl } from '@/app/providers/SiteDataProvider';
 import { TEAM_MEMBERS, TeamMember } from '@/features/team';
 import { normalizeImageUrl } from '@/utils/cn';
+import { LaunchSequenceOverlays } from '@/pages/timer/LaunchSequenceOverlays';
+import { useLaunchSequence } from '@/pages/timer/useLaunchSequence';
 import { Users, Camera, X } from 'lucide-react';
 import {
   Lock,
@@ -78,6 +80,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   // Success toast notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const {
+    launchPhase,
+    activeLayerIdx,
+    progressPct,
+    shatterRect,
+    reveal2k27Duration,
+    isAnimating,
+    triggerLaunchSequence,
+  } = useLaunchSequence();
 
   const {
     siteData,
@@ -446,6 +457,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   // Authenticated Admin Dashboard
   return (
     <div className="min-h-screen bg-[#070707] text-white p-4 sm:p-8 font-sans">
+      <LaunchSequenceOverlays
+        launchPhase={launchPhase}
+        activeLayerIdx={activeLayerIdx}
+        progressPct={progressPct}
+        shatterRect={shatterRect}
+        reveal2k27Duration={reveal2k27Duration}
+      />
       <div className="max-w-6xl mx-auto">
         {/* Toast Alert */}
         {toastMessage && (
@@ -609,11 +627,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     type="button"
                     onClick={async () => {
                       await startCountdown();
-                      showToast('▶ Stage Countdown STARTED on screen!');
+                      triggerLaunchSequence({
+                        onComplete: () => {
+                          showToast('▶ Stage Countdown STARTED on screen!');
+                        },
+                      });
                     }}
-                    disabled={isRunning}
+                    disabled={isRunning || isAnimating}
                     className={`py-4 px-6 rounded-xl font-extrabold text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-3 transition-all ${
-                      isRunning
+                      isRunning || isAnimating
                         ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/5 opacity-50'
                         : 'bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 text-black shadow-[0_0_30px_rgba(0,210,255,0.5)] active:scale-95 cursor-pointer border border-cyan-300'
                     }`}
