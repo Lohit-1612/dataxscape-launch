@@ -3,6 +3,12 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ShieldCheck, X, CheckCircle2 } from 'lucide-react';
 import { useSiteData, DEFAULT_SPONSORS, SponsorItem } from '@/app/providers/SiteDataProvider';
+import {
+  GLASS_CARD_PILL_CLASS,
+  GLASS_CARD_SURFACE_CLASS,
+  GLASS_CARD_UNDERLINE_CLASS,
+  GlassCardChrome,
+} from '@/components/atoms/GlassCardFrame';
 
 // Ultra-sharp brand vector emblem component
 const SponsorEmblem: React.FC<{ item: SponsorItem; size?: 'sm' | 'md' | 'lg' | 'xl' }> = ({
@@ -248,38 +254,44 @@ export const Sponsors: React.FC = () => {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.55, delay: (idx % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={prefersReducedMotion ? undefined : { y: -7, scale: 1.02, transition: { duration: 0.25 } }}
+              whileHover={prefersReducedMotion ? undefined : { y: -6, scale: 1.015, transition: { duration: 0.25 } }}
               onClick={() => setSelectedPartner(item)}
-              className="group relative w-full min-[480px]:w-[calc(50%-0.5rem)] sm:w-[260px] flex flex-col items-center bg-[#0c182c]/95 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-7 shadow-[0_10px_25px_rgba(0,0,0,0.7)] hover:shadow-[0_15px_35px_rgba(0,210,255,0.2)] transition-colors duration-300 text-center overflow-hidden cursor-pointer"
+              className={`group w-full min-[480px]:w-[calc(50%-0.5rem)] sm:w-[270px] flex flex-col items-center p-6 sm:p-7 text-center cursor-pointer ${GLASS_CARD_SURFACE_CLASS}`}
             >
-              {/* Ambient Hover Glow */}
-              <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/0 via-cyan-500/0 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+              <GlassCardChrome variant="compact" />
 
-              {/* Tier / Tag Pill */}
-              {(item.tag || item.year) && (
-                <span className="mb-4 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase border bg-cyan-500/15 border-cyan-400/40 text-cyan-300">
-                  {item.tag || item.year}
-                </span>
-              )}
+              <div className="relative z-10 flex flex-col items-center w-full flex-1">
+                {/* Tier / Tag Pill */}
+                {(item.tag || item.year) && (
+                  <span className={`mb-5 ${GLASS_CARD_PILL_CLASS}`}>
+                    {item.tag || item.year}
+                  </span>
+                )}
 
-              {/* Sponsor Logo inside Sleek Rounded Frame (fits square & wide logos cleanly) */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-[2px] bg-gradient-to-tr from-cyan-500/75 via-sky-300/65 to-blue-600/75 shadow-[0_0_22px_rgba(0,210,255,0.35)] group-hover:shadow-[0_0_32px_rgba(0,210,255,0.65)] group-hover:scale-105 transition-transform duration-300 mb-4">
-                <div className="w-full h-full rounded-[14px] bg-[#061122] p-3 flex items-center justify-center overflow-hidden">
-                  <SponsorEmblem item={item} size="lg" />
+                {/* Illuminated Sponsor Logo Frame (preserves original uploaded logo untouched) */}
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[18px] p-[1.5px] bg-gradient-to-br from-[#8BE9FF] via-[#267BFF] to-[#7045FF]/85 shadow-[0_0_26px_rgba(0,217,255,0.34),0_0_46px_rgba(38,123,255,0.2)] group-hover:shadow-[0_0_36px_rgba(0,217,255,0.58),0_0_54px_rgba(112,69,255,0.28)] group-hover:scale-105 transition-all duration-300 mb-5">
+                  <div className="w-full h-full rounded-[16.5px] bg-[#060E20] p-2.5 flex items-center justify-center overflow-hidden shadow-[inset_0_0_16px_rgba(0,217,255,0.12)]">
+                    <SponsorEmblem item={item} size="lg" />
+                  </div>
+                </div>
+
+                {/* Sponsor Name */}
+                <h3 className="text-lg sm:text-xl font-bold text-[#00D9FF] group-hover:text-[#67E8FF] transition-colors mb-1 leading-snug tracking-tight">
+                  {item.title}
+                </h3>
+
+                {/* Optional Subtitle */}
+                {item.artist && (
+                  <p className="text-xs sm:text-sm text-white/75 font-medium line-clamp-2">
+                    {item.artist}
+                  </p>
+                )}
+
+                {/* Subtle Bottom Luminous Indicator */}
+                <div className="mt-auto pt-3 flex justify-center">
+                  <span className={GLASS_CARD_UNDERLINE_CLASS} />
                 </div>
               </div>
-
-              {/* Sponsor Name */}
-              <h3 className="text-base sm:text-lg font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors mb-1 leading-snug">
-                {item.title}
-              </h3>
-
-              {/* Optional Subtitle */}
-              {item.artist && (
-                <p className="text-xs sm:text-sm text-white/75 font-medium line-clamp-2">
-                  {item.artist}
-                </p>
-              )}
             </motion.div>
           ))}
         </div>

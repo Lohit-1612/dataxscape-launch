@@ -54,6 +54,8 @@ const PrizeLottiePlayer: React.FC<PrizeLottiePlayerProps> = ({
       src={src}
       loop
       autoplay
+      backgroundColor="transparent"
+      layout={{ fit: 'contain', align: [0.5, 0.5] }}
       dotLottieRefCallback={setDotLottie}
       renderConfig={{ autoResize: true }}
       className="w-full h-full"

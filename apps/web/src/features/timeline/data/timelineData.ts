@@ -6,7 +6,7 @@ export type { VerticalTimelinePhase };
 export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
   {
     id: 'phase-1',
-    when: 'Nov 30 – Dec 14',
+    when: 'Nov 30 – Dec 20',
     title: 'Registration',
     summary: 'Form a squad of 3 to 4 innovators and register your team on the official portal.',
     icon: UserCheck,
@@ -18,7 +18,7 @@ export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
   },
   {
     id: 'phase-2',
-    when: 'Dec 15',
+    when: 'Dec 22',
     title: 'Prelims Round',
     summary: 'Preliminary screening and idea evaluation by academic & industry mentors.',
     icon: Globe,
@@ -30,19 +30,19 @@ export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
   },
   {
     id: 'phase-3',
-    when: 'Dec 18',
+    when: 'Dec 25',
     title: 'Shortlisted Teams',
     summary: 'Official finalist squads are announced along with confirmed tracks and briefing kits.',
     icon: FileText,
     schedule: [
-      { time: 'Dec 18', label: 'Shortlisted finalist teams announced' },
-      { time: 'Dec 19', label: 'Orientation & rules briefing kit released' },
-      { time: 'Dec 22', label: 'Finalist RSVP & campus pass confirmation' },
+      { time: 'Dec 25', label: 'Shortlisted finalist teams announced' },
+      { time: 'Dec 26', label: 'Orientation & rules briefing kit released' },
+      { time: 'Dec 27', label: 'Finalist RSVP & campus pass confirmation' },
     ],
   },
   {
     id: 'phase-4',
-    when: 'Jan 19, 2027 · 9:00 AM',
+    when: 'Jan 23, 2027 · 9:00 AM',
     title: '24-Hour Kick-off',
     summary: 'The clock starts at Panimalar Engineering College. Build, test, and ship before it stops.',
     icon: Code,
@@ -55,7 +55,7 @@ export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
   },
   {
     id: 'phase-5',
-    when: 'Jan 20, 2027 · 5:00 PM',
+    when: 'Jan 24, 2027 · 5:00 PM',
     title: 'Grand Finale',
     summary: 'Live demos before industry judges and the awards ceremony for the ₹1,50,000+ prize pool.',
     icon: Trophy,

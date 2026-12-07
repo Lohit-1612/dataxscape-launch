@@ -1,6 +1,47 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, Calendar } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
+import {
+  GLASS_CARD_PILL_CLASS,
+  GLASS_CARD_SURFACE_CLASS,
+  GlassCardChrome,
+  HolographicStageIcon,
+  resolveStageKind,
+} from "@/components/atoms/GlassCardFrame";
+
+function renderAccentedTitle(title: string) {
+  const parts = title.trim().split(/\s+/);
+  if (parts.length <= 1) {
+    return (
+      <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#DFF9FF] to-[#00D9FF] drop-shadow-[0_0_18px_rgba(0,217,255,0.22)]">
+        {title}
+      </span>
+    );
+  }
+  const lastWord = parts.pop();
+  return (
+    <>
+      <span className="text-white">{parts.join(" ")} </span>
+      <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8BE9FF] via-[#00D9FF] to-[#267BFF]">
+        {lastWord}
+      </span>
+    </>
+  );
+}
+
+function renderHighlightedSummary(summary: string) {
+  const segments = summary.split(/(₹[\d,]+\+?)/g);
+  return segments.map((part, idx) =>
+    /^₹[\d,]+\+?$/.test(part) ? (
+      <strong key={idx} className="font-bold text-[#00D9FF]">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
 
 export interface VerticalTimelineScheduleItem {
   time: string;
@@ -110,7 +151,7 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
   return (
     <div
       className={cn(
-        "relative max-w-[980px] mx-auto pt-4 sm:pt-6 pb-8 px-2 sm:px-4 md:px-5",
+        "relative max-w-[1160px] mx-auto pt-4 sm:pt-6 pb-8 px-2 sm:px-4 md:px-5",
         className
       )}
     >
@@ -130,15 +171,15 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
           className="absolute left-[21px] sm:left-[29px] md:left-1/2 top-[22px] sm:top-[30px] w-[2px] md:-translate-x-1/2 rounded-full pointer-events-none"
           style={{
             height: `${fillHeight}px`,
-            background: "linear-gradient(#22d3ee, #3b82f6 60%, #ec1c7a)",
-            boxShadow: "0 0 14px #22d3ee",
+            background: "linear-gradient(#00D9FF, #267BFF 62%, #7045FF)",
+            boxShadow: "0 0 14px #00D9FF",
           }}
         >
           <span
             className="absolute left-1/2 -bottom-[6px] w-3 h-3 rounded-full -translate-x-1/2 bg-white"
             style={{
               boxShadow:
-                "0 0 0 4px rgba(34,211,238,0.25), 0 0 22px 6px #22d3ee",
+                "0 0 0 4px rgba(0,217,255,0.28), 0 0 22px 6px #00D9FF",
             }}
           />
         </div>
@@ -166,13 +207,13 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
                 className={cn(
                   "col-start-1 md:col-start-2 row-start-1 justify-self-start md:justify-self-center",
                   "w-[44px] h-[44px] sm:w-[60px] sm:h-[60px] rounded-full grid place-items-center relative z-[2] transition-all duration-400",
-                  "bg-[#07122e] border-[1.5px] border-[rgba(34,211,238,0.45)] text-[#22d3ee]",
+                  "bg-[#07142B] border-[1.5px] border-[#267BFF]/55 text-[#00D9FF]",
                   isOn &&
                     !item.isFinale &&
-                    "border-[#22d3ee] bg-[#0a1c42] shadow-[0_0_0_6px_rgba(34,211,238,0.1),0_0_28px_rgba(34,211,238,0.55)]",
+                    "border-[#00D9FF] bg-[#0B1933] shadow-[0_0_0_6px_rgba(0,217,255,0.12),0_0_28px_rgba(0,217,255,0.55)]",
                   isOn &&
                     item.isFinale &&
-                    "border-[#ec1c7a] text-[#ff6fb0] bg-[#1a0a24] shadow-[0_0_0_6px_rgba(236,28,122,0.12),0_0_30px_rgba(236,28,122,0.6)]"
+                    "border-[#00D9FF] text-[#67E8FF] bg-[#0E1B3E] shadow-[0_0_0_6px_rgba(112,69,255,0.16),0_0_32px_rgba(0,217,255,0.6)]"
                 )}
               >
                 <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
@@ -184,43 +225,77 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
                 aria-expanded={isExpanded}
                 onClick={() => toggleExpand(item.id)}
                 className={cn(
-                  "row-start-1 col-start-2 w-full min-w-0 text-left font-inherit text-[#e6ecff] cursor-pointer",
+                  "group row-start-1 col-start-2 w-full min-w-0 text-left font-inherit text-[#F1F7FF] cursor-pointer",
                   isOdd ? "md:col-start-1" : "md:col-start-3",
-                  "bg-[#0a1432]/95 border border-[rgba(80,140,200,0.28)] rounded-[18px] sm:rounded-[20px] p-4 sm:px-6 sm:py-[22px]",
-                  "transition-colors duration-300",
-                  "hover:border-[rgba(34,211,238,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22d3ee] focus-visible:outline-offset-[3px]",
-                  item.isFinale &&
-                    isOn &&
-                    "hover:border-[rgba(236,28,122,0.55)]"
+                  GLASS_CARD_SURFACE_CLASS,
+                  "p-5 sm:px-7 sm:py-6 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00D9FF] focus-visible:outline-offset-[3px]"
                 )}
               >
-                <div className="font-mono text-[0.72rem] sm:text-[0.78rem] text-[#22d3ee] tracking-[0.04em] uppercase">
-                  {item.when}
+                <GlassCardChrome variant="wide" />
+
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    {/* Luminous Date / Phase Pill */}
+                    <div className={cn(GLASS_CARD_PILL_CLASS, "mb-3.5")}>
+                      <Calendar className="w-3.5 h-3.5 text-[#00D9FF] flex-shrink-0" />
+                      <span>{item.when}</span>
+                    </div>
+
+                    {/* Bold-Italic Gradient Title + White-Core Cyan Light Beam */}
+                    <h3 className="text-[1.4rem] sm:text-[1.7rem] font-extrabold italic leading-tight tracking-tight font-display mb-2.5 pr-1">
+                      {renderAccentedTitle(item.title)}
+                    </h3>
+                    <div className="relative w-28 h-[2px] rounded-full bg-gradient-to-r from-white via-[#00D9FF] to-transparent shadow-[0_0_12px_rgba(0,217,255,0.75)] mb-3.5">
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-[3px] rounded-full bg-white blur-[0.5px]" />
+                    </div>
+
+                    {/* Summary */}
+                    <p className="m-0 text-[#E2EEFF]/90 text-[0.86rem] sm:text-[0.94rem] leading-[1.6]">
+                      {renderHighlightedSummary(item.summary)}
+                    </p>
+
+                    {/* Glowing Show Schedule Pill Button */}
+                    <div className="mt-4">
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-2.5 px-5 py-2 rounded-full text-xs sm:text-[0.82rem] font-bold tracking-wide transition-all duration-300",
+                          "bg-[#061329]/90 border border-[#00D9FF]/75 text-white shadow-[0_0_20px_rgba(0,217,255,0.28),inset_0_0_12px_rgba(0,217,255,0.12)]",
+                          "group-hover:border-[#00D9FF] group-hover:bg-[#00D9FF]/12 group-hover:shadow-[0_0_28px_rgba(0,217,255,0.55)]"
+                        )}
+                      >
+                        <span>{isExpanded ? "Hide Schedule" : "Show Schedule"}</span>
+                        <ArrowRight
+                          className={cn(
+                            "w-3.5 h-3.5 text-[#00D9FF] transition-transform duration-300",
+                            isExpanded ? "-rotate-90" : "group-hover:translate-x-0.5"
+                          )}
+                        />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right Holographic Pedestal Illustration */}
+                  <HolographicStageIcon
+                    kind={resolveStageKind(item.id, item.isFinale)}
+                    className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 flex-shrink-0 mx-auto sm:mx-0"
+                  />
                 </div>
-
-                <h3 className="mt-1 sm:mt-1.5 mb-1 text-[1.05rem] sm:text-[1.25rem] font-semibold text-white leading-snug">
-                  {item.title}
-                </h3>
-
-                <p className="m-0 text-[#93a0c4] text-[0.84rem] sm:text-[0.92rem] leading-[1.55]">
-                  {item.summary}
-                </p>
 
                 {/* Smooth Grid-Row Accordion Schedule */}
                 <div
                   className={cn(
-                    "grid transition-[grid-template-rows] duration-[450ms] ease-out motion-reduce:transition-none",
+                    "relative z-10 grid transition-[grid-template-rows] duration-[450ms] ease-out motion-reduce:transition-none",
                     isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   )}
                 >
                   <div className="overflow-hidden">
-                    <ul className="list-none mt-3.5 sm:mt-4 pt-3 sm:pt-3.5 mb-0 border-t border-[rgba(80,140,200,0.22)] space-y-1.5">
+                    <ul className="list-none mt-4 pt-3.5 mb-0 border-t border-[#267BFF]/35 space-y-1.5">
                       {item.schedule.map((entry, sIdx) => (
                         <li
                           key={`${item.id}-${sIdx}`}
-                          className="flex flex-col min-[380px]:flex-row gap-0.5 min-[380px]:gap-3 py-1 text-[0.82rem] sm:text-[0.9rem] text-[#e6ecff]"
+                          className="flex flex-col min-[380px]:flex-row gap-0.5 min-[380px]:gap-3 py-1 text-[0.82rem] sm:text-[0.9rem] text-[#E6F0FF]"
                         >
-                          <b className="font-mono font-normal text-[#93a0c4] min-w-[68px] sm:min-w-[74px] text-[0.74rem] sm:text-[0.78rem] pt-[2px] flex-shrink-0">
+                          <b className="font-mono font-medium text-[#00D9FF] min-w-[68px] sm:min-w-[74px] text-[0.74rem] sm:text-[0.78rem] pt-[2px] flex-shrink-0">
                             {entry.time}
                           </b>
                           <span>{entry.label}</span>
@@ -229,15 +304,6 @@ export const VerticalTimeline: React.FC<VerticalTimelineProps> = ({
                     </ul>
                   </div>
                 </div>
-
-                <span
-                  className={cn(
-                    "inline-block mt-3 font-mono text-[0.74rem] transition-colors",
-                    isExpanded ? "text-[#93a0c4]" : "text-[#3b82f6]"
-                  )}
-                >
-                  {isExpanded ? "Hide schedule" : "Show schedule"}
-                </span>
               </button>
             </section>
           );
