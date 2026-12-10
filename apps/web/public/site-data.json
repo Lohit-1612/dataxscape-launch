@@ -1,20 +1,20 @@
 {
   "countdown": {
     "targetDate": "2027-01-22T09:00",
-    "targetEpoch": 0,
+    "targetEpoch": 1800588600000,
     "isLive": true,
-    "isRunning": false,
-    "hasStarted": false,
-    "remainingSeconds": 3784390,
-    "staticDays": 43,
-    "staticHours": 19,
-    "staticMinutes": 13,
-    "staticSeconds": 10,
+    "isRunning": true,
+    "hasStarted": true,
+    "remainingSeconds": 3666756,
+    "staticDays": 42,
+    "staticHours": 10,
+    "staticMinutes": 32,
+    "staticSeconds": 36,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.wh",
     "registrationUrl": "https://forms.gle/fXWMHcwCKGptb7UGA",
     "animateBirth": true,
-    "updatedAt": 1796803307867
+    "updatedAt": 1796921679500
   },
   "gallery": [
     {
@@ -58,7 +58,7 @@
       "url": "https://res.cloudinary.com/k1046cqe/image/upload/v1796141816/dataxscape/gallery/WhatsApp_Image_2026-12-01_at_9_43_27_PM_1796141816928.jpg"
     }
   ],
-  "galleryIntervalSeconds": 2,
+  "galleryIntervalSeconds": 1.5,
   "aboutPhotos": [
     "https://res.cloudinary.com/k1046cqe/image/upload/v1796057893/dataxscape/about/about-team_1796057894310.jpg",
     "https://res.cloudinary.com/k1046cqe/image/upload/v1796057895/dataxscape/about/custom-1795262447987-IMG_0920_JPG_1796057895336.jpg",

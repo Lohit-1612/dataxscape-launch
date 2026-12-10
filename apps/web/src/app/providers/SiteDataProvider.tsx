@@ -91,6 +91,8 @@ interface SiteContextType {
   reorderGalleryPhotos: (newGallery: GalleryPhoto[]) => void;
   updateGalleryInterval: (seconds: number) => void;
   uploadMultipleAboutPhotos: (files: FileList | File[]) => Promise<number>;
+  updateAboutPhoto: (index: number, fileOrUrl: File | string, targetIndex?: number) => Promise<void>;
+  reorderAboutPhotos: (newPhotos: string[]) => void;
   removeAboutPhoto: (index: number) => void;
   updateAboutInterval: (seconds: number) => void;
   updateSponsors: (newSponsors: Partial<SponsorSettings>) => void;
@@ -1147,6 +1149,47 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return uploadedUrls.length;
   };
 
+  const updateAboutPhoto = async (index: number, fileOrUrl: File | string, targetIndex?: number) => {
+    const resolvedUrl =
+      typeof fileOrUrl === 'string'
+        ? fileOrUrl.trim()
+        : await uploadCompressedPhoto(fileOrUrl, 'about');
+
+    if (!resolvedUrl) return;
+
+    setSiteData((prev) => {
+      const current = [...(prev.aboutPhotos || ['/assets/images/about/about-team.jpg'])];
+      if (index < 0 || index >= current.length) return prev;
+      current[index] = resolvedUrl;
+
+      if (typeof targetIndex === 'number' && !isNaN(targetIndex)) {
+        const clampedTarget = Math.max(0, Math.min(current.length - 1, targetIndex));
+        if (clampedTarget !== index) {
+          const [moved] = current.splice(index, 1);
+          current.splice(clampedTarget, 0, moved);
+        }
+      }
+
+      const updated = {
+        ...prev,
+        aboutPhotos: current,
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
+  const reorderAboutPhotos = (newPhotos: string[]) => {
+    setSiteData((prev) => {
+      const updated = {
+        ...prev,
+        aboutPhotos: newPhotos,
+      };
+      persistToServer(updated);
+      return updated;
+    });
+  };
+
   const removeAboutPhoto = (index: number) => {
     setSiteData((prev) => {
       const current = prev.aboutPhotos || ['/assets/images/about/about-team.jpg'];
@@ -1452,6 +1495,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         reorderGalleryPhotos,
         updateGalleryInterval,
         uploadMultipleAboutPhotos,
+        updateAboutPhoto,
+        reorderAboutPhotos,
         removeAboutPhoto,
         updateAboutInterval,
         updateSponsors,

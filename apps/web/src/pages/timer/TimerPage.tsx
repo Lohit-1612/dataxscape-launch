@@ -2,12 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Sparkles,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ParticleBackground } from '@/components/organisms/ParticleBackground';
+import { BackgroundMusic, type BackgroundMusicHandle } from '@/components/organisms/BackgroundMusic';
 import { CountdownTimer } from '@/components/organisms/CountdownSection';
 import { useSiteData } from '@/app/providers/SiteDataProvider';
 import { DataLaunchOverlay } from './DataLaunchOverlay';
@@ -30,7 +29,6 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const [didLaunch, setDidLaunch] = useState(false);
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const [progressPct, setProgressPct] = useState(0);
-  const [isMuted, setIsMuted] = useState(() => timerAudio.isMuted());
   const [shatterRect, setShatterRect] = useState<{
     left: number;
     top: number;
@@ -38,6 +36,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     height: number;
   } | null>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
+  const bgmRef = useRef<BackgroundMusicHandle | null>(null);
   const startCountdownRef = useRef(startCountdown);
   startCountdownRef.current = startCountdown;
 
@@ -53,15 +52,6 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
       timerAudio.stopAll();
     };
   }, []);
-
-  const toggleAudio = () => {
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    timerAudio.setMuted(nextMuted);
-    if (!nextMuted) {
-      timerAudio.unlock();
-    }
-  };
 
   // Step 1: Shatter phase -> Launching layers phase (starts at Layer 01 / 10)
   useEffect(() => {
@@ -133,6 +123,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     if (launchPhase !== 'idle') return;
     timerAudio.unlock();
     timerAudio.playShatterSound();
+    bgmRef.current?.play();
 
     // Capture exact logo position so pieces split seamlessly from where it sits
     const rect = logoImgRef.current?.getBoundingClientRect();
@@ -196,16 +187,6 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleAudio}
-            aria-label={isMuted ? 'Unmute Technical Audio' : 'Mute Technical Audio'}
-            title={isMuted ? 'Unmute Technical Audio' : 'Mute Technical Audio'}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/45 text-cyan-300 transition-all cursor-pointer"
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-white/50" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#04182b]/90 border border-cyan-400/35 text-[11px] font-mono font-bold tracking-widest uppercase">
           <span
             className={`w-2 h-2 rounded-full ${
@@ -298,6 +279,13 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
           Panimalar Engineering College • Dept. of AI &amp; DS • Data Science Club
         </p>
       </footer>
+
+      <BackgroundMusic
+        ref={bgmRef}
+        compact
+        autoPlayOnGesture={false}
+        onToggle={(playing) => timerAudio.setMuted(!playing)}
+      />
     </div>
   );
 };

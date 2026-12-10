@@ -1,1 +1,1 @@
-export { BackgroundMusic } from './BackgroundMusic';
+export { BackgroundMusic, type BackgroundMusicHandle } from './BackgroundMusic';

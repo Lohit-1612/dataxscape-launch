@@ -75,6 +75,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
   const [isUploadingAbout, setIsUploadingAbout] = useState(false);
   const aboutFileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Edit single slide state for About slideshow
+  const [editingAboutIndex, setEditingAboutIndex] = useState<number | null>(null);
+  const [editAboutUrl, setEditAboutUrl] = useState('');
+  const [editAboutFile, setEditAboutFile] = useState<File | null>(null);
+  const [editAboutPreviewUrl, setEditAboutPreviewUrl] = useState('');
+  const [editAboutPosition, setEditAboutPosition] = useState('');
+  const [isSavingAboutEdit, setIsSavingAboutEdit] = useState(false);
+  const editAboutFileInputRef = useRef<HTMLInputElement | null>(null);
+
   // Success toast notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -92,6 +101,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     reorderGalleryPhotos,
     updateGalleryInterval,
     uploadMultipleAboutPhotos,
+    updateAboutPhoto,
+    reorderAboutPhotos,
     removeAboutPhoto,
     updateAboutInterval,
     updateSponsors,
@@ -390,6 +401,73 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
     } finally {
       setIsUploadingAbout(false);
     }
+  };
+
+  const startEditingAboutSlide = (idx: number, currentUrl: string) => {
+    if (editAboutPreviewUrl) URL.revokeObjectURL(editAboutPreviewUrl);
+    setEditingAboutIndex(idx);
+    setEditAboutUrl(currentUrl);
+    setEditAboutFile(null);
+    setEditAboutPreviewUrl('');
+    setEditAboutPosition(String(idx + 1));
+    if (editAboutFileInputRef.current) editAboutFileInputRef.current.value = '';
+  };
+
+  const cancelEditingAboutSlide = () => {
+    if (editAboutPreviewUrl) URL.revokeObjectURL(editAboutPreviewUrl);
+    setEditingAboutIndex(null);
+    setEditAboutUrl('');
+    setEditAboutFile(null);
+    setEditAboutPreviewUrl('');
+    setEditAboutPosition('');
+    if (editAboutFileInputRef.current) editAboutFileInputRef.current.value = '';
+  };
+
+  const handleEditAboutFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (editAboutPreviewUrl) URL.revokeObjectURL(editAboutPreviewUrl);
+    setEditAboutFile(file);
+    setEditAboutPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleSaveAboutSlideEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingAboutIndex === null) return;
+
+    const total = (siteData.aboutPhotos || []).length;
+    const parsedPos = parseInt(editAboutPosition, 10);
+    const targetIdx =
+      !isNaN(parsedPos) && parsedPos >= 1 && parsedPos <= total ? parsedPos - 1 : editingAboutIndex;
+
+    const fileOrUrl: File | string = editAboutFile || editAboutUrl.trim();
+    if (!fileOrUrl) {
+      alert('Please select a replacement image or provide an image URL.');
+      return;
+    }
+
+    setIsSavingAboutEdit(true);
+    try {
+      await updateAboutPhoto(editingAboutIndex, fileOrUrl, targetIdx);
+      showToast(`Slide #${editingAboutIndex + 1} updated!`);
+      cancelEditingAboutSlide();
+    } catch (err) {
+      console.error(err);
+      alert('Failed to update slide: ' + String(err));
+    } finally {
+      setIsSavingAboutEdit(false);
+    }
+  };
+
+  const moveAboutPhoto = (idx: number, direction: 'prev' | 'next') => {
+    const list = [...(siteData.aboutPhotos || [])];
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const temp = list[idx];
+    list[idx] = list[targetIdx];
+    list[targetIdx] = temp;
+    reorderAboutPhotos(list);
+    showToast(`Moved slide to #${targetIdx + 1}`);
   };
 
   // Unauthenticated PIN Gate
@@ -1137,7 +1215,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   {(siteData.aboutPhotos || []).map((url, idx) => (
                     <div
                       key={idx}
-                      className="relative bg-black/60 border border-white/10 rounded-xl overflow-hidden p-2.5 flex flex-col justify-between group hover:border-cyan-500/40 transition"
+                      className={`relative bg-black/60 border rounded-xl overflow-hidden p-2.5 flex flex-col justify-between group transition ${
+                        editingAboutIndex === idx
+                          ? 'border-cyan-400 shadow-[0_0_20px_rgba(0,210,255,0.25)]'
+                          : 'border-white/10 hover:border-cyan-500/40'
+                      }`}
                     >
                       <div className="w-full h-36 rounded-lg overflow-hidden mb-2 bg-neutral-900 border border-white/5 relative">
                         <img
@@ -1150,30 +1232,173 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="text-[11px] text-white/40 truncate max-w-[120px]">
+                      <div className="space-y-2 pt-1">
+                        <span className="text-[11px] text-white/40 truncate block">
                           {url.split('/').pop() || `Photo ${idx + 1}`}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (window.confirm(`Remove Slide #${idx + 1} from the About slideshow?`)) {
-                              removeAboutPhoto(idx);
-                              showToast(`Slide #${idx + 1} removed`);
-                            }
-                          }}
-                          className="p-1.5 rounded bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition"
-                          title="Remove Photo"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-white/10">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => moveAboutPhoto(idx, 'prev')}
+                              disabled={idx === 0}
+                              className="p-1.5 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white transition"
+                              title="Move Earlier"
+                            >
+                              <ArrowLeft className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveAboutPhoto(idx, 'next')}
+                              disabled={idx === (siteData.aboutPhotos || []).length - 1}
+                              className="p-1.5 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white transition"
+                              title="Move Later"
+                            >
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => startEditingAboutSlide(idx, url)}
+                              className="p-1.5 rounded bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-400 transition"
+                              title="Edit Slide"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Remove Slide #${idx + 1} from the About slideshow?`)) {
+                                  if (editingAboutIndex === idx) cancelEditingAboutSlide();
+                                  removeAboutPhoto(idx);
+                                  showToast(`Slide #${idx + 1} removed`);
+                                }
+                              }}
+                              className="p-1.5 rounded bg-red-950/60 hover:bg-red-900 border border-red-500/30 text-red-400 transition"
+                              title="Remove Photo"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
+
+            {/* Edit About Slide Modal */}
+            {editingAboutIndex !== null && (
+              <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <form
+                  onSubmit={handleSaveAboutSlideEdit}
+                  className="w-full max-w-lg bg-[#121212] border border-cyan-500/40 rounded-2xl p-6 space-y-5 shadow-[0_0_40px_rgba(0,0,0,0.9)]"
+                >
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h4 className="text-lg font-bold text-cyan-400 flex items-center gap-2">
+                      <Pencil className="w-4 h-4" />
+                      Edit Slide #{editingAboutIndex + 1}
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={cancelEditingAboutSlide}
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition"
+                      title="Close"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Preview */}
+                  <div className="w-full h-48 rounded-xl overflow-hidden bg-black/60 border border-white/10 relative">
+                    <img
+                      src={editAboutPreviewUrl || editAboutUrl}
+                      alt={`Slide ${editingAboutIndex + 1} preview`}
+                      className="w-full h-full object-cover"
+                    />
+                    {editAboutFile && (
+                      <span className="absolute bottom-2 left-2 bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono px-2.5 py-1 rounded-md">
+                        New file: {editAboutFile.name}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Replace via Upload */}
+                  <div>
+                    <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                      Replace Photo (Upload from Computer)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={editAboutFileInputRef}
+                      onChange={handleEditAboutFileSelect}
+                      className="w-full text-xs text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-500 file:text-black hover:file:bg-cyan-400 cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Or Edit URL */}
+                  <div>
+                    <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                      Or Image URL
+                    </label>
+                    <input
+                      type="text"
+                      value={editAboutUrl}
+                      onChange={(e) => {
+                        setEditAboutUrl(e.target.value);
+                        if (editAboutFile) {
+                          setEditAboutFile(null);
+                          if (editAboutPreviewUrl) URL.revokeObjectURL(editAboutPreviewUrl);
+                          setEditAboutPreviewUrl('');
+                          if (editAboutFileInputRef.current) editAboutFileInputRef.current.value = '';
+                        }
+                      }}
+                      placeholder="/assets/images/about/... or https://..."
+                      className="w-full bg-black/60 border border-white/15 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none"
+                    />
+                  </div>
+
+                  {/* Slide Position */}
+                  <div>
+                    <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                      Slide Position # (1 to {(siteData.aboutPhotos || []).length})
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={Math.max(1, (siteData.aboutPhotos || []).length)}
+                      value={editAboutPosition}
+                      onChange={(e) => setEditAboutPosition(e.target.value)}
+                      className="w-28 bg-black/60 border border-white/15 focus:border-cyan-400 rounded-lg px-3.5 py-2 text-sm font-mono font-bold text-cyan-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-3 pt-2 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={cancelEditingAboutSlide}
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-white/70 hover:text-white bg-white/5 hover:bg-white/10 transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSavingAboutEdit}
+                      className="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 disabled:opacity-50 text-black flex items-center gap-1.5 transition cursor-pointer"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      {isSavingAboutEdit ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </div>
         )}
 
