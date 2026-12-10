@@ -66,7 +66,7 @@ export const Timeline: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="text-xs sm:text-sm md:text-base text-white/70 max-w-xl mx-auto font-normal leading-relaxed"
         >
-          Follow the event from registration on <span className="text-cyan-300 font-semibold">Nov 30</span>, Prelims on <span className="text-cyan-300 font-semibold">Dec 15</span>, and Shortlist on <span className="text-cyan-300 font-semibold">Dec 18</span> to the final award. Select any phase to see its schedule.
+          Follow the event from registration on <span className="text-cyan-300 font-semibold">Nov 30</span>, Prelims on <span className="text-cyan-300 font-semibold">Dec 22</span>, and Shortlist on <span className="text-cyan-300 font-semibold">Dec 25</span> to the final award. Select any phase to see its schedule.
         </motion.p>
       </div>
 
@@ -91,7 +91,7 @@ export const Timeline: React.FC = () => {
               Ready to Join DataXscape 2.0?
             </h4>
             <p className="text-xs sm:text-sm text-slate-300 font-normal mt-1 max-w-xl">
-              Registration starts Nov 30, followed by Prelims on Dec 15 and Shortlisted Teams announcement on Dec 18.
+              Registration starts Nov 30, followed by Prelims on Dec 22 and Shortlisted Teams announcement on Dec 25.
             </p>
           </div>
 

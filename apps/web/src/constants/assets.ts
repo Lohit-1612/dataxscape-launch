@@ -1,6 +1,6 @@
 export const ASSETS = {
   audio: {
-    bgm: '/assets/audio/WhatsApp%20Audio%202026-12-07%20at%208.08.51%20PM.mpeg',
+    bgm: '/assets/audio/Most-Epic-Music-SnapYT.App.mp3',
   },
   videos: {
     particles: '/assets/videos/bg-particles.mp4',

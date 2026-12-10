@@ -104,7 +104,7 @@ export const About: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             {[
               { icon: Clock, value: '24 Hrs', label: 'Non-Stop' },
-              { icon: Trophy, value: '₹1.5L+', label: 'Prize Pool' },
+              { icon: Trophy, value: '₹1.0L+', label: 'Prize Pool' },
               { icon: Users, value: '500+', label: 'Innovators' },
               { icon: Award, value: 'National', label: 'Accredited' },
             ].map((metric, mIdx) => {
@@ -174,9 +174,8 @@ export const About: React.FC = () => {
               {photos.map((photoUrl, idx) => (
                 <div
                   key={idx}
-                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                    idx === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                  }`}
+                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${idx === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                    }`}
                 >
                   <img
                     src={photoUrl}
@@ -221,11 +220,10 @@ export const About: React.FC = () => {
                         key={dotIdx}
                         onClick={() => setCurrentIndex(dotIdx)}
                         aria-label={`Go to slide ${dotIdx + 1}`}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          dotIdx === currentIndex
+                        className={`h-1.5 rounded-full transition-all duration-300 ${dotIdx === currentIndex
                             ? 'w-6 bg-cyan-400 shadow-[0_0_8px_#00D2FF]'
                             : 'w-2 bg-white/40 hover:bg-white/70'
-                        }`}
+                          }`}
                       />
                     ))}
                   </div>

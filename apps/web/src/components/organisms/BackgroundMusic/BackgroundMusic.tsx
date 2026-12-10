@@ -4,49 +4,20 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ASSETS } from '@/constants/assets';
 
 const AUDIO_SRC = ASSETS.audio.bgm;
-const BGM_START_SECONDS = 0;
-const BGM_END_SECONDS = 120; // Loop strictly from 0:00 to 2:00
 const DEFAULT_VOLUME = 0.35;
 
 export const BackgroundMusic: React.FC = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const cleanupAudioListenersRef = useRef<(() => void) | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
 
-  const resetAudioWindow = (audio: HTMLAudioElement) => {
-    if (audio.currentTime < BGM_START_SECONDS || audio.currentTime >= BGM_END_SECONDS) {
-      audio.currentTime = BGM_START_SECONDS;
-    }
-  };
-
   const ensureAudio = () => {
     if (!audioRef.current) {
       const audio = new Audio(AUDIO_SRC);
-      audio.loop = false;
+      audio.loop = true;
       audio.preload = 'none';
       audio.volume = DEFAULT_VOLUME;
-
-      const loopToStart = () => {
-        audio.currentTime = BGM_START_SECONDS;
-        if (!audio.paused || audio.ended) {
-          audio.play().catch(() => {});
-        }
-      };
-
-      const handleTimeUpdate = () => {
-        if (audio.currentTime >= BGM_END_SECONDS) {
-          loopToStart();
-        }
-      };
-
-      audio.addEventListener('timeupdate', handleTimeUpdate);
-      audio.addEventListener('ended', loopToStart);
-      cleanupAudioListenersRef.current = () => {
-        audio.removeEventListener('timeupdate', handleTimeUpdate);
-        audio.removeEventListener('ended', loopToStart);
-      };
       audioRef.current = audio;
     }
     return audioRef.current;
@@ -67,7 +38,6 @@ export const BackgroundMusic: React.FC = () => {
       setHasInteracted(true);
       if (shouldAutoPlay) {
         const audio = ensureAudio();
-        resetAudioWindow(audio);
         audio
           .play()
           .then(() => {
@@ -99,8 +69,6 @@ export const BackgroundMusic: React.FC = () => {
 
     return () => {
       cleanupGestures();
-      cleanupAudioListenersRef.current?.();
-      cleanupAudioListenersRef.current = null;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.src = '';
@@ -120,7 +88,6 @@ export const BackgroundMusic: React.FC = () => {
         localStorage.setItem('dataxscape_bgm_enabled', 'false');
       } catch {}
     } else {
-      resetAudioWindow(audio);
       audio
         .play()
         .then(() => {

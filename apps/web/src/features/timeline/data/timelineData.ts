@@ -55,15 +55,15 @@ export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
   },
   {
     id: 'phase-5',
-    when: 'Jan 24, 2027 · 5:00 PM',
+    when: 'Jan 24, 2027 · 2:00 PM',
     title: 'Grand Finale',
-    summary: 'Live demos before industry judges and the awards ceremony for the ₹1,50,000+ prize pool.',
+    summary: 'Live demos before industry judges and the awards ceremony for the ₹1,00,000+ prize pool.',
     icon: Trophy,
     isFinale: true,
     schedule: [
-      { time: '10:00 AM', label: 'Live prototype demos & jury evaluation' },
-      { time: '5:00 PM', label: 'Finalist stage presentations' },
-      { time: '6:30 PM', label: 'Awards ceremony & prize distribution' },
+      { time: '8:00 AM', label: 'Live prototype demos & jury evaluation' },
+      { time: '11:00 AM', label: 'Finalist stage presentations' },
+      { time: '12:00 PM', label: 'Awards ceremony & prize distribution' },
     ],
   },
 ];
