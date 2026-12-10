@@ -1,20 +1,20 @@
 {
   "countdown": {
     "targetDate": "2027-01-22T09:00",
-    "targetEpoch": 1800588600000,
+    "targetEpoch": 0,
     "isLive": true,
-    "isRunning": true,
-    "hasStarted": true,
-    "remainingSeconds": 3953879,
-    "staticDays": 45,
-    "staticHours": 18,
-    "staticMinutes": 17,
-    "staticSeconds": 59,
+    "isRunning": false,
+    "hasStarted": false,
+    "remainingSeconds": 3784390,
+    "staticDays": 43,
+    "staticHours": 19,
+    "staticMinutes": 13,
+    "staticSeconds": 10,
     "headline": "COUNTDOWN",
     "communityUrl": "https://chat.wh",
     "registrationUrl": "https://forms.gle/fXWMHcwCKGptb7UGA",
     "animateBirth": true,
-    "updatedAt": 1796634721573
+    "updatedAt": 1796803307867
   },
   "gallery": [
     {

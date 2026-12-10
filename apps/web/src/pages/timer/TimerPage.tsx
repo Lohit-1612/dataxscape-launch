@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -9,8 +11,10 @@ import { ParticleBackground } from '@/components/organisms/ParticleBackground';
 import { CountdownTimer } from '@/components/organisms/CountdownSection';
 import { useSiteData } from '@/app/providers/SiteDataProvider';
 import { DataLaunchOverlay } from './DataLaunchOverlay';
+import { DATA_LAUNCH_LAYERS } from './dataLaunchLayers';
 import { LogoShatterOverlay } from './LogoShatterOverlay';
 import { LogoParticleRevealOverlay } from './LogoParticleRevealOverlay';
+import { timerAudio } from './timerAudioEngine';
 
 interface TimerPageProps {
   onBackToSite: () => void;
@@ -19,13 +23,6 @@ interface TimerPageProps {
 const LAUNCH_LOGO_SRC = '/assets/images/branding/dataxscape-launch-logo.png?v=2';
 const LOGO_2K27_SRC = '/assets/images/branding/dataxscape-2k27-logo.png';
 
-const DATA_LAYERS = [
-  { label: 'DATA INGESTION', metric: '1.2M RECORDS/S' },
-  { label: 'FEATURE PIPELINE', metric: '256-D EMBEDDINGS' },
-  { label: 'NEURAL INFERENCE', metric: 'ATTENTION HEADS x16' },
-  { label: 'SYSTEM CONVERGED', metric: '100% SYNCHRONIZED' },
-];
-
 export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const { siteData, startCountdown } = useSiteData();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -33,6 +30,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const [didLaunch, setDidLaunch] = useState(false);
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const [progressPct, setProgressPct] = useState(0);
+  const [isMuted, setIsMuted] = useState(() => timerAudio.isMuted());
   const [shatterRect, setShatterRect] = useState<{
     left: number;
     top: number;
@@ -40,7 +38,8 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     height: number;
   } | null>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const startCountdownRef = useRef(startCountdown);
+  startCountdownRef.current = startCountdown;
 
   const isRunning = Boolean(siteData.countdown.isRunning);
   const isCondensing = Boolean(siteData.countdown.animateBirth);
@@ -51,10 +50,73 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     preload.src = LOGO_2K27_SRC;
 
     return () => {
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
+      timerAudio.stopAll();
     };
   }, []);
+
+  const toggleAudio = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    timerAudio.setMuted(nextMuted);
+    if (!nextMuted) {
+      timerAudio.unlock();
+    }
+  };
+
+  // Step 1: Shatter phase -> Launching layers phase (starts at Layer 01 / 10)
+  useEffect(() => {
+    if (launchPhase !== 'shattering') return;
+    const shatterDuration = prefersReducedMotion ? 250 : 900;
+    const id = setTimeout(() => {
+      setActiveLayerIdx(0);
+      setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
+      setLaunchPhase('launching');
+    }, shatterDuration);
+    return () => clearTimeout(id);
+  }, [launchPhase, prefersReducedMotion]);
+
+  // Step 2: Advance sequentially through all 10 layers one rendered frame at a time (never skipped/batched)
+  useEffect(() => {
+    if (launchPhase !== 'launching') return;
+    timerAudio.playLayerCue(activeLayerIdx);
+
+    const stepDelay = prefersReducedMotion ? 320 : 900;
+    const id = setTimeout(() => {
+      if (activeLayerIdx < DATA_LAUNCH_LAYERS.length - 1) {
+        const nextIdx = activeLayerIdx + 1;
+        setActiveLayerIdx(nextIdx);
+        setProgressPct(DATA_LAUNCH_LAYERS[nextIdx].progress);
+      } else {
+        setLaunchPhase('logo2k27');
+      }
+    }, stepDelay);
+    return () => clearTimeout(id);
+  }, [launchPhase, activeLayerIdx, prefersReducedMotion]);
+
+  // Step 3: 2K27 logo reveal -> particle dissolve -> live countdown
+  useEffect(() => {
+    if (launchPhase !== 'logo2k27') return;
+    const reveal2k27Duration = prefersReducedMotion ? 650 : 2850;
+    timerAudio.playReveal2k27Sound(reveal2k27Duration);
+
+    const id = setTimeout(async () => {
+      timerAudio.playCountdownStartChime();
+      try {
+        confetti({
+          particleCount: 110,
+          spread: 90,
+          origin: { y: 0.55 },
+          colors: ['#00D2FF', '#38BDF8', '#3B82F6', '#FFFFFF'],
+          disableForReducedMotion: true,
+        });
+      } catch {}
+
+      await startCountdownRef.current();
+      setDidLaunch(true);
+      setLaunchPhase('idle');
+    }, reveal2k27Duration);
+    return () => clearTimeout(id);
+  }, [launchPhase, prefersReducedMotion]);
 
   // After full countdown finishes revealing (DAYS+HOURS+MINUTES+SECONDS visible), wait 3s and return to main page
   useEffect(() => {
@@ -69,8 +131,8 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
 
   const handleStartSequence = () => {
     if (launchPhase !== 'idle') return;
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
+    timerAudio.unlock();
+    timerAudio.playShatterSound();
 
     // Capture exact logo position so pieces split seamlessly from where it sits
     const rect = logoImgRef.current?.getBoundingClientRect();
@@ -83,50 +145,9 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
       });
     }
 
-    setLaunchPhase('shattering');
     setActiveLayerIdx(0);
-    setProgressPct(18);
-
-    const shatterDuration = prefersReducedMotion ? 250 : 900;
-    const stepDelay = prefersReducedMotion ? 200 : 1050;
-    const reveal2k27Duration = prefersReducedMotion ? 650 : 2850;
-    const dataCompleteAt = shatterDuration + stepDelay * 4;
-
-    timersRef.current.push(
-      setTimeout(() => {
-        setLaunchPhase('launching');
-      }, shatterDuration),
-      setTimeout(() => {
-        setActiveLayerIdx(1);
-        setProgressPct(46);
-      }, shatterDuration + stepDelay),
-      setTimeout(() => {
-        setActiveLayerIdx(2);
-        setProgressPct(78);
-      }, shatterDuration + stepDelay * 2),
-      setTimeout(() => {
-        setActiveLayerIdx(3);
-        setProgressPct(100);
-      }, shatterDuration + stepDelay * 3),
-      setTimeout(() => {
-        setLaunchPhase('logo2k27');
-      }, dataCompleteAt),
-      setTimeout(async () => {
-        try {
-          confetti({
-            particleCount: 110,
-            spread: 90,
-            origin: { y: 0.55 },
-            colors: ['#00D2FF', '#38BDF8', '#3B82F6', '#FFFFFF'],
-            disableForReducedMotion: true,
-          });
-        } catch {}
-
-        await startCountdown();
-        setDidLaunch(true);
-        setLaunchPhase('idle');
-      }, dataCompleteAt + reveal2k27Duration)
-    );
+    setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
+    setLaunchPhase('shattering');
   };
 
   return (
@@ -145,9 +166,10 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
         {launchPhase === 'launching' && (
           <DataLaunchOverlay
             activeLayerIdx={activeLayerIdx}
-            layerLabel={DATA_LAYERS[activeLayerIdx]?.label || 'DATA INGESTION'}
-            layerMetric={DATA_LAYERS[activeLayerIdx]?.metric || ''}
+            layerLabel={DATA_LAUNCH_LAYERS[activeLayerIdx]?.label || 'DATA INGESTION'}
+            layerMetric={DATA_LAUNCH_LAYERS[activeLayerIdx]?.metric || ''}
             progressPct={progressPct}
+            totalLayers={DATA_LAUNCH_LAYERS.length}
           />
         )}
       </AnimatePresence>
@@ -173,7 +195,18 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
           <span>Back to Site</span>
         </button>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#04182b]/90 border border-cyan-400/35 text-[11px] font-mono font-bold tracking-widest uppercase">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleAudio}
+            aria-label={isMuted ? 'Unmute Technical Audio' : 'Mute Technical Audio'}
+            title={isMuted ? 'Unmute Technical Audio' : 'Mute Technical Audio'}
+            className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/45 text-cyan-300 transition-all cursor-pointer"
+          >
+            {isMuted ? <VolumeX className="w-4 h-4 text-white/50" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#04182b]/90 border border-cyan-400/35 text-[11px] font-mono font-bold tracking-widest uppercase">
           <span
             className={`w-2 h-2 rounded-full ${
               isRunning
@@ -188,14 +221,15 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
               isRunning || isAnimating ? 'text-cyan-300' : 'text-amber-300'
             }
           >
-            {launchPhase === 'launching'
-              ? 'CALIBRATING DATA LAYERS'
-              : launchPhase === 'logo2k27'
-              ? 'INITIALIZING 2K27'
-              : isRunning
-              ? 'LIVE TIMER'
-              : 'PAUSED'}
-          </span>
+              {launchPhase === 'launching'
+                ? 'CALIBRATING DATA LAYERS'
+                : launchPhase === 'logo2k27'
+                ? 'INITIALIZING 2K27'
+                : isRunning
+                ? 'LIVE TIMER'
+                : 'PAUSED'}
+            </span>
+          </div>
         </div>
       </header>
 

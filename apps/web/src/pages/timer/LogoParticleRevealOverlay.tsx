@@ -10,6 +10,8 @@ export interface LogoParticleRevealOverlayProps {
 interface LogoParticle {
   x0: number;
   y0: number;
+  inX: number;
+  inY: number;
   vx: number;
   vy: number;
   size: number;
@@ -110,13 +112,17 @@ function sampleLogoParticles(
       const radialSpeed = 55 + jitter * 195;
       const vx = nx * radialSpeed + (Math.random() - 0.35) * 90;
       const vy = ny * radialSpeed * 0.72 - (45 + jitter * 145);
+      const inDist = 70 + jitter * 220;
+      const inAng = Math.atan2(dy, dx) + jitter * 1.4;
 
       particles.push({
         x0,
         y0,
+        inX: Math.cos(inAng) * inDist,
+        inY: Math.sin(inAng) * inDist,
         vx,
         vy,
-        size: 1.4 + jitter * 2.1,
+        size: 1.4 + jitter * 2.2,
         color: `${br}, ${bg}, ${bb}`,
         alpha: Math.min(1, (a / 255) * 0.95),
         delay,
@@ -245,58 +251,122 @@ export const LogoParticleRevealOverlay: React.FC<LogoParticleRevealOverlayProps>
         return;
       }
 
-      // Phase A (0 -> REVEAL_FRACTION): 2K27 logo zooms/materializes crisply into center stage
+      // Phase A (0 -> REVEAL_FRACTION): Inward particle assembly + laser scan + 2K27 lock-in
       if (progress < REVEAL_FRACTION) {
         const phaseT = progress / REVEAL_FRACTION;
         const enterT = easeOutCubic(clamp01(phaseT / 0.35));
         const scale = 0.84 + enterT * 0.16 + Math.max(0, phaseT - 0.35) * (0.05 / 0.65);
-        const logoAlpha = clamp01(phaseT / 0.18);
+        const logoAlpha = clamp01((phaseT - 0.08) / 0.24);
 
-        // Energy shockwave ring on lock-in
-        if (phaseT > 0.12 && phaseT < 0.82) {
-          const ringT = (phaseT - 0.12) / 0.7;
-          const radius = 80 + ringT * Math.min(vw, vh) * 0.38;
-          ctx.strokeStyle = `rgba(0, 210, 255, ${(0.38 * (1 - ringT)).toFixed(3)})`;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-          ctx.stroke();
+        // Converging holographic particle assembly streams during the first 48% of reveal
+        if (phaseT < 0.52 && particles.length > 0) {
+          const gatherT = easeOutCubic(clamp01(phaseT / 0.42));
+          const remainSpread = 1 - gatherT;
+          const gatherAlpha = clamp01(1 - (phaseT - 0.32) / 0.2);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < particles.length; i += 2) {
+            const p = particles[i];
+            const px = p.x0 + p.inX * remainSpread;
+            const py = p.y0 + p.inY * remainSpread;
+            ctx.fillStyle = `rgba(${p.color}, ${(p.alpha * gatherAlpha * 0.72).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size * (0.9 + remainSpread * 0.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Twin concentric calibration shockwave rings on lock-in
+        for (let k = 0; k < 2; k++) {
+          const offset = k * 0.1;
+          if (phaseT > 0.12 + offset && phaseT < 0.85 + offset) {
+            const ringT = (phaseT - 0.12 - offset) / 0.73;
+            const radius = 70 + ringT * Math.min(vw, vh) * (0.36 + k * 0.08);
+            ctx.strokeStyle = `rgba(0, 210, 255, ${(0.36 * (1 - ringT)).toFixed(3)})`;
+            ctx.lineWidth = k === 0 ? 1.8 : 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
 
         if (img.complete && img.naturalWidth > 0) {
           const maxW = Math.min(vw * 0.76, 720);
           const drawW = maxW * scale;
           const drawH = drawW * (img.naturalHeight / img.naturalWidth);
+          const ox = cx - drawW / 2;
+          const oy = cy - drawH / 2;
 
           ctx.save();
           ctx.globalAlpha = logoAlpha;
-          ctx.shadowColor = 'rgba(0, 210, 255, 0.45)';
-          ctx.shadowBlur = 24 + Math.sin(phaseT * Math.PI) * 14;
-          ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+          ctx.shadowColor = 'rgba(0, 210, 255, 0.5)';
+          ctx.shadowBlur = 26 + Math.sin(phaseT * Math.PI) * 16;
+          ctx.drawImage(img, ox, oy, drawW, drawH);
+
+          // Holographic scanline laser sweep + targeting brackets over locked 2K27 emblem
+          if (phaseT > 0.24 && phaseT < 0.92) {
+            const scanT = clamp01((phaseT - 0.24) / 0.68);
+            const scanX = ox - 20 + (drawW + 40) * scanT;
+            const scanGrad = ctx.createLinearGradient(scanX - 35, oy, scanX + 8, oy);
+            scanGrad.addColorStop(0, 'rgba(0, 210, 255, 0)');
+            scanGrad.addColorStop(0.85, 'rgba(125, 211, 252, 0.45)');
+            scanGrad.addColorStop(1, 'rgba(255, 255, 255, 0.85)');
+            ctx.fillStyle = scanGrad;
+            ctx.fillRect(scanX - 35, oy - 8, 43, drawH + 16);
+          }
+
+          // HUD Corner Brackets & identity lock tag
+          const brkAlpha = clamp01(Math.sin(phaseT * Math.PI)) * 0.72;
+          const pad = 18;
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${brkAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.5;
+          for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+            const bx = cx + sx * (drawW / 2 + pad);
+            const by = cy + sy * (drawH / 2 + pad);
+            ctx.beginPath();
+            ctx.moveTo(bx - sx * 16, by);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx, by - sy * 16);
+            ctx.stroke();
+          }
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = `rgba(125, 211, 252, ${brkAlpha.toFixed(3)})`;
+          ctx.fillText('IDENTITY LOCK // DATAXSCAPE 2K27', ox, oy - pad - 8);
           ctx.restore();
         }
       } else {
-        // Phase B (REVEAL_FRACTION -> 1.0): 2K27 logo disintegrates smoothly into luminous particles
+        // Phase B (REVEAL_FRACTION -> 1.0): Ionization laser wave & 2K27 -> luminous particle dissolve
         const dissolveRaw = clamp01((progress - REVEAL_FRACTION) / (1 - REVEAL_FRACTION));
 
-        // Rapid progressive wipe / fade of the raster logo as particle field takes over seamlessly
-        if (dissolveRaw < 0.28 && img.complete && img.naturalWidth > 0) {
-          const fadeT = clamp01(dissolveRaw / 0.28);
+        if (dissolveRaw < 0.3 && img.complete && img.naturalWidth > 0) {
+          const fadeT = clamp01(dissolveRaw / 0.3);
           const wipeW = Math.min(vw * 0.76, 720) * endScale;
           const wipeH = wipeW * (img.naturalHeight / img.naturalWidth);
           const ox = cx - wipeW / 2;
           const oy = cy - wipeH / 2;
+          const clipStart = ox + wipeW * (fadeT * 0.88);
 
           ctx.save();
-          // Reveal un-dissolved right portion briefly while left edge turns to particles
-          const clipStart = ox + wipeW * (fadeT * 0.85);
           ctx.beginPath();
           ctx.rect(clipStart, oy - 20, Math.max(0, ox + wipeW - clipStart + 20), wipeH + 40);
           ctx.clip();
           ctx.globalAlpha = (1 - easeInOutQuad(fadeT)) * 0.96;
-          ctx.shadowColor = 'rgba(0, 210, 255, 0.45)';
+          ctx.shadowColor = 'rgba(0, 210, 255, 0.48)';
           ctx.shadowBlur = 22;
           ctx.drawImage(img, ox, oy, wipeW, wipeH);
+          ctx.restore();
+
+          // Glowing ionization beam at the leading dissolve edge
+          ctx.save();
+          const beamAlpha = (1 - fadeT) * 0.85;
+          const beamGrad = ctx.createLinearGradient(clipStart - 16, oy, clipStart + 6, oy);
+          beamGrad.addColorStop(0, 'rgba(0, 210, 255, 0)');
+          beamGrad.addColorStop(0.7, `rgba(56, 189, 248, ${beamAlpha})`);
+          beamGrad.addColorStop(1, `rgba(255, 255, 255, ${beamAlpha})`);
+          ctx.fillStyle = beamGrad;
+          ctx.fillRect(clipStart - 16, oy - 12, 22, wipeH + 24);
           ctx.restore();
         }
 
