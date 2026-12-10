@@ -190,6 +190,7 @@ function backendApiPlugin(): Plugin {
               isRunning: true,
               hasStarted: true,
               animateBirth: true,
+              skipStageIntro: Boolean(parsedBody?.skipStageIntro),
               remainingSeconds: startFrom,
               targetEpoch: authoritativeTargetEpoch,
               ...(authoritativeTargetDate ? { targetDate: authoritativeTargetDate } : {}),
@@ -243,7 +244,15 @@ function backendApiPlugin(): Plugin {
             currentData.countdown.staticHours = Math.floor((pausedAt % 86400) / 3600);
             currentData.countdown.staticMinutes = Math.floor((pausedAt % 3600) / 60);
             currentData.countdown.staticSeconds = pausedAt % 60;
+            currentData.countdown.updatedAt = Date.now();
             writeSiteData(currentData);
+
+            const env = loadEnv('development', process.cwd(), '');
+            if (resolveMongoUri(env)) {
+              saveSiteDataToDb(currentData, env).catch((err) => {
+                console.warn('MongoDB stopCountdown sync note:', err);
+              });
+            }
 
             broadcastCountdown({
               type: 'STOP',
@@ -280,7 +289,15 @@ function backendApiPlugin(): Plugin {
           currentData.countdown.isRunning = false;
           currentData.countdown.hasStarted = false;
           currentData.countdown.targetEpoch = 0;
+          currentData.countdown.updatedAt = Date.now();
           writeSiteData(currentData);
+
+          const env = loadEnv('development', process.cwd(), '');
+          if (resolveMongoUri(env)) {
+            saveSiteDataToDb(currentData, env).catch((err) => {
+              console.warn('MongoDB rearmCountdown sync note:', err);
+            });
+          }
 
           broadcastCountdown({
             type: 'REARM',

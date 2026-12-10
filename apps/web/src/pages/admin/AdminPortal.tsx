@@ -706,7 +706,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                     type="button"
                     onClick={async () => {
                       await startCountdown();
-                      showToast('▶ Stage Countdown STARTED on screen!');
+                      showToast('▶ Launch Animation & Countdown STARTED on /timer & live displays!');
                     }}
                     disabled={isRunning}
                     className={`py-4 px-6 rounded-xl font-extrabold text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-3 transition-all ${
@@ -720,8 +720,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToSite }) => {
                   </button>
                 </div>
 
-                {/* RE-ARM STAGE (MAKE EMPTY) BUTTON */}
-                <div className="pt-3 flex justify-end">
+                {/* RE-ARM STAGE & OPEN /TIMER DISPLAY */}
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-3">
+                  <a
+                    href="/timer"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition-colors inline-flex items-center gap-2"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Open /timer Stage Display ↗</span>
+                  </a>
+
                   <button
                     type="button"
                     onClick={async () => {

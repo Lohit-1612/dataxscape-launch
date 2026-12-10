@@ -79,11 +79,13 @@ export const INITIAL_SITE_DATA: SiteData = {
 
 interface SiteContextType {
   siteData: SiteData;
+  lastStartSignalAt: number;
   updateCountdown: (newCountdown: Partial<CountdownSettings>) => void;
-  startCountdown: () => Promise<void>;
+  startCountdown: (options?: { skipStageIntro?: boolean }) => Promise<void>;
   stopCountdown: (currentSecondsRemaining?: number) => Promise<void>;
   rearmCountdown: () => Promise<void>;
   clearBirthAnimation: () => void;
+  triggerBirthAnimation: () => void;
   addGalleryPhoto: (photo: Omit<GalleryPhoto, 'id'>) => void;
   uploadPhotoFile: (file: File, title: string) => Promise<void>;
   uploadMultipleGalleryPhotos: (files: FileList | File[]) => Promise<number>;
@@ -162,8 +164,8 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             registrationUrl: resolveRegistrationUrl(cd.registrationUrl ?? parsed.registrationUrl),
             targetDate: activeTargetDate,
             targetEpoch,
-            hasStarted: true,
-            isRunning: true,
+            hasStarted: cd.hasStarted ?? INITIAL_SITE_DATA.countdown.hasStarted,
+            isRunning: cd.isRunning ?? INITIAL_SITE_DATA.countdown.isRunning,
             animateBirth: false, // NEVER re-trigger birth animation on browser refresh
             remainingSeconds: remSecs,
             staticDays: d,
@@ -185,6 +187,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const mountTimeRef = useRef<number>(Date.now());
   const lastMutationAtRef = useRef<number>(0);
   const serverUpdatedAtRef = useRef<number>(siteData.countdown.updatedAt || 0);
+  const lastSeenRemoteStartRef = useRef<number>(0);
+  const [lastStartSignalAt, setLastStartSignalAt] = useState<number>(0);
+
+  const emitRemoteStartSignal = (sentAt?: number) => {
+    const ts = typeof sentAt === 'number' && sentAt > 0 ? sentAt : Date.now();
+    if (Date.now() - ts > 15000) return;
+    if (ts <= lastSeenRemoteStartRef.current) return;
+    lastSeenRemoteStartRef.current = ts;
+    try {
+      localStorage.setItem('dataxscape_pending_timer_launch', String(ts));
+    } catch {}
+    setLastStartSignalAt(ts);
+  };
 
   // 1. On mount: Fetch persistent site-data.json from server and IndexedDB
   useEffect(() => {
@@ -367,6 +382,14 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return;
       }
 
+      if (payload.type === 'START' && !payload.skipStageIntro) {
+        emitRemoteStartSignal(payload.sentAt);
+      } else if (payload.type === 'STOP' || payload.type === 'REARM') {
+        try {
+          localStorage.removeItem('dataxscape_pending_timer_launch');
+        } catch {}
+      }
+
       if (payload.targetDate) {
         try {
           localStorage.setItem('dataxscape_custom_target_date', payload.targetDate);
@@ -439,6 +462,13 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         bc.onmessage = (event) => {
           const payload = event.data as SyncPayload;
           if (payload) {
+            if (payload.type === 'START' && !payload.skipStageIntro) {
+              emitRemoteStartSignal(payload.sentAt);
+            } else if (payload.type === 'STOP' || payload.type === 'REARM') {
+              try {
+                localStorage.removeItem('dataxscape_pending_timer_launch');
+              } catch {}
+            }
             setSiteData((prev) => {
               const isRunning = payload.isRunning;
               const hasStarted = payload.hasStarted;
@@ -490,6 +520,13 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         try {
           const payload = JSON.parse(event.data);
           if (payload && (typeof payload.isRunning === 'boolean' || typeof payload.hasStarted === 'boolean')) {
+            if (payload.type === 'START' && !payload.skipStageIntro) {
+              emitRemoteStartSignal(payload.serverTime || Date.now());
+            } else if (payload.type === 'STOP' || payload.type === 'REARM') {
+              try {
+                localStorage.removeItem('dataxscape_pending_timer_launch');
+              } catch {}
+            }
             if (Date.now() - lastMutationAtRef.current < 3000) return;
 
             setSiteData((prev) => {
@@ -785,10 +822,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   // Remote trigger: Start countdown
-  const startCountdown = async () => {
+  const startCountdown = async (options?: { skipStageIntro?: boolean }) => {
     const cd = latestSiteDataRef.current.countdown;
     const now = Date.now();
     lastMutationAtRef.current = now;
+    const skipStageIntro = Boolean(options?.skipStageIntro);
+
+    if (!skipStageIntro) {
+      emitRemoteStartSignal(now);
+    } else {
+      try {
+        localStorage.removeItem('dataxscape_pending_timer_launch');
+      } catch {}
+    }
 
     let startFrom = cd.remainingSeconds;
     let targetEpoch = 0;
@@ -841,6 +887,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       targetEpoch,
       targetDate: activeTargetDate,
       sentAt: now,
+      skipStageIntro,
     };
 
     // 2. Publish to cloud MQTT sync
@@ -860,7 +907,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const res = await fetch('/api/countdown/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ remainingSeconds: startFrom, targetEpoch, targetDate: activeTargetDate }),
+        body: JSON.stringify({
+          remainingSeconds: startFrom,
+          targetEpoch,
+          targetDate: activeTargetDate,
+          skipStageIntro,
+        }),
       });
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
@@ -903,10 +955,25 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const triggerBirthAnimation = () => {
+    setSiteData((prev) => ({
+      ...prev,
+      countdown: {
+        ...prev.countdown,
+        isRunning: true,
+        hasStarted: true,
+        animateBirth: true,
+      },
+    }));
+  };
+
   // Remote trigger: Stop/Pause countdown
   const stopCountdown = async (currentSecondsRemaining?: number) => {
     const cd = latestSiteDataRef.current.countdown;
     lastMutationAtRef.current = Date.now();
+    try {
+      localStorage.removeItem('dataxscape_pending_timer_launch');
+    } catch {}
 
     let remainingSecs = typeof currentSecondsRemaining === 'number'
       ? currentSecondsRemaining
@@ -1008,6 +1075,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Re-arm stage countdown (Admin: sets hasStarted=false, making screen empty again)
   const rearmCountdown = async () => {
+    lastMutationAtRef.current = Date.now();
+    try {
+      localStorage.removeItem('dataxscape_pending_timer_launch');
+    } catch {}
     // 1. Local state update
     setSiteData((prev) => ({
       ...prev,
@@ -1483,11 +1554,13 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <SiteDataContext.Provider
       value={{
         siteData,
+        lastStartSignalAt,
         updateCountdown,
         startCountdown,
         stopCountdown,
         rearmCountdown,
         clearBirthAnimation,
+        triggerBirthAnimation,
         addGalleryPhoto,
         uploadPhotoFile,
         uploadMultipleGalleryPhotos,

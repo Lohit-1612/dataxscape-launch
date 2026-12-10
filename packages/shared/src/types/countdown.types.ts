@@ -28,4 +28,5 @@ export interface SyncPayload {
   remainingSeconds?: number;
   targetDate?: string;
   sentAt?: number;
+  skipStageIntro?: boolean;
 }

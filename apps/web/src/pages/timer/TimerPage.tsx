@@ -23,7 +23,7 @@ const LAUNCH_LOGO_SRC = '/assets/images/branding/dataxscape-launch-logo.png?v=2'
 const LOGO_2K27_SRC = '/assets/images/branding/dataxscape-2k27-logo.png';
 
 export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
-  const { siteData, startCountdown } = useSiteData();
+  const { siteData, startCountdown, triggerBirthAnimation, lastStartSignalAt } = useSiteData();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [launchPhase, setLaunchPhase] = useState<'idle' | 'shattering' | 'launching' | 'logo2k27'>('idle');
   const [didLaunch, setDidLaunch] = useState(false);
@@ -39,27 +39,123 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const bgmRef = useRef<BackgroundMusicHandle | null>(null);
   const startCountdownRef = useRef(startCountdown);
   startCountdownRef.current = startCountdown;
+  const triggerBirthAnimationRef = useRef(triggerBirthAnimation);
+  triggerBirthAnimationRef.current = triggerBirthAnimation;
+  const launchPhaseRef = useRef<'idle' | 'shattering' | 'launching' | 'logo2k27'>('idle');
+  const launchSourceRef = useRef<'local' | 'remote'>('local');
+  const consumedSignalRef = useRef<number>(0);
+  const wasSettledPausedRef = useRef<boolean>(false);
 
   const isRunning = Boolean(siteData.countdown.isRunning);
   const isCondensing = Boolean(siteData.countdown.animateBirth);
   const isAnimating = launchPhase !== 'idle';
 
+  const beginLaunchSequence = (source: 'local' | 'remote') => {
+    if (launchPhaseRef.current !== 'idle') return;
+    launchPhaseRef.current = 'shattering';
+    launchSourceRef.current = source;
+
+    timerAudio.unlock();
+    timerAudio.playShatterSound();
+    bgmRef.current?.play();
+
+    // Capture exact logo position if visible so pieces split seamlessly from where it sits
+    const rect = logoImgRef.current?.getBoundingClientRect();
+    setShatterRect(
+      rect
+        ? {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+          }
+        : null
+    );
+
+    setDidLaunch(false);
+    setActiveLayerIdx(0);
+    setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
+    setLaunchPhase('shattering');
+  };
+
+  const beginLaunchRef = useRef(beginLaunchSequence);
+  beginLaunchRef.current = beginLaunchSequence;
+
   useEffect(() => {
     const preload = new Image();
     preload.src = LOGO_2K27_SRC;
 
+    const unlockOnce = () => timerAudio.unlock();
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+
+    // Check if Admin/Remote clicked Start right before opening /timer (< 12s ago)
+    try {
+      const pendingTs = Number(localStorage.getItem('dataxscape_pending_timer_launch') || '0');
+      if (pendingTs > consumedSignalRef.current && Date.now() - pendingTs < 12000) {
+        consumedSignalRef.current = pendingTs;
+        localStorage.removeItem('dataxscape_pending_timer_launch');
+        beginLaunchRef.current('remote');
+      }
+    } catch {}
+
+    // Cross-tab instant storage signal when Admin clicks Start in another tab
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'dataxscape_pending_timer_launch' || !e.newValue) return;
+      const ts = Number(e.newValue);
+      if (!isNaN(ts) && ts > consumedSignalRef.current && Date.now() - ts < 15000) {
+        consumedSignalRef.current = ts;
+        try {
+          localStorage.removeItem('dataxscape_pending_timer_launch');
+        } catch {}
+        beginLaunchRef.current('remote');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
     return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+      window.removeEventListener('storage', onStorage);
       timerAudio.stopAll();
     };
   }, []);
 
+  // Trigger launch animation immediately when Admin/Remote emits a live START signal
+  useEffect(() => {
+    if (
+      lastStartSignalAt > 0 &&
+      lastStartSignalAt > consumedSignalRef.current &&
+      Date.now() - lastStartSignalAt < 15000
+    ) {
+      consumedSignalRef.current = lastStartSignalAt;
+      try {
+        localStorage.removeItem('dataxscape_pending_timer_launch');
+      } catch {}
+      beginLaunchRef.current('remote');
+    }
+  }, [lastStartSignalAt]);
+
+  // Fallback transition detector: if /timer sits paused and Admin resumes/starts it
+  useEffect(() => {
+    if (!isRunning && launchPhase === 'idle') {
+      wasSettledPausedRef.current = true;
+      setDidLaunch(false);
+    } else if (wasSettledPausedRef.current && isRunning && launchPhase === 'idle' && !didLaunch) {
+      wasSettledPausedRef.current = false;
+      beginLaunchRef.current('remote');
+    }
+  }, [isRunning, launchPhase, didLaunch]);
+
   // Step 1: Shatter phase -> Launching layers phase (starts at Layer 01 / 10)
   useEffect(() => {
+    launchPhaseRef.current = launchPhase;
     if (launchPhase !== 'shattering') return;
     const shatterDuration = prefersReducedMotion ? 250 : 900;
     const id = setTimeout(() => {
       setActiveLayerIdx(0);
       setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
+      launchPhaseRef.current = 'launching';
       setLaunchPhase('launching');
     }, shatterDuration);
     return () => clearTimeout(id);
@@ -77,6 +173,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
         setActiveLayerIdx(nextIdx);
         setProgressPct(DATA_LAUNCH_LAYERS[nextIdx].progress);
       } else {
+        launchPhaseRef.current = 'logo2k27';
         setLaunchPhase('logo2k27');
       }
     }, stepDelay);
@@ -101,8 +198,13 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
         });
       } catch {}
 
-      await startCountdownRef.current();
+      if (launchSourceRef.current === 'local') {
+        await startCountdownRef.current({ skipStageIntro: true });
+      } else {
+        triggerBirthAnimationRef.current();
+      }
       setDidLaunch(true);
+      launchPhaseRef.current = 'idle';
       setLaunchPhase('idle');
     }, reveal2k27Duration);
     return () => clearTimeout(id);
@@ -120,25 +222,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   }, [didLaunch, isRunning, launchPhase, isCondensing, onBackToSite]);
 
   const handleStartSequence = () => {
-    if (launchPhase !== 'idle') return;
-    timerAudio.unlock();
-    timerAudio.playShatterSound();
-    bgmRef.current?.play();
-
-    // Capture exact logo position so pieces split seamlessly from where it sits
-    const rect = logoImgRef.current?.getBoundingClientRect();
-    if (rect) {
-      setShatterRect({
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      });
-    }
-
-    setActiveLayerIdx(0);
-    setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
-    setLaunchPhase('shattering');
+    beginLaunchSequence('local');
   };
 
   return (
