@@ -1,6 +1,7 @@
 export const ASSETS = {
   audio: {
     bgm: '/assets/audio/Most-Epic-Music-SnapYT.App.mp3',
+    timerBgm: '/assets/audio/timer-bgm.mp3',
   },
   videos: {
     particles: '/assets/videos/bg-particles.mp4',

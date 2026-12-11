@@ -3,44 +3,73 @@ import { Volume2, VolumeX, Music } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ASSETS } from '@/constants/assets';
 
-const AUDIO_SRC = ASSETS.audio.bgm;
 const DEFAULT_VOLUME = 0.35;
 
 export interface BackgroundMusicHandle {
   play: () => void;
   pause: () => void;
+  prime: () => void;
 }
 
 interface BackgroundMusicProps {
+  src?: string;
   compact?: boolean;
   autoPlayOnGesture?: boolean;
   onToggle?: (isPlaying: boolean) => void;
 }
 
 export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusicProps>(({
+  src = ASSETS.audio.bgm,
   compact = false,
   autoPlayOnGesture = true,
   onToggle,
 }, ref) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioSrcRef = useRef<string>(src);
+  const wantPlayingRef = useRef<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
 
   const ensureAudio = () => {
+    if (audioRef.current && audioSrcRef.current !== src) {
+      audioRef.current.pause();
+      audioRef.current.src = '';
+      audioRef.current = null;
+    }
     if (!audioRef.current) {
-      const audio = new Audio(AUDIO_SRC);
+      const audio = new Audio(src);
       audio.loop = true;
       audio.preload = 'none';
       audio.volume = DEFAULT_VOLUME;
       audioRef.current = audio;
+      audioSrcRef.current = src;
     }
     return audioRef.current;
   };
 
   useImperativeHandle(ref, () => ({
+    prime: () => {
+      const audio = ensureAudio();
+      wantPlayingRef.current = false;
+      audio.muted = true;
+      audio
+        .play()
+        .then(() => {
+          if (!wantPlayingRef.current) {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+          audio.muted = false;
+        })
+        .catch(() => {
+          audio.muted = false;
+        });
+    },
     play: () => {
       const audio = ensureAudio();
+      wantPlayingRef.current = true;
+      audio.muted = false;
       audio
         .play()
         .then(() => {
@@ -55,6 +84,7 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
         });
     },
     pause: () => {
+      wantPlayingRef.current = false;
       if (audioRef.current) {
         audioRef.current.pause();
       }

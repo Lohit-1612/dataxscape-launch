@@ -9,6 +9,7 @@ import { ParticleBackground } from '@/components/organisms/ParticleBackground';
 import { BackgroundMusic, type BackgroundMusicHandle } from '@/components/organisms/BackgroundMusic';
 import { CountdownTimer } from '@/components/organisms/CountdownSection';
 import { useSiteData } from '@/app/providers/SiteDataProvider';
+import { ASSETS } from '@/constants/assets';
 import { DataLaunchOverlay } from './DataLaunchOverlay';
 import { DATA_LAUNCH_LAYERS } from './dataLaunchLayers';
 import { LogoShatterOverlay } from './LogoShatterOverlay';
@@ -21,11 +22,14 @@ interface TimerPageProps {
 
 const LAUNCH_LOGO_SRC = '/assets/images/branding/dataxscape-launch-logo.png?v=2';
 const LOGO_2K27_SRC = '/assets/images/branding/dataxscape-2k27-logo.png';
+const INTRO_VIDEO_SRC = '/assets/videos/countdown-10s-voice.mp4';
+
+type LaunchPhase = 'idle' | 'introVideo' | 'shattering' | 'launching' | 'logo2k27';
 
 export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const { siteData, startCountdown, triggerBirthAnimation, lastStartSignalAt } = useSiteData();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [launchPhase, setLaunchPhase] = useState<'idle' | 'shattering' | 'launching' | 'logo2k27'>('idle');
+  const [launchPhase, setLaunchPhase] = useState<LaunchPhase>('idle');
   const [didLaunch, setDidLaunch] = useState(false);
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const [progressPct, setProgressPct] = useState(0);
@@ -36,12 +40,13 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     height: number;
   } | null>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
+  const introVideoRef = useRef<HTMLVideoElement | null>(null);
   const bgmRef = useRef<BackgroundMusicHandle | null>(null);
   const startCountdownRef = useRef(startCountdown);
   startCountdownRef.current = startCountdown;
   const triggerBirthAnimationRef = useRef(triggerBirthAnimation);
   triggerBirthAnimationRef.current = triggerBirthAnimation;
-  const launchPhaseRef = useRef<'idle' | 'shattering' | 'launching' | 'logo2k27'>('idle');
+  const launchPhaseRef = useRef<LaunchPhase>('idle');
   const launchSourceRef = useRef<'local' | 'remote'>('local');
   const consumedSignalRef = useRef<number>(0);
   const wasSettledPausedRef = useRef<boolean>(false);
@@ -49,6 +54,53 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
   const isRunning = Boolean(siteData.countdown.isRunning);
   const isCondensing = Boolean(siteData.countdown.animateBirth);
   const isAnimating = launchPhase !== 'idle';
+
+  const startPostVideoAnimation = () => {
+    if (launchPhaseRef.current !== 'introVideo') return;
+    if (introVideoRef.current) {
+      introVideoRef.current.pause();
+    }
+    timerAudio.unlock();
+    setActiveLayerIdx(0);
+    setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
+    launchPhaseRef.current = 'launching';
+    setLaunchPhase('launching');
+  };
+
+  const startPostVideoRef = useRef(startPostVideoAnimation);
+  startPostVideoRef.current = startPostVideoAnimation;
+
+  const startIntroVideo = () => {
+    if (launchPhaseRef.current !== 'shattering') return;
+    launchPhaseRef.current = 'introVideo';
+    setLaunchPhase('introVideo');
+
+    const video = introVideoRef.current;
+    if (!video) {
+      startPostVideoRef.current();
+      return;
+    }
+
+    try {
+      video.currentTime = 0;
+      video.muted = timerAudio.isMuted();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Fallback to muted only if unattended browser tab blocks unmuted autoplay
+          video.muted = true;
+          video.play().catch(() => {
+            startPostVideoRef.current();
+          });
+        });
+      }
+    } catch {
+      startPostVideoRef.current();
+    }
+  };
+
+  const startIntroVideoRef = useRef(startIntroVideo);
+  startIntroVideoRef.current = startIntroVideo;
 
   const beginLaunchSequence = (source: 'local' | 'remote') => {
     if (launchPhaseRef.current !== 'idle') return;
@@ -59,7 +111,7 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     timerAudio.playShatterSound();
     bgmRef.current?.play();
 
-    // Capture exact logo position if visible so pieces split seamlessly from where it sits
+    // Capture exact logo position while visible so shards split from where it sits
     const rect = logoImgRef.current?.getBoundingClientRect();
     setShatterRect(
       rect
@@ -71,6 +123,23 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
           }
         : null
     );
+
+    // Prime the hidden video inside the click gesture so unmuted playback after shatter works across Safari/Chrome
+    const video = introVideoRef.current;
+    if (video) {
+      try {
+        video.muted = true;
+        const p = video.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (launchPhaseRef.current === 'shattering') {
+              video.pause();
+              video.currentTime = 0;
+            }
+          }).catch(() => {});
+        }
+      } catch {}
+    }
 
     setDidLaunch(false);
     setActiveLayerIdx(0);
@@ -117,6 +186,9 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
       window.removeEventListener('pointerdown', unlockOnce);
       window.removeEventListener('keydown', unlockOnce);
       window.removeEventListener('storage', onStorage);
+      if (introVideoRef.current) {
+        introVideoRef.current.pause();
+      }
       timerAudio.stopAll();
     };
   }, []);
@@ -147,19 +219,25 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     }
   }, [isRunning, launchPhase, didLaunch]);
 
-  // Step 1: Shatter phase -> Launching layers phase (starts at Layer 01 / 10)
+  // Step 1: Glass shatter phase -> 10-second spoken countdown video phase
   useEffect(() => {
     launchPhaseRef.current = launchPhase;
     if (launchPhase !== 'shattering') return;
     const shatterDuration = prefersReducedMotion ? 250 : 900;
     const id = setTimeout(() => {
-      setActiveLayerIdx(0);
-      setProgressPct(DATA_LAUNCH_LAYERS[0].progress);
-      launchPhaseRef.current = 'launching';
-      setLaunchPhase('launching');
+      startIntroVideoRef.current();
     }, shatterDuration);
     return () => clearTimeout(id);
   }, [launchPhase, prefersReducedMotion]);
+
+  // Step 2: 10-second spoken countdown video safety fallback (normally advances via onEnded)
+  useEffect(() => {
+    if (launchPhase !== 'introVideo') return;
+    const failsafeId = setTimeout(() => {
+      startPostVideoRef.current();
+    }, 15000);
+    return () => clearTimeout(failsafeId);
+  }, [launchPhase]);
 
   // Step 2: Advance sequentially through all 10 layers one rendered frame at a time (never skipped/batched)
   useEffect(() => {
@@ -229,6 +307,26 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
     <div className="relative min-h-screen w-full bg-[#020617] text-white flex flex-col justify-between overflow-x-clip select-none selection:bg-cyan-500 selection:text-black">
       <ParticleBackground />
 
+      {/* 1. 10-Second Spoken Countdown Video Overlay (preloaded & kept active for instant audio unmute) */}
+      <div
+        className={`fixed inset-0 z-50 w-screen h-screen bg-black flex items-center justify-center transition-opacity duration-300 ${
+          launchPhase === 'introVideo'
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none invisible'
+        }`}
+        aria-hidden={launchPhase !== 'introVideo'}
+      >
+        <video
+          ref={introVideoRef}
+          src={INTRO_VIDEO_SRC}
+          preload="auto"
+          playsInline
+          onEnded={() => startPostVideoRef.current()}
+          onError={() => startPostVideoRef.current()}
+          className="w-full h-full object-contain"
+        />
+      </div>
+
       {/* 1A. Logo Shatter & Zoom-In Pieces Overlay */}
       <AnimatePresence>
         {launchPhase === 'shattering' && (
@@ -286,7 +384,9 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
               isRunning || isAnimating ? 'text-cyan-300' : 'text-amber-300'
             }
           >
-              {launchPhase === 'launching'
+              {launchPhase === 'introVideo'
+                ? 'COUNTDOWN VIDEO'
+                : launchPhase === 'launching'
                 ? 'CALIBRATING DATA LAYERS'
                 : launchPhase === 'logo2k27'
                 ? 'INITIALIZING 2K27'
@@ -366,9 +466,15 @@ export const TimerPage: React.FC<TimerPageProps> = ({ onBackToSite }) => {
 
       <BackgroundMusic
         ref={bgmRef}
+        src={ASSETS.audio.timerBgm}
         compact
         autoPlayOnGesture={false}
-        onToggle={(playing) => timerAudio.setMuted(!playing)}
+        onToggle={(playing) => {
+          timerAudio.setMuted(!playing);
+          if (introVideoRef.current) {
+            introVideoRef.current.muted = !playing;
+          }
+        }}
       />
     </div>
   );
