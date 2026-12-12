@@ -12,8 +12,7 @@ export const VERTICAL_TIMELINE_DATA: VerticalTimelinePhase[] = [
     icon: UserCheck,
     schedule: [
       { time: '30 Nov', label: 'Registration opens on the portal' },
-      { time: '10 Dec', label: 'Domain & problem statement lock-in' },
-      { time: '14 Dec', label: 'Registration & team edits close' },
+      { time: '20 Dec', label: 'Registration & team edits close' },
     ],
   },
   {
